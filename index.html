@@ -1486,6 +1486,15 @@ g[data-id]:hover .port{
 #libModal .lib-list{ min-height:0; }
 #libModal .lib-card{ width:100%; }
 
+#libModal .lib-tags{ display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; }
+#libModal .lib-tags span{
+ padding:1px 7px;
+ border:1px solid var(--line);
+ border-radius:9px;
+ font-size:10px;
+ color:var(--zero);
+}
+
 </style>
 
 </head>
@@ -19513,6 +19522,8 @@ function libCleanIndex(raw){
 
    tags:Array.isArray(c.tags) ? c.tags.slice(0,10).map(t=>String(t).slice(0,30)) : [],
 
+   autor:String(c.autor || '').trim().slice(0,60),
+   
    tensao:Number(c.tensao) || null,
 
    dificuldade:Math.min(5,Math.max(1,Math.round(Number(c.dificuldade)) || 1)),
@@ -21643,7 +21654,7 @@ function libApplyFilters(){
 
    const tags=(i.tags || []).join(' ');
 
-   if(!libNorm(i.nome+' '+i.descricao+' '+i.categoria+' '+i.id+' '+tags).includes(q)) return false;
+   if(!libNorm(i.nome+' '+i.descricao+' '+i.categoria+' '+i.id+' '+tags+' '+(i.autor || '')).includes(q)) return false;
 
   }
 
@@ -21805,7 +21816,9 @@ function libRenderListV2(){
 
      ${i.descricao ? `<div class="lib-desc">${esc(i.descricao)}</div>` : ''}
 
-     <div class="lib-meta">${'★'.repeat(i.dificuldade)}${'☆'.repeat(5-i.dificuldade)} · v${i.versao}${i.tensao ? ' · '+i.tensao+' kV' : ''}</div>
+     <div class="lib-meta">${'★'.repeat(i.dificuldade)}${'☆'.repeat(5-i.dificuldade)} · v${i.versao}${i.tensao ? ' · '+i.tensao+' kV' : ''}${i.autor ? ' · 👤 '+esc(i.autor) : ''}</div>
+
+     ${(i.tags || []).length ? `<div class="lib-tags">${i.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>` : ''}
 
      ${progText ? `<div class="lib-progress ${progBadge}">${esc(progText)}</div>` : ''}
 
@@ -22397,6 +22410,744 @@ async function admReplaceDiagram(itemId){
   console.error(err);
 
   toast('Erro ao atualizar (ver console)');
+
+ }
+
+}
+
+/* ===========================================================
+   BLOCO 48
+   ADMINISTRADOR: NUMERAÇÃO AUTOMÁTICA, AUTOR E ÍNDICE
+   =========================================================== */
+
+const ADM_CATS=['Linha','Transformador','Barramento','Disjuntor e meio','Reator','Capacitor','Compensador','Emergência'];
+
+const ADM_FOLDER={
+
+ 'Linha':'linha','Transformador':'trafo','Barramento':'barra',
+
+ 'Disjuntor e meio':'djemeio','Reator':'reator','Capacitor':'capacitor',
+
+ 'Compensador':'compensador','Emergência':'emergencia'
+
+};
+
+const ADM_DIFS=[[1,'★ Muito fácil'],[2,'★★ Fácil'],[3,'★★★ Média'],[4,'★★★★ Difícil'],[5,'★★★★★ Muito difícil']];
+
+const ADM_KVS=[[13.8,'13,8 kV'],[69,'69 kV'],[138,'138 kV'],[230,'230 kV'],[345,'345 kV'],[500,'500 kV']];
+
+/* ===========================================================
+   48.1 API: LEITURA/ESCRITA COM UTF-8
+   =========================================================== */
+
+function admB64decode(b64){
+
+ const bin=atob(String(b64).replace(/\s/g,''));
+
+ return new TextDecoder('utf-8').decode(Uint8Array.from(bin,c=>c.charCodeAt(0)));
+
+}
+
+function admB64encode(str){
+
+ let bin='';
+
+ new TextEncoder().encode(str).forEach(b=>{ bin+=String.fromCharCode(b); });
+
+ return btoa(bin);
+
+}
+
+async function admReadFile(path){
+
+ const d=await admAPI('GET',path);
+
+ return JSON.parse(admB64decode(d.content).replace(/^\uFEFF/,''));
+
+}
+
+async function admWriteFile(path,content){
+
+ for(let t=0;t<3;t++){
+
+  let sha;
+
+  try{ sha=(await admAPI('GET',path)).sha; }
+  catch(e){ if(!/GitHub API: 404/.test(e.message)) throw e; }
+
+  const body={
+
+   message:'admin: '+(sha ? 'atualizar ' : 'criar ')+path.split('/').pop(),
+
+   content:admB64encode(content)
+
+  };
+
+  if(sha) body.sha=sha;
+
+  try{ await admAPI('PUT',path,body); return; }
+  catch(e){
+
+   if(t<2 && /GitHub API: (409|422)/.test(e.message)){
+
+    await new Promise(r=>setTimeout(r,800));
+
+    continue;
+
+   }
+
+   throw e;
+
+  }
+
+ }
+
+}
+
+/* ===========================================================
+   48.2 ÍNDICE: LEITURA SEGURA E RECONSTRUÇÃO
+   =========================================================== */
+
+function admEntry(data,path){
+
+ const m=data && data.meta;
+
+ if(!m || !impSafeId(String(m.id || ''))) return null;
+
+ let eq=0;
+
+ const subs=data.project && data.project.subs;
+
+ if(Array.isArray(subs)) subs.forEach(s=>{ eq+=(s.nodes || []).length; });
+
+ return {
+
+  id:String(m.id),
+
+  arquivo:path.replace(/^cenarios\//,''),
+
+  nome:String(m.nome || m.id).trim().slice(0,100),
+
+  categoria:String(m.categoria || 'Geral').trim().slice(0,60),
+
+  descricao:String(m.descricao || '').trim().slice(0,400),
+
+  autor:String(m.autor || '').trim().slice(0,60),
+
+  tags:Array.isArray(m.tags) ? m.tags.slice(0,10).map(t=>String(t).slice(0,30)) : [],
+
+  dificuldade:Math.min(5,Math.max(1,Math.round(Number(m.dificuldade)) || 1)),
+
+  tensao:Number(m.tensao) || null,
+
+  equipamentos:eq,
+
+  versao:Number(m.versao)>0 ? Number(m.versao) : 1,
+
+  treinamento:m.treinamento===true,
+
+  rascunho:m.rascunho===true
+
+ };
+
+}
+
+async function admListFiles(dir){
+
+ const list=await admAPI('GET',dir);
+
+ let out=[];
+
+ for(const it of list){
+
+  if(it.type==='dir') out=out.concat(await admListFiles(it.path));
+
+  else if(it.type==='file' && it.name.endsWith('.json') && it.name!=='index.json' && !it.name.startsWith('_'))
+   out.push(it.path);
+
+ }
+
+ return out;
+
+}
+
+async function admRebuildIndexData(onProgress){
+
+ const files=await admListFiles('cenarios');
+
+ const items=[];
+
+ const seen=new Set();
+
+ for(let i=0;i<files.length;i+=6){
+
+  const batch=files.slice(i,i+6);
+
+  const res=await Promise.all(batch.map(async p=>{
+
+   try{ return admEntry(await admReadFile(p),p); }
+   catch(e){ console.warn('Ignorado:',p,e.message); return null; }
+
+  }));
+
+  res.forEach(e=>{ if(e && !seen.has(e.id)){ seen.add(e.id); items.push(e); } });
+
+  if(onProgress) onProgress(Math.min(i+6,files.length),files.length);
+
+ }
+
+ items.sort((a,b)=>a.id.localeCompare(b.id));
+
+ return {
+
+  versao:1,
+
+  atualizado:new Date().toISOString().split('T')[0],
+
+  total:items.length,
+
+  publicos:items.filter(i=>!i.rascunho).length,
+
+  cenarios:items
+
+ };
+
+}
+
+/* lê o índice; se estiver quebrado ou ausente, reconstrói a partir dos arquivos */
+
+async function admReadIndex(){
+
+ try{
+
+  const idx=await admReadFile('cenarios/index.json');
+
+  if(idx && Array.isArray(idx.cenarios)) return idx;
+
+ }
+ catch(e){ console.warn('Índice inválido, reconstruindo:',e.message); }
+
+ return admRebuildIndexData();
+
+}
+
+async function admSaveIndex(idx){
+
+ idx.cenarios.sort((a,b)=>a.id.localeCompare(b.id));
+
+ idx.total=idx.cenarios.length;
+
+ idx.publicos=idx.cenarios.filter(i=>!i.rascunho).length;
+
+ idx.atualizado=new Date().toISOString().split('T')[0];
+
+ await admWriteFile('cenarios/index.json',JSON.stringify(idx,null,2)+'\n');
+
+ admApplyIndex(idx);
+
+}
+
+/* o administrador vê a mudança na hora, sem esperar o GitHub Pages */
+
+function admApplyIndex(idx){
+
+ const clean=libCleanIndex(idx);
+
+ LIB.items=clean.items;
+
+ LIB.indexVersion=clean.indexVersion;
+
+ LIB.status='ok';
+
+ LIB.error='';
+
+ try{
+
+  localStorage.setItem(LIB_CFG.kCache,JSON.stringify({items:clean.items,indexVersion:clean.indexVersion,at:Date.now()}));
+
+ }catch(e){}
+
+ libRender();
+
+}
+
+async function admRebuildIndex(){
+
+ if(!admIsLogged()){ adminLogin(); return; }
+
+ if(!confirm('Reconstruir a lista da biblioteca a partir dos arquivos do repositório?')) return;
+
+ const body=$('adminPanel').querySelector('.adm-body');
+
+ body.innerHTML='<div id="admProg">⏳ Lendo cenários…</div>';
+
+ $('adminPanel').querySelector('.adm-foot').innerHTML='<button disabled>Aguarde…</button>';
+
+ try{
+
+  const idx=await admRebuildIndexData((d,t)=>{ $('admProg').textContent=`⏳ Lendo cenários… ${d}/${t}`; });
+
+  await admSaveIndex(idx);
+
+  toast(`Índice reconstruído: ${idx.total} cenário(s)`);
+
+  admShowMenu();
+
+ }
+ catch(err){
+
+  console.error(err);
+
+  body.innerHTML=`<div class="err">✖ ${esc(err.message)}</div>`;
+
+  $('adminPanel').querySelector('.adm-foot').innerHTML='<button type="button" onclick="admShowMenu()">Voltar</button>';
+
+ }
+
+}
+
+/* ===========================================================
+   48.3 MENU DO ADMINISTRADOR
+   =========================================================== */
+
+function admShowMenu(){
+
+ const p=$('adminPanel') || createAdminPanel();
+
+ p.querySelector('.adm-body').innerHTML=`
+
+ <p style="font-size:13px;margin:0 0 16px;line-height:1.5">
+  Conectado como <b>${esc(ADMIN.user.name)}</b> (${esc(ADMIN.user.login)})
+  em <code>${esc(ADMIN.user.repo)}</code>.
+ </p>
+
+ <button type="button" class="adm-choice" onclick="admNewScenario()">
+  ➕ Novo cenário
+  <small>Monta um diagrama do zero ou publica o que está na tela.</small>
+ </button>
+
+ <button type="button" class="adm-choice" onclick="admRebuildIndex()">
+  🔄 Reconstruir índice
+  <small>Refaz a lista da biblioteca a partir dos arquivos do repositório.</small>
+ </button>
+
+ <button type="button" class="adm-choice" onclick="adminLogout()">
+  🚪 Sair
+ </button>
+
+ `;
+
+ p.querySelector('.adm-foot').innerHTML='<button type="button" onclick="admClosePanel()">Fechar</button>';
+
+ p.classList.add('show');
+
+}
+
+/* ===========================================================
+   48.4 FORMULÁRIO ÚNICO (NOVO E EDIÇÃO)
+   =========================================================== */
+
+function admOpts(list,sel){
+
+ return list.map(([v,l])=>
+
+  `<option value="${v}"${String(v)===String(sel) ? ' selected' : ''}>${esc(l)}</option>`
+
+ ).join('');
+
+}
+
+function admFormHTML(v){
+
+ return `
+
+ <label><span>Nome *</span>
+  <input id="admNome" type="text" maxlength="100" value="${esc(v.nome)}"
+   placeholder="Ex.: Trafo: AT em anel / BT barra simples"></label>
+
+ <label><span>Autor</span>
+  <input id="admAutor" type="text" maxlength="60" value="${esc(v.autor)}"></label>
+
+ <label><span>Descrição (o que o operador vai treinar)</span>
+  <textarea id="admDesc" maxlength="400"
+   placeholder="Ex.: Energize o TR-1 ligado em anel na AT. Treine anel e transformador.">${esc(v.descricao)}</textarea></label>
+
+ <label><span>Categoria *</span>
+  <select id="admCat">${admOpts(ADM_CATS.map(c=>[c,c]),v.categoria)}</select></label>
+
+ <label><span>Dificuldade *</span>
+  <select id="admDif">${admOpts(ADM_DIFS,v.dificuldade)}</select></label>
+
+ <label><span>Tensão principal</span>
+  <select id="admKv">${admOpts(ADM_KVS,v.tensao)}</select></label>
+
+ <label><span>Tags (separadas por vírgula)</span>
+  <input id="admTags" type="text" value="${esc((v.tags || []).join(', '))}"
+   placeholder="trafo, anel, barra simples"></label>
+
+ <label><input id="admTrain" type="checkbox"${v.treinamento ? ' checked' : ''}> Cenário de treinamento</label>
+
+ <label><input id="admDraft" type="checkbox"${v.rascunho ? ' checked' : ''}> Rascunho (operadores não veem)</label>
+
+ `;
+
+}
+
+function admReadForm(){
+
+ const g=id=>$(id);
+
+ return {
+
+  nome:g('admNome').value.trim(),
+
+  autor:g('admAutor').value.trim(),
+
+  descricao:g('admDesc').value.trim(),
+
+  categoria:g('admCat').value,
+
+  dificuldade:Number(g('admDif').value),
+
+  tensao:Number(g('admKv').value),
+
+  tags:g('admTags').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,10),
+
+  treinamento:g('admTrain').checked,
+
+  rascunho:g('admDraft').checked
+
+ };
+
+}
+
+function admNextNum(ids){
+
+ let max=0;
+
+ ids.forEach(id=>{ const m=/^C(\d+)/.exec(id); if(m) max=Math.max(max,Number(m[1])); });
+
+ return max+1;
+
+}
+
+function admBuildId(n,nome){
+
+ return 'C'+String(n).padStart(3,'0')+'-'+(admSlug(nome) || 'cenario');
+
+}
+
+/* ===========================================================
+   48.5 PUBLICAR NOVO CENÁRIO
+   =========================================================== */
+
+function admPublishNew(){
+
+ if(!admIsLogged()){ adminLogin(); return; }
+
+ const p=$('adminPanel') || createAdminPanel();
+
+ saveView();
+
+ P.subs[P.cur]=S;
+
+ const result=validateProject(P);
+
+ const eq=P.subs.reduce((s,x)=>s+x.nodes.length,0);
+
+ const links=P.subs.reduce((s,x)=>s+x.links.length,0);
+
+ const buses=P.subs.flatMap(s=>s.nodes.filter(n=>n.type==='bus').map(n=>Number(n.kv) || 138));
+
+ const kv=buses.length ? Math.max(...buses) : 138;
+
+ let aviso='';
+
+ if(result.errors.length){
+
+  aviso=`<div class="adm-report"><b>⚠ Erros (corrija antes de publicar):</b>${
+
+   result.errors.map(e=>`<div class="err">✖ ${esc(e)}</div>`).join('')}</div>`;
+
+ }
+ else if(result.warnings.length){
+
+  aviso=`<div class="adm-report"><b>Avisos de validação:</b>${
+
+   result.warnings.map(w=>`<div class="warn">⚠ ${esc(w)}</div>`).join('')}</div>`;
+
+ }
+
+ const cur=libHasCurrent()
+
+  ? `<div class="adm-current"><b>Cenário carregado:</b> ${esc(LIB.current.nome)}.<br>
+     Publicar cria um cenário <b>novo</b>; não substitui o carregado.</div>`
+
+  : '';
+
+ let autor='';
+
+ try{ autor=localStorage.getItem('adm_author') || ''; }catch(e){}
+
+ if(!autor) autor=ADMIN.user.name || ADMIN.user.login;
+
+ p.querySelector('.adm-body').innerHTML=
+
+  cur+aviso+
+
+  `<div style="font-size:12px;color:var(--zero);margin-bottom:6px">
+    Diagrama atual: <b>${eq} equipamento(s)</b> · <b>${links} ligação(ões)</b></div>`+
+
+  `<div id="admIdPrev" class="adm-hint" style="margin-bottom:12px"></div>`+
+
+  `<div id="admPubReport" class="adm-report" style="display:none"></div>`+
+
+  admFormHTML({nome:'',autor,descricao:'',categoria:'Linha',dificuldade:2,tensao:kv,tags:[],treinamento:false,rascunho:false});
+
+ p.querySelector('.adm-foot').innerHTML=`
+
+  <button type="button" class="primary" onclick="admDoPublish()"${result.errors.length ? ' disabled' : ''}>Publicar</button>
+
+  <button type="button" onclick="admShowMenu()">Voltar</button>`;
+
+ const upd=()=>{
+
+  $('admIdPrev').textContent='ID automático: '+
+
+   admBuildId(admNextNum(LIB.items.map(i=>i.id)),$('admNome').value)+
+
+   '  (o número final é conferido ao publicar)';
+
+ };
+
+ $('admNome').addEventListener('input',upd);
+
+ upd();
+
+ p.classList.add('show');
+
+}
+
+async function admDoPublish(){
+
+ const v=admReadForm();
+
+ const rep=$('admPubReport');
+
+ const fail=m=>{ rep.innerHTML=`<div class="err">✖ ${esc(m)}</div>`; rep.style.display='block'; };
+
+ if(!v.nome) return fail('Preencha o nome do cenário.');
+
+ saveView();
+
+ P.subs[P.cur]=S;
+
+ const result=validateProject(P);
+
+ if(result.errors.length) return fail('O diagrama tem erros: '+result.errors[0]);
+
+ if(result.warnings.length &&
+
+    !confirm(`${result.warnings.length} aviso(s) de validação:\n\n`+
+
+     result.warnings.slice(0,8).join('\n')+'\n\nPublicar mesmo assim?'))
+  return;
+
+ const foot=$('adminPanel').querySelector('.adm-foot');
+
+ foot.innerHTML='<button disabled>⏳ Publicando…</button>';
+
+ rep.innerHTML='⏳ Publicando…';
+
+ rep.style.display='block';
+
+ try{
+
+  const idx=await admReadIndex();
+
+  /* número automático: maior já usado + 1 (e confere se o arquivo não existe) */
+
+  let n=admNextNum(idx.cenarios.map(i=>i.id));
+
+  let id;
+
+  let arquivo;
+
+  for(;;){
+
+   id=admBuildId(n,v.nome);
+
+   arquivo=(ADM_FOLDER[v.categoria] || 'geral')+'/'+id+'.json';
+
+   try{ await admAPI('GET','cenarios/'+arquivo); n++; }
+   catch(e){ if(/GitHub API: 404/.test(e.message)) break; throw e; }
+
+  }
+
+  const eq=P.subs.reduce((s,x)=>s+x.nodes.length,0);
+
+  const cenario={
+
+   meta:{
+
+    id,versao:1,
+
+    nome:v.nome,autor:v.autor,descricao:v.descricao,
+
+    categoria:v.categoria,tags:v.tags,
+
+    dificuldade:v.dificuldade,tensao:v.tensao,
+
+    equipamentos:eq,treinamento:v.treinamento,rascunho:v.rascunho,
+
+    criadoEm:new Date().toISOString()
+
+   },
+
+   project:clone(P),
+
+   training:null
+
+  };
+
+  await admWriteFile('cenarios/'+arquivo,JSON.stringify(cenario,null,2)+'\n');
+
+  const entry=admEntry(cenario,'cenarios/'+arquivo);
+
+  idx.cenarios.push(entry);
+
+  await admSaveIndex(idx);
+
+  try{ localStorage.setItem('adm_author',v.autor); }catch(e){}
+
+  toast(`Publicado como ${id}`);
+
+  authEnd();
+
+  admClosePanel();
+
+ }
+ catch(err){
+
+  console.error(err);
+
+  fail('Erro ao publicar: '+err.message);
+
+  foot.innerHTML=`
+
+   <button type="button" class="primary" onclick="admDoPublish()">Tentar novamente</button>
+
+   <button type="button" onclick="admShowMenu()">Voltar</button>`;
+
+ }
+
+}
+
+/* ===========================================================
+   48.6 EDITAR OS DADOS DE UM CENÁRIO
+   =========================================================== */
+
+function admEdit(itemId){
+
+ if(!admIsLogged()){ adminLogin(); return; }
+
+ const item=LIB.items.find(i=>i.id===itemId);
+
+ if(!item) return;
+
+ const p=$('adminPanel') || createAdminPanel();
+
+ p.querySelector('.adm-body').innerHTML=
+
+  `<p style="font-size:12px;color:var(--zero);margin:0 0 6px">Editando <b>${esc(item.id)}</b>
+    (o ID não muda; o diagrama é trocado pelo botão 🔄 Diagrama)</p>`+
+
+  `<div id="admEditReport" class="adm-report" style="display:none"></div>`+
+
+  admFormHTML(item);
+
+ p.querySelector('.adm-foot').innerHTML=`
+
+  <button type="button" class="primary" onclick="admDoEdit('${esc(item.id)}')">Salvar</button>
+
+  <button type="button" onclick="admClosePanel()">Cancelar</button>`;
+
+ p.classList.add('show');
+
+}
+
+async function admDoEdit(itemId){
+
+ const item=LIB.items.find(i=>i.id===itemId);
+
+ if(!item) return;
+
+ const v=admReadForm();
+
+ const rep=$('admEditReport');
+
+ if(!v.nome){
+
+  rep.innerHTML='<div class="err">✖ Preencha o nome.</div>';
+
+  rep.style.display='block';
+
+  return;
+
+ }
+
+ const foot=$('adminPanel').querySelector('.adm-foot');
+
+ foot.innerHTML='<button disabled>⏳ Salvando…</button>';
+
+ try{
+
+  const path='cenarios/'+item.arquivo;
+
+  const data=await admReadFile(path);
+
+  Object.assign(data.meta,{
+
+   nome:v.nome,autor:v.autor,descricao:v.descricao,categoria:v.categoria,
+
+   tags:v.tags,dificuldade:v.dificuldade,tensao:v.tensao,
+
+   treinamento:v.treinamento,rascunho:v.rascunho,
+
+   versao:(data.meta.versao || 1)+1
+
+  });
+
+  await admWriteFile(path,JSON.stringify(data,null,2)+'\n');
+
+  const idx=await admReadIndex();
+
+  const entry=admEntry(data,path);
+
+  const pos=idx.cenarios.findIndex(i=>i.id===itemId);
+
+  if(pos>=0) idx.cenarios[pos]=entry; else idx.cenarios.push(entry);
+
+  await admSaveIndex(idx);
+
+  toast('Cenário atualizado');
+
+  admClosePanel();
+
+ }
+ catch(err){
+
+  console.error(err);
+
+  rep.innerHTML=`<div class="err">✖ ${esc(err.message)}</div>`;
+
+  rep.style.display='block';
+
+  foot.innerHTML=`
+
+   <button type="button" class="primary" onclick="admDoEdit('${esc(itemId)}')">Tentar novamente</button>
+
+   <button type="button" onclick="admClosePanel()">Cancelar</button>`;
 
  }
 
