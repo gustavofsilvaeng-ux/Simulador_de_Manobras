@@ -1,0 +1,39 @@
+name: Atualizar index.json
+
+on:
+  push:
+    paths:
+      - 'cenarios/**/*.json'
+      - '!cenarios/index.json'
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Gerar index.json
+        run: node scripts/build.js
+      
+      - name: Commit e Push
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git add cenarios/index.json
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteração no index.json"
+          else
+            git commit -m "build: atualizar index.json [skip ci]"
+            git push
+          fi
