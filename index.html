@@ -19916,7 +19916,7 @@ async function libLoad(id){
 
   libMarkSeen(item);
 
-  addLog(`Cenário carregado: ${item.nome} (v${item.versao})`,'ok');
+  addLog(`Cenário carregado: ${item.nome}`,'ok');
 
   toast(`Cenário carregado: ${item.nome}`);
 
@@ -20121,10 +20121,9 @@ function libRenderCur(){
 
  el.textContent=libHasCurrent()
 
-  ? `Carregado: ${LIB.current.nome} (v${LIB.current.versao})`
+  ? `Carregado: ${LIB.current.nome}`
 
   : 'Nenhum cenário da biblioteca carregado';
-
 }
 
 function libRenderCats(){
@@ -20323,9 +20322,7 @@ function libRenderStatus(){
 
   cls='ok';
 
-  txt=`🌐 Base online · ${LIB.items.filter(i=>!i.rascunho || admIsLogged()).length} cenário(s)`+
-
-   (LIB.indexVersion!=null ? ` · biblioteca v${LIB.indexVersion}` : '');
+  txt=`🌐 Base online · ${LIB.items.filter(i=>!i.rascunho || admIsLogged()).length} cenário(s)`;
 
  }
  else if(LIB.status==='cache'){
@@ -21306,7 +21303,7 @@ function libRenderListV2(){
 
      ${i.descricao ? `<div class="lib-desc">${esc(i.descricao)}</div>` : ''}
 
-     <div class="lib-meta">${'★'.repeat(i.dificuldade)}${'☆'.repeat(5-i.dificuldade)} · v${i.versao}${i.tensao ? ' · '+i.tensao+' kV' : ''}${i.autor ? ' · 👤 '+esc(i.autor) : ''}</div>
+     <div class="lib-meta">${'★'.repeat(i.dificuldade)}${'☆'.repeat(5-i.dificuldade)}${i.tensao ? ' · '+i.tensao+' kV' : ''}${i.autor ? ' · 👤 '+esc(i.autor) : ''}</div>
 
      ${(i.tags || []).length ? `<div class="lib-tags">${i.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>` : ''}
 
