@@ -2,7 +2,7 @@
   "versao": 1,
   "atualizado": "2026-11-28",
   "total": 11,
-  "publicos": 11,
+  "publicos": 10,
   "cenarios": [
     {
       "id": "C002-linha-desligar-manutencao",
@@ -203,9 +203,9 @@
       "dificuldade": 1,
       "tensao": 138,
       "equipamentos": 49,
-      "versao": 1,
+      "versao": 2,
       "treinamento": false,
-      "rascunho": false
+      "rascunho": true
     },
     {
       "id": "teste-linha-bay",
