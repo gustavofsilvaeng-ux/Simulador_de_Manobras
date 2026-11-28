@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "id": "C006-linha-bypass-disjuntor",
+    "versao": 1,
+    "categoria": "Linha",
+    "nome": "Linha: bypass do disjuntor",
+    "descricao": "Isole o disjuntor 1K4 usando a seccionadora de bypass 1K6. A linha LT-01 não pode ser desenergizada. Treine intertravamentos e bypass de conjunto SC–DJ–SC.",
+    "tags": ["linha", "bypass", "disjuntor", "intertravamento", "avancado"],
+    "dificuldade": 4,
+    "tensao": 138,
+    "treinamento": true
+  },
+  "project": {
+    "cur": 0,
+    "subs": [
+      {
+        "id": "s1",
+        "name": "SE Exemplo - Bypass de Disjuntor 138 kV",
+        "nodes": [
+          {"id": "n1", "type": "line", "name": "LT-01", "x": 100, "y": 300, "kv": 138, "live": true, "rot": 0},
+          {"id": "n2", "type": "disc", "name": "1K8", "x": 220, "y": 300, "closed": true, "rot": 0},
+          {"id": "n3", "type": "junction", "name": "PC-01", "x": 320, "y": 300, "rot": 0},
+          {"id": "n4", "type": "disc", "name": "1K3", "x": 400, "y": 300, "closed": true, "rot": 0},
+          {"id": "n5", "type": "breaker", "name": "1K4", "x": 520, "y": 300, "closed": true, "rot": 0},
+          {"id": "n6", "type": "disc", "name": "1K5", "x": 640, "y": 300, "closed": true, "rot": 0},
+          {"id": "n7", "type": "junction", "name": "PC-02", "x": 740, "y": 300, "rot": 0},
+          {"id": "n8", "type": "bus", "name": "B1", "x": 880, "y": 300, "kv": 138, "len": 300, "hor": true, "rot": 0},
+          {"id": "n9", "type": "disc", "name": "1K6", "x": 530, "y": 200, "closed": false, "rot": 0},
+          {"id": "n10", "type": "source", "name": "FT-01", "x": 1030, "y": 180, "kv": 138, "rot": 0}
+        ],
+        "links": [
+          {"a": "n1", "b": "n2", "points": []},
+          {"a": "n2", "b": "n3", "points": []},
+          {"a": "n3", "b": "n4", "points": []},
+          {"a": "n4", "b": "n5", "points": []},
+          {"a": "n5", "b": "n6", "points": []},
+          {"a": "n6", "b": "n7", "points": []},
+          {"a": "n7", "b": "n8", "points": []},
+          {"a": "n3", "b": "n9", "points": [{"x": 320, "y": 200}]},
+          {"a": "n9", "b": "n7", "points": [{"x": 740, "y": 200}]},
+          {"a": "n10", "b": "n8", "points": []}
+        ]
+      }
+    ]
+  },
+  "training": null
+}
