@@ -1405,6 +1405,67 @@ g[data-id]:hover .port{
 
 #adminPanel .adm-current b{ color:#4caf50; }
 
+/* ===========================================================
+   2.22 CRIAÇÃO DE CENÁRIOS (ADMIN)
+   =========================================================== */
+
+#libModal .lib-new{
+ background:#1976d2;
+ color:#fff;
+ border-color:#1976d2;
+ font-weight:600;
+}
+
+#adminPanel .adm-choice{
+ display:block;
+ width:100%;
+ text-align:left;
+ margin-bottom:10px;
+ padding:12px 14px;
+ font-weight:600;
+}
+
+#adminPanel .adm-choice small{
+ display:block;
+ margin-top:3px;
+ font-weight:400;
+ color:var(--zero);
+}
+
+#authBar{
+ position:absolute;
+ left:12px;
+ bottom:12px;
+ display:none;
+ align-items:center;
+ gap:10px;
+ padding:8px 12px;
+ background:var(--panel);
+ border:1px solid #ff9800;
+ border-radius:8px;
+ box-shadow:var(--shadow);
+ font-size:13px;
+ z-index:9;
+}
+
+#authBar.show{ display:flex; }
+
+#authBar button{
+ background:var(--bar);
+ color:var(--txt);
+ border:1px solid var(--line);
+ border-radius:5px;
+ padding:5px 12px;
+ font-size:12px;
+ cursor:pointer;
+}
+
+#authBar button.pri{
+ background:#1976d2;
+ color:#fff;
+ border-color:#1976d2;
+}
+
 </style>
 
 </head>
@@ -19414,7 +19475,31 @@ function libCleanIndex(raw){
 
   if(!c || typeof c!=='object') return;
 
-  if(c.rascunho===true) return;
+  items.push({
+
+   id:c.id,
+
+   arquivo:c.arquivo,
+
+   nome:String(c.nome || c.id).trim().slice(0,100),
+
+   categoria:(String(c.categoria || '').trim().slice(0,60)) || 'Geral',
+
+   descricao:String(c.descricao || '').trim().slice(0,400),
+
+   tags:Array.isArray(c.tags) ? c.tags.slice(0,10).map(t=>String(t).slice(0,30)) : [],
+
+   tensao:Number(c.tensao) || null,
+
+   dificuldade:Math.min(5,Math.max(1,Math.round(Number(c.dificuldade)) || 1)),
+
+   versao:Number(c.versao)>0 ? Number(c.versao) : 1,
+
+   treinamento:c.treinamento===true,
+
+   rascunho:c.rascunho===true
+
+  });
 
   if(!impSafeId(c.id) || ids.has(c.id)) return;
 
@@ -20002,6 +20087,8 @@ function libRender(){
 
  libRenderStatus();
 
+ libRenderAdminButtons();
+
 }
 
 function libRenderCur(){
@@ -20214,7 +20301,7 @@ function libRenderStatus(){
 
   cls='ok';
 
-  txt=`🌐 Base online · ${LIB.items.length} cenário(s)`+
+  txt=`🌐 Base online · ${LIB.items.filter(i=>!i.rascunho || admIsLogged()).length} cenário(s)`+
 
    (LIB.indexVersion!=null ? ` · biblioteca v${LIB.indexVersion}` : '');
 
@@ -20653,6 +20740,8 @@ function admPublishNew(){
   <button type="button" onclick="admShowMenu()">Voltar</button>
  `;
 
+  admWireIdSuggest();
+
 }
 
 async function admDoPublish(){
@@ -20854,6 +20943,8 @@ async function admDoPublish(){
   toast(`Cenário publicado: ${nome}`);
 
   admClosePanel();
+
+    authEnd();
 
   libFetchIndex();
 
@@ -21706,6 +21797,8 @@ function libRenderListV2(){
 
       <button type="button" onclick="admEdit('${esc(i.id).replace(/'/g,"\\'")}')">✏ Editar</button>
 
+      <button type="button" onclick="admReplaceDiagram('${esc(i.id).replace(/'/g,"\\'")}')">🔄 Diagrama</button>
+
       <button type="button" onclick="admToggleDraft('${esc(i.id).replace(/'/g,"\\'")}')">
 
        ${i.rascunho ? '📤 Publicar' : '📥 Rascunho'}
@@ -21958,6 +22051,332 @@ function libRenderCounter(){
  const total=LIB.items.filter(i=>!admIsLogged || !admIsLogged() || !i.rascunho).length;
 
  el.textContent=arr.length===total ? `${total} cenário(s)` : `${arr.length} de ${total}`;
+
+}
+
+/* ===========================================================
+   BLOCO 47
+   CRIAÇÃO DE CENÁRIOS PELA BIBLIOTECA (ADMIN)
+   =========================================================== */
+
+/* ===========================================================
+   47.1 BOTÃO "NOVO CENÁRIO" NA BIBLIOTECA
+   (só aparece com o administrador logado)
+   =========================================================== */
+
+function libRenderAdminButtons(){
+
+ const box=document.querySelector('#libModal .lib-actions');
+
+ if(!box) return;
+
+ let b=$('libNew');
+
+ if(admIsLogged()){
+
+  if(!b){
+
+   b=document.createElement('button');
+
+   b.id='libNew';
+
+   b.type='button';
+
+   b.className='lib-new';
+
+   b.textContent='➕ Novo cenário';
+
+   b.onclick=admNewScenario;
+
+   box.insertBefore(b,box.firstChild);
+
+  }
+
+ }
+ else if(b){
+
+  b.remove();
+
+ }
+
+}
+
+/* ===========================================================
+   47.2 ESCOLHA: COMO COMEÇAR
+   =========================================================== */
+
+function admNewScenario(){
+
+ if(!admIsLogged()){ adminLogin(); return; }
+
+ const p=$('adminPanel') || createAdminPanel();
+
+ p.querySelector('.adm-body').innerHTML=`
+
+ <p style="font-size:13px;margin:0 0 14px">Como você quer começar?</p>
+
+ <button type="button" class="adm-choice" onclick="admStartBlank()">
+  📄 Diagrama em branco
+  <small>Limpa a tela e abre o modo Edição para montar o cenário do zero.</small>
+ </button>
+
+ <button type="button" class="adm-choice" onclick="admOpenPublish()">
+  📋 Usar o diagrama que está na tela
+  <small>Abre o formulário de publicação com o diagrama atual.
+  Para partir de um cenário existente, carregue-o antes na biblioteca.</small>
+ </button>
+
+ `;
+
+ p.querySelector('.adm-foot').innerHTML=
+
+  '<button type="button" onclick="admClosePanel()">Cancelar</button>';
+
+ p.classList.add('show');
+
+}
+
+function admStartBlank(){
+
+ if(libDirty() &&
+
+    !confirm('O diagrama atual será descartado (alterações não salvas serão perdidas).\n\nContinuar?'))
+  return;
+
+ libForget();
+
+ setProject({cur:0,subs:[{name:'Novo cenário',nodes:[],links:[]}]});
+
+ setMode('edit');
+
+ admClosePanel();
+
+ libClose();
+
+ authStart();
+
+ toast('Monte o diagrama e clique em "Publicar cenário"');
+
+}
+
+function admOpenPublish(){
+
+ libClose();
+
+ const p=$('adminPanel') || createAdminPanel();
+
+ p.classList.add('show');
+
+ admPublishNew();
+
+}
+
+/* ===========================================================
+   47.3 BARRA "CRIANDO CENÁRIO"
+   Fica na tela enquanto você monta o diagrama
+   =========================================================== */
+
+let AUTH={active:false};
+
+function authBarEl(){
+
+ let el=$('authBar');
+
+ if(el) return el;
+
+ el=document.createElement('div');
+
+ el.id='authBar';
+
+ el.innerHTML=
+
+  '<span>✏ <b>Criando cenário</b></span>'+
+
+  '<button type="button" class="pri" data-a="pub">📤 Publicar cenário</button>'+
+
+  '<button type="button" data-a="end">✖ Sair da criação</button>';
+
+ el.addEventListener('click',e=>{
+
+  const a=e.target.closest('button')?.dataset.a;
+
+  if(a==='pub') admOpenPublish();
+
+  if(a==='end'){
+
+   if(confirm('Sair do modo de criação?\n\nO diagrama continua na tela, mas não será publicado.'))
+    authEnd();
+
+  }
+
+ });
+
+ $('main').appendChild(el);
+
+ return el;
+
+}
+
+function authStart(){
+
+ AUTH.active=true;
+
+ authBarEl().classList.add('show');
+
+}
+
+function authEnd(){
+
+ AUTH.active=false;
+
+ $('authBar')?.classList.remove('show');
+
+}
+
+/* ===========================================================
+   47.4 SUGESTÃO AUTOMÁTICA DE ID (C0xx-nome-do-cenario)
+   =========================================================== */
+
+function admNextId(){
+
+ let max=0;
+
+ LIB.items.forEach(i=>{
+
+  const m=/^C(\d{3})/.exec(i.id);
+
+  if(m) max=Math.max(max,Number(m[1]));
+
+ });
+
+ return 'C'+String(max+1).padStart(3,'0');
+
+}
+
+function admSlug(s){
+
+ return libNorm(s)
+
+  .replace(/[^a-z0-9]+/g,'-')
+
+  .replace(/^-+|-+$/g,'')
+
+  .slice(0,50);
+
+}
+
+function admWireIdSuggest(){
+
+ const idEl=$('admId');
+
+ const nameEl=$('admNome');
+
+ if(!idEl || !nameEl) return;
+
+ const num=admNextId();
+
+ let touched=false;
+
+ idEl.value=num+'-';
+
+ idEl.addEventListener('input',()=>{ touched=true; });
+
+ nameEl.addEventListener('input',()=>{
+
+  if(!touched) idEl.value=num+'-'+admSlug(nameEl.value);
+
+ });
+
+}
+
+/* ===========================================================
+   47.5 SUBSTITUIR O DIAGRAMA DE UM CENÁRIO JÁ PUBLICADO
+   (carregue o cenário, corrija no modo Edição e use o botão
+   "🔄 Diagrama" do cartão)
+   =========================================================== */
+
+async function admReplaceDiagram(itemId){
+
+ if(!admIsLogged()){ adminLogin(); return; }
+
+ const item=LIB.items.find(i=>i.id===itemId);
+
+ if(!item) return;
+
+ saveView();
+
+ P.subs[P.cur]=S;
+
+ const result=validateProject(P);
+
+ if(result.errors.length){
+
+  alert('O diagrama atual tem erros:\n\n'+result.errors.slice(0,5).join('\n'));
+
+  return;
+
+ }
+
+ const eq=P.subs.reduce((s,x)=>s+x.nodes.length,0);
+
+ const avisos=result.warnings.length
+
+  ? `\n${result.warnings.length} aviso(s) de validação.\n`
+
+  : '';
+
+ if(!confirm(
+
+  `Substituir o diagrama de "${item.nome}" pelo que está na tela?\n\n`+
+
+  `${eq} equipamento(s).${avisos}\n`+
+
+  'Será publicado o estado ATUAL das chaves. A versão será incrementada.'
+
+ )) return;
+
+ toast('⏳ Atualizando diagrama...');
+
+ try{
+
+  const data=await admReadFile('cenarios/'+item.arquivo);
+
+  data.project=clone(P);
+
+  data.meta.versao=(data.meta.versao || 1)+1;
+
+  data.meta.equipamentos=eq;
+
+  await admWriteFile('cenarios/'+item.arquivo,JSON.stringify(data,null,2));
+
+  const idx=await admReadIndex();
+
+  const entry=idx.cenarios.find(i=>i.id===itemId);
+
+  if(entry){
+
+   entry.versao=data.meta.versao;
+
+   entry.equipamentos=eq;
+
+  }
+
+  idx.atualizado=new Date().toISOString().split('T')[0];
+
+  await admWriteFile('cenarios/index.json',JSON.stringify(idx,null,2));
+
+  toast('Diagrama atualizado');
+
+  libFetchIndex();
+
+ }
+ catch(err){
+
+  console.error(err);
+
+  toast('Erro ao atualizar (ver console)');
+
+ }
 
 }
 
