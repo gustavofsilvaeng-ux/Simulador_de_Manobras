@@ -1466,6 +1466,13 @@ g[data-id]:hover .port{
  border-color:#1976d2;
 }
 
+#libModal .lib-box{ min-height:0; }
+#libModal .lib-head,
+#libModal .lib-filters,
+#libModal .lib-foot{ flex-shrink:0; }
+#libModal .lib-list{ min-height:0; }
+#libModal .lib-card{ width:100%; }
+
 </style>
 
 </head>
@@ -19958,9 +19965,7 @@ function openScenarioLibrary(){
 
    </div>
 
-   <div class="lib-filters">
-
-    <div class="lib-filters">${LIB_FILTERS_HTML}</div>
+   <div class="lib-filters">${LIB_FILTERS_HTML}</div>
 
    <div id="libList" class="lib-list"></div>
 
