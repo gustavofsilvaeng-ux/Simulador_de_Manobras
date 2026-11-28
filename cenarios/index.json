@@ -1,8 +1,8 @@
 {
   "versao": 1,
   "atualizado": "2026-11-28",
-  "total": 10,
-  "publicos": 10,
+  "total": 11,
+  "publicos": 11,
   "cenarios": [
     {
       "id": "C002-linha-desligar-manutencao",
@@ -186,6 +186,25 @@
       "equipamentos": 10,
       "versao": 1,
       "treinamento": true,
+      "rascunho": false
+    },
+    {
+      "id": "C011-se-simples",
+      "arquivo": "trafo/C011-se-simples.json",
+      "nome": "SE Simples",
+      "categoria": "Transformador",
+      "descricao": "Bypassar disjuntor de alta de transformador",
+      "autor": "Gustavo Silva",
+      "tags": [
+        "trafo",
+        "barra dupla",
+        "linha"
+      ],
+      "dificuldade": 1,
+      "tensao": 138,
+      "equipamentos": 49,
+      "versao": 1,
+      "treinamento": false,
       "rascunho": false
     },
     {
