@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "id": "C003-trafo-at-anel-bt-simples",
+    "versao": 1,
+    "categoria": "Transformador",
+    "nome": "Trafo: energizar (AT anel, BT simples)",
+    "descricao": "Energize o TR-1 (345/138 kV) ligado em anel na AT e barra simples na BT. Treine anel, transformador e coordenação de dois níveis de tensão.",
+    "tags": ["trafo", "transformador", "anel", "barra simples", "345kv", "138kv"],
+    "dificuldade": 3,
+    "tensao": 345,
+    "treinamento": true
+  },
+  "project": {
+    "cur": 0,
+    "subs": [
+      {
+        "id": "s1",
+        "name": "SE Exemplo - Trafo 345/138 kV",
+        "nodes": [
+          {"id": "n1", "type": "source", "name": "FT-01", "x": 100, "y": 200, "kv": 345, "rot": 0},
+          {"id": "n2", "type": "breaker", "name": "1P4", "x": 240, "y": 200, "closed": false, "rot": 0},
+          {"id": "n3", "type": "trafo", "name": "T1", "x": 380, "y": 200, "kv": 345, "kv2": 138, "rot": 0},
+          {"id": "n4", "type": "breaker", "name": "2P4", "x": 520, "y": 200, "closed": false, "rot": 0},
+          {"id": "n5", "type": "source", "name": "FT-02", "x": 660, "y": 200, "kv": 345, "rot": 0},
+          {"id": "n6", "type": "breaker", "name": "1K4", "x": 380, "y": 340, "closed": false, "rot": 90},
+          {"id": "n7", "type": "bus", "name": "B1", "x": 380, "y": 460, "kv": 138, "len": 300, "hor": true, "rot": 0}
+        ],
+        "links": [
+          {"a": "n1", "b": "n2", "points": []},
+          {"a": "n2", "b": "n3", "points": []},
+          {"a": "n3", "b": "n4", "points": []},
+          {"a": "n4", "b": "n5", "points": []},
+          {"a": "n3", "b": "n6", "points": []},
+          {"a": "n6", "b": "n7", "points": []}
+        ]
+      }
+    ]
+  },
+  "training": null
+}
