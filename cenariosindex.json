@@ -1,0 +1,16 @@
+{
+  "versao": 1,
+  "atualizado": "2026-11-01",
+  "cenarios": [
+    {
+      "id": "teste-linha-bay",
+      "arquivo": "teste-linha-bay.json",
+      "nome": "Teste: bay de linha",
+      "categoria": "Linha",
+      "descricao": "Energizar a barra B1 pela LT-01 (SC, DJ, SC).",
+      "dificuldade": 1,
+      "versao": 1,
+      "treinamento": false
+    }
+  ]
+}
