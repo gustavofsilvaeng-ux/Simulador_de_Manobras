@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "id": "C010-trafo-isolar-manutencao",
+    "versao": 1,
+    "categoria": "Transformador",
+    "nome": "Trafo: isolar para manutenção",
+    "descricao": "Isole o transformador TR-1 para troca de óleo. Desenergize ambos os lados (AT e BT) e instale os aterramentos de segurança. Treine desenergização completa e uso de aterramento.",
+    "tags": ["trafo", "transformador", "isolar", "manutencao", "aterramento", "seguranca"],
+    "dificuldade": 3,
+    "tensao": 138,
+    "treinamento": true
+  },
+  "project": {
+    "cur": 0,
+    "subs": [
+      {
+        "id": "s1",
+        "name": "SE Exemplo - Trafo em Serviço 138/13.8 kV",
+        "nodes": [
+          {"id": "n1", "type": "source", "name": "FT-01", "x": 100, "y": 200, "kv": 138, "rot": 0},
+          {"id": "n2", "type": "bus", "name": "B1", "x": 240, "y": 200, "kv": 138, "len": 300, "hor": true, "rot": 0},
+          {"id": "n3", "type": "disc", "name": "1K3", "x": 390, "y": 300, "closed": true, "rot": 90},
+          {"id": "n4", "type": "breaker", "name": "1K4", "x": 390, "y": 420, "closed": true, "rot": 90},
+          {"id": "n5", "type": "disc", "name": "1K5", "x": 390, "y": 540, "closed": true, "rot": 90},
+          {"id": "n6", "type": "trafo", "name": "T1", "x": 390, "y": 660, "kv": 138, "kv2": 13.8, "rot": 0},
+          {"id": "n7", "type": "disc", "name": "2F5", "x": 390, "y": 760, "closed": true, "rot": 90},
+          {"id": "n8", "type": "bus", "name": "B2", "x": 390, "y": 860, "kv": 13.8, "len": 300, "hor": true, "rot": 0},
+          {"id": "n9", "type": "earth", "name": "1K5T", "x": 490, "y": 540, "closed": false, "rot": 0},
+          {"id": "n10", "type": "earth", "name": "2F5T", "x": 490, "y": 760, "closed": false, "rot": 0}
+        ],
+        "links": [
+          {"a": "n1", "b": "n2", "points": []},
+          {"a": "n2", "b": "n3", "points": []},
+          {"a": "n3", "b": "n4", "points": []},
+          {"a": "n4", "b": "n5", "points": []},
+          {"a": "n5", "b": "n6", "points": []},
+          {"a": "n6", "b": "n7", "points": []},
+          {"a": "n7", "b": "n8", "points": []},
+          {"a": "n5", "b": "n9", "points": []},
+          {"a": "n7", "b": "n10", "points": []}
+        ]
+      }
+    ]
+  },
+  "training": null
+}
