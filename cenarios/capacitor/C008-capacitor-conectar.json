@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "id": "C008-capacitor-conectar",
+    "versao": 1,
+    "categoria": "Capacitor",
+    "nome": "Capacitor: conectar à barra",
+    "descricao": "Conecte o banco capacitivo BC-1 (50 Mvar) à barra B1 já energizada. Treine a sequência correta de energização de banco capacitivo.",
+    "tags": ["capacitor", "banco", "shunt", "conectar"],
+    "dificuldade": 2,
+    "tensao": 138,
+    "treinamento": true
+  },
+  "project": {
+    "cur": 0,
+    "subs": [
+      {
+        "id": "s1",
+        "name": "SE Exemplo - Capacitor 138 kV",
+        "nodes": [
+          {"id": "n1", "type": "source", "name": "FT-01", "x": 100, "y": 200, "kv": 138, "rot": 0},
+          {"id": "n2", "type": "bus", "name": "B1", "x": 280, "y": 200, "kv": 138, "len": 400, "hor": true, "rot": 0},
+          {"id": "n3", "type": "disc", "name": "1K1", "x": 480, "y": 300, "closed": false, "rot": 90},
+          {"id": "n4", "type": "breaker", "name": "1K4", "x": 480, "y": 420, "closed": false, "rot": 90},
+          {"id": "n5", "type": "disc", "name": "1K5", "x": 480, "y": 540, "closed": false, "rot": 90},
+          {"id": "n6", "type": "capacitor", "name": "C-1", "x": 480, "y": 640, "kv": 138, "mvar": 50, "rot": 0}
+        ],
+        "links": [
+          {"a": "n1", "b": "n2", "points": []},
+          {"a": "n2", "b": "n3", "points": []},
+          {"a": "n3", "b": "n4", "points": []},
+          {"a": "n4", "b": "n5", "points": []},
+          {"a": "n5", "b": "n6", "points": []}
+        ]
+      }
+    ]
+  },
+  "training": null
+}
