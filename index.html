@@ -19508,34 +19508,6 @@ function libCleanIndex(raw){
 
   if(!c || typeof c!=='object') return;
 
-  items.push({
-
-   id:c.id,
-
-   arquivo:c.arquivo,
-
-   nome:String(c.nome || c.id).trim().slice(0,100),
-
-   categoria:(String(c.categoria || '').trim().slice(0,60)) || 'Geral',
-
-   descricao:String(c.descricao || '').trim().slice(0,400),
-
-   tags:Array.isArray(c.tags) ? c.tags.slice(0,10).map(t=>String(t).slice(0,30)) : [],
-
-   autor:String(c.autor || '').trim().slice(0,60),
-   
-   tensao:Number(c.tensao) || null,
-
-   dificuldade:Math.min(5,Math.max(1,Math.round(Number(c.dificuldade)) || 1)),
-
-   versao:Number(c.versao)>0 ? Number(c.versao) : 1,
-
-   treinamento:c.treinamento===true,
-
-   rascunho:c.rascunho===true
-
-  });
-
   if(!impSafeId(c.id) || ids.has(c.id)) return;
 
   if(!libSafePath(c.arquivo)) return;
@@ -19554,11 +19526,19 @@ function libCleanIndex(raw){
 
    descricao:String(c.descricao || '').trim().slice(0,400),
 
+   autor:String(c.autor || '').trim().slice(0,60),
+
+   tags:Array.isArray(c.tags) ? c.tags.slice(0,10).map(t=>String(t).slice(0,30)) : [],
+
+   tensao:Number(c.tensao) || null,
+
    dificuldade:Math.min(5,Math.max(1,Math.round(Number(c.dificuldade)) || 1)),
 
    versao:Number(c.versao)>0 ? Number(c.versao) : 1,
 
-   treinamento:c.treinamento===true
+   treinamento:c.treinamento===true,
+
+   rascunho:c.rascunho===true
 
   });
 
