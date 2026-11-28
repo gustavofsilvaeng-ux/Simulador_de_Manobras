@@ -1495,6 +1495,38 @@ g[data-id]:hover .port{
  color:var(--zero);
 }
 
+/* ===========================================================
+   2.23 PAINEL DE EDIÇÃO: ROLAGEM E BOTÕES
+   =========================================================== */
+
+#edit{
+ max-height:calc(100vh - 16px);
+ overflow-y:auto;
+}
+
+#edit .chk{
+ flex-direction:row;
+ align-items:center;
+ gap:6px;
+}
+
+#edit .row{
+ display:flex;
+ gap:6px;
+ margin-top:10px;
+}
+
+#edit button{
+ background:var(--bar);
+ color:var(--txt);
+ border:1px solid var(--line);
+ border-radius:4px;
+ padding:5px 10px;
+ cursor:pointer;
+}
+
+#edit .row button{ flex:1; }
+
 </style>
 
 </head>
@@ -4448,8 +4480,7 @@ function solve(){
 
  /* ----------------------------------
     POTÊNCIAS
-    (a corrente é acumulada pela árvore de energização:
-     em malhas/paralelos cada equipamento tem um único "pai")
+    (o fluxo se divide entre os caminhos paralelos: BLOCO 49)
  ---------------------------------- */
 
  const I={};
@@ -4458,60 +4489,13 @@ function solve(){
 
  const Q={};
 
- const accumP={};
+ const fl=flowSolve(energizedNodes);
 
- const accumQ={};
+ energizedNodes.forEach(id=>{
 
- for(let i=order.length-1; i>=0; i--){
+  const p=fl.P[id] || 0;
 
-  const id=order[i];
-
-  const node=byId(id);
-
-  if(!node)
-   continue;
-
-  let p=accumP[id] || 0;
-
-  let q=accumQ[id] || 0;
-
-  /* CARGA */
-
-  if(node.type==='load' && V[id]>0){
-
-   const mw=mwOf(node);
-
-   p+=mw;
-
-   q+=mw*Math.tan(Math.acos(fpOf(node)));
-
-  }
-
-  /* REATOR */
-
-  if(node.type==='reactor' && V[id]>0){
-
-   q-=Math.abs(mvarOf(node));
-
-  }
-
-  /* CAPACITOR */
-
-  if(node.type==='capacitor' && V[id]>0){
-
-   q+=Math.abs(mvarOf(node));
-
-  }
-
-  /* COMPENSADOR */
-
-  if(node.type==='synccomp' && V[id]>0){
-
-   p+=Number(node.mw || 0);
-
-   q+=Number(node.mvar || 0);
-
-  }
+  const q=fl.Q[id] || 0;
 
   P[id]=p;
 
@@ -4525,15 +4509,7 @@ function solve(){
 
     : 0;
 
-  if(parent[id]!==undefined){
-
-   accumP[parent[id]]=(accumP[parent[id]] || 0)+p;
-
-   accumQ[parent[id]]=(accumQ[parent[id]] || 0)+q;
-
-  }
-
- }
+ });
 
  /* ----------------------------------
     CURTO-CIRCUITO
@@ -6708,289 +6684,45 @@ function shape(node){
    =========================================================== */
 
 /* ===========================================================
-   15.1 MEDIÇÕES DO EQUIPAMENTO
-   =========================================================== */
-
-function meas(node){
-
- const id=node.id;
-
- const energized=
-
-  M.en.has(id);
-
- const V=
-
-  energized
-
-  ? (M.V[id] || 0)
-
-  : 0;
-
- const I=
-
-  energized
-
-  ? (M.I[id] || 0)
-
-  : 0;
-
- const MW=
-
-  energized
-
-  ? (M.P[id] || 0)
-
-  : 0;
-
- const MVAR=
-
-  energized
-
-  ? (M.Q[id] || 0)
-
-  : 0;
-
- switch(node.type){
-
-  /* ---------------------------
-     FONTES E LINHAS
-  --------------------------- */
-
-  case 'source':
-
-  case 'line':
-
-   return [
-
-    [
-     `${f1(V)} kV`,
-     V>0
-    ],
-
-    [
-     `${f0(I)} A`,
-     I>0.5
-    ],
-
-    [
-     `${f1(MW)} MW`,
-     MW>0.005
-    ]
-
-   ];
-
-  /* ---------------------------
-     BARRAS
-  --------------------------- */
-
-  case 'bus':
-
-   return [
-
-    [
-     `${f1(V)} kV`,
-     V>0
-    ]
-
-   ];
-
-  /* ---------------------------
-     DISJUNTORES
-  --------------------------- */
-
-  case 'breaker':
-
-   return [
-
-    [
-     `${f0(I)} A`,
-     I>0.5
-    ]
-
-   ];
-
-  /* ---------------------------
-     REATOR
-  --------------------------- */
-
-  case 'reactor':
-
-   return [
-
-    [
-     `${f1(node.mvar||0)} Mvar`,
-     true
-    ]
-
-   ];
-
-  /* ---------------------------
-     BANCO CAPACITIVO
-  --------------------------- */
-
-  case 'capacitor':
-
-   return [
-
-    [
-     `${f1(node.mvar||0)} Mvar`,
-     true
-    ]
-
-   ];
-
-  /* ---------------------------
-     COMPENSADOR SÍNCRONO
-  --------------------------- */
-
-  case 'synccomp':
-
-   return [
-
-    [
-     `${f1(node.mw||0)} MW`,
-     true
-    ],
-
-    [
-     `${f1(node.mvar||0)} Mvar`,
-     true
-    ]
-
-   ];
-
-  /* ---------------------------
-     CARGA
-  --------------------------- */
-
-  case 'load':
-
-   return [
-
-    [
-     `${f1(MW)} MW`,
-     MW>0.005
-    ],
-
-    [
-     `${f0(I)} A`,
-     I>0.5
-    ]
-
-   ];
-
-  /* ---------------------------
-     TRANSFORMADOR
-  --------------------------- */
-
-  case 'trafo':
-
-   const t=
-    trafoTel(node);
-
-   const list=[];
-
-   [
-
-    ['AT',t.alta],
-
-    ['BT',t.baixa]
-
-   ]
-
-   .forEach(
-
-    ([side,data])=>{
-
-     list.push([
-
-      `${side} ${f1(data.kv)} kV · ${f0(data.i)} A`,
-
-      data.kv>0.01
-
-     ]);
-
-     list.push([
-
-      `${f1(data.mw)} MW · ${f1(data.mvar)} Mvar`,
-
-      data.mva>0.005
-
-     ]);
-
-    }
-
-   );
-
-   return list;
-
- }
-
- return [];
-
-}
-
-/* ===========================================================
    15.2 DESENHAR MEDIÇÕES (MELHORADO PARA TRANSFORMADORES)
    =========================================================== */
 
 function drawMeasurements(node){
 
- if(!SETTINGS.showMeasures)
-  return '';
+ if(!SETTINGS.showMeasures) return '';
 
- const items = meas(node);
+ const items=meas(node);
 
- if(!items.length)
-  return '';
+ if(!items.length) return '';
 
- const pos = getMeasurePosition(node);
- 
- if(!pos)
-  return '';
+ const pos=getMeasurePosition(node);
 
- let html = '';
+ if(!pos) return '';
 
- // ✅ TRATAMENTO ESPECIAL PARA TRANSFORMADORES
- if(node.type === 'trafo') {
-  
-  items.forEach(([text, live], index) => {
-   
-   const y = pos.y + (index * VISUAL.measureStep);
-   
-   html += `
-   <text
-    class="t"
-    x="${pos.x}"
-    y="${y}"
-    text-anchor="end"
-    font-size="11"
-    pointer-events="none"
-    fill="${live ? 'var(--diagramMeasure)' : STATUS_COLORS.zero}"
-    stroke="var(--bg)"
-    stroke-width="2.5"
-    paint-order="stroke">
-    ${text}
-   </text>
-   `;
-   
-  });
-  
-  return html;
- }
+ const isT=node.type==='trafo';
 
- // DEMAIS EQUIPAMENTOS
- items.forEach(([text, live], index) => {
+ const step=VISUAL.measureStep;
 
-  const y = pos.y + (index * VISUAL.measureStep);
+ const y0=isT ? pos.y-(items.length*step)/2+12 : pos.y;
 
-  html += `
+ const anchorTxt=isT
+
+  ? (pos.x>0 ? 'start' : pos.x<0 ? 'end' : 'middle')
+
+  : 'middle';
+
+ let html='';
+
+ items.forEach(([text,live],index)=>{
+
+  if(!text) return;
+
+  html+=`
   <text
    class="t"
    x="${pos.x}"
-   y="${y}"
-   text-anchor="middle"
+   y="${y0+index*step}"
+   text-anchor="${anchorTxt}"
    font-size="11"
    pointer-events="none"
    fill="${live ? 'var(--diagramMeasure)' : STATUS_COLORS.zero}"
@@ -6998,8 +6730,7 @@ function drawMeasurements(node){
    stroke-width="2.5"
    paint-order="stroke">
    ${text}
-  </text>
-  `;
+  </text>`;
 
  });
 
@@ -7863,10 +7594,9 @@ function tipHTML(node){
 
   ){
 
-   html += tipRow(
-    'Potência:',
-    `${f1(activePower)} MW`
-   );
+   html += tipRow('Potência ativa:',`${f1(activePower)} MW`);
+
+   html += tipRow('Potência reativa:',`${f1(energized ? (M.Q[node.id] || 0) : 0)} Mvar`);
 
   }
 
@@ -8540,6 +8270,8 @@ function openEdit(id, x, y){
   );
 
  }
+
+ html += measEditHTML(node);
 
  /* ---------------------------
     POSICIONAMENTO DE TEXTOS
@@ -16848,6 +16580,25 @@ function validateProject(raw){
 
    });
 
+   /* medições selecionadas */
+
+   if('meas' in node){
+
+    if(Array.isArray(node.meas)){
+
+     const validKeys=MEAS_KEYS.map(k=>k[0]);
+
+     node.meas=validKeys.filter(k=>node.meas.includes(k));
+
+    }
+    else{
+
+     delete node.meas;
+
+    }
+
+   }
+
    /* valores elétricos */
 
    if(node.type==='load' && !(node.fp>0 && node.fp<=1)){
@@ -20802,64 +20553,6 @@ async function admReplaceDiagram(itemId){
 
 }
 
-/* ===========================================================
-   45.9 ALTERNAR RASCUNHO/PUBLICADO
-   =========================================================== */
-
-async function admToggleDraft(itemId){
-
- if(!admIsLogged()){ adminLogin(); return; }
-
- const item=LIB.items.find(i=>i.id===itemId);
-
- if(!item) return;
-
- const newState=!item.rascunho;
-
- toast(newState ? '⏳ Marcando como rascunho...' : '⏳ Publicando...');
-
- try{
-
-  const data=await admReadFile('cenarios/'+item.arquivo);
-
-  data.meta.rascunho=newState;
-
-  data.meta.versao=(data.meta.versao || 1)+1;
-
-  await admWriteFile('cenarios/'+item.arquivo,JSON.stringify(data,null,2));
-
-  const idx=await admReadIndex();
-
-  const entry=idx.cenarios.find(i=>i.id===itemId);
-
-  if(entry){
-
-   entry.rascunho=newState;
-
-   entry.versao=data.meta.versao;
-
-  }
-
-  idx.publicos=idx.cenarios.filter(i=>!i.rascunho).length;
-
-  idx.atualizado=new Date().toISOString().split('T')[0];
-
-  await admWriteFile('cenarios/index.json',JSON.stringify(idx,null,2));
-
-  toast(newState ? 'Marcado como rascunho' : 'Publicado');
-
-  libFetchIndex();
-
- }
- catch(err){
-
-  console.error(err);
-
-  toast('Erro (ver console)');
-
- }
-
-}
 
 /* ===========================================================
    45.10 API DO GITHUB (CONTENTS)
@@ -22407,6 +22100,548 @@ async function admDoEdit(itemId){
  }
 
 }
+
+/* ===========================================================
+   BLOCO 49
+   DIVISÃO DE FLUXO ENTRE CAMINHOS PARALELOS
+   =========================================================== */
+
+/* resolve A·x = b1 e A·x = b2 ao mesmo tempo (eliminação de Gauss) */
+
+function gaussSolve2(A,b1,b2){
+
+ const n=A.length;
+
+ for(let c=0;c<n;c++){
+
+  let m=c;
+
+  for(let r=c+1;r<n;r++) if(Math.abs(A[r][c])>Math.abs(A[m][c])) m=r;
+
+  if(Math.abs(A[m][c])<1e-12) continue;
+
+  if(m!==c){
+
+   [A[m],A[c]]=[A[c],A[m]];
+
+   [b1[m],b1[c]]=[b1[c],b1[m]];
+
+   [b2[m],b2[c]]=[b2[c],b2[m]];
+
+  }
+
+  for(let r=c+1;r<n;r++){
+
+   const f=A[r][c]/A[c][c];
+
+   if(!f) continue;
+
+   for(let k=c;k<n;k++) A[r][k]-=f*A[c][k];
+
+   b1[r]-=f*b1[c];
+
+   b2[r]-=f*b2[c];
+
+  }
+
+ }
+
+ const x1=new Array(n).fill(0);
+
+ const x2=new Array(n).fill(0);
+
+ for(let i=n-1;i>=0;i--){
+
+  if(Math.abs(A[i][i])<1e-12) continue;
+
+  let s1=b1[i];
+
+  let s2=b2[i];
+
+  for(let k=i+1;k<n;k++){ s1-=A[i][k]*x1[k]; s2-=A[i][k]*x2[k]; }
+
+  x1[i]=s1/A[i][i];
+
+  x2[i]=s2/A[i][i];
+
+ }
+
+ return [x1,x2];
+
+}
+
+/* Potência (MW/Mvar) que passa por cada equipamento energizado.
+   en = conjunto de ids energizados (vem do solve).
+   Convenção: positivo = consome. Reator consome Mvar;
+   capacitor e compensador fornecem (Mvar negativo). */
+
+function flowSolve(en){
+
+ const resP={};
+
+ const resQ={};
+
+ const node={};
+
+ S.nodes.forEach(n=>{ node[n.id]=n; });
+
+ const ids=[...en].filter(id=>node[id] && conducts(node[id]));
+
+ if(!ids.length) return {P:resP,Q:resQ};
+
+ const inG=new Set(ids);
+
+ /* trafo/reator/capacitor em série "pesam"; chaves, barras e pontos quase não */
+
+ const res=n=>(n.type==='trafo' || n.type==='reactor' || n.type==='capacitor') ? 1 : 0.01;
+
+ /* consumo de cada nó */
+
+ const dP={};
+
+ const dQ={};
+
+ let any=false;
+
+ ids.forEach(id=>{
+
+  const n=node[id];
+
+  let p=0;
+
+  let q=0;
+
+  if(n.type==='load'){
+
+   p=mwOf(n);
+
+   q=p*Math.tan(Math.acos(fpOf(n)));
+
+  }
+  else if(n.type==='reactor'){
+
+   q=Math.abs(mvarOf(n));
+
+  }
+  else if(n.type==='capacitor'){
+
+   q=-Math.abs(mvarOf(n));
+
+  }
+  else if(n.type==='synccomp'){
+
+   p=Number(n.mw || 0);
+
+   q=-Number(n.mvar || 0);
+
+  }
+
+  dP[id]=p;
+
+  dQ[id]=q;
+
+  if(p || q) any=true;
+
+ });
+
+ if(!any) return {P:resP,Q:resQ};
+
+ /* ligações entre nós condutores energizados */
+
+ const nb={};
+
+ ids.forEach(id=>{ nb[id]=[]; });
+
+ const edges=[];
+
+ S.links.forEach(l=>{
+
+  if(l.a===l.b || !inG.has(l.a) || !inG.has(l.b)) return;
+
+  const g=2/(res(node[l.a])+res(node[l.b]));
+
+  nb[l.a].push([l.b,g]);
+
+  nb[l.b].push([l.a,g]);
+
+  edges.push([l.a,l.b,g]);
+
+ });
+
+ const isSlack=id=>energized(node[id]);
+
+ const tP={};
+
+ const tQ={};
+
+ const depth={};
+
+ const seen=new Set();
+
+ ids.forEach(start=>{
+
+  if(seen.has(start)) return;
+
+  /* componente conectada */
+
+  const comp=[start];
+
+  seen.add(start);
+
+  for(let i=0;i<comp.length;i++){
+
+   nb[comp[i]].forEach(([v])=>{
+
+    if(!seen.has(v)){ seen.add(v); comp.push(v); }
+
+   });
+
+  }
+
+  /* distância até as fontes (define o sentido quando MW = 0) */
+
+  const q=comp.filter(isSlack);
+
+  q.forEach(id=>{ depth[id]=0; });
+
+  for(let i=0;i<q.length;i++){
+
+   nb[q[i]].forEach(([v])=>{
+
+    if(depth[v]===undefined){ depth[v]=depth[q[i]]+1; q.push(v); }
+
+   });
+
+  }
+
+  /* incógnitas = nós que não são fonte */
+
+  const U=comp.filter(id=>!isSlack(id));
+
+  if(!U.some(id=>dP[id] || dQ[id])) return;
+
+  const idx={};
+
+  U.forEach((id,i)=>{ idx[id]=i; });
+
+  const n=U.length;
+
+  const A=Array.from({length:n},()=>new Array(n).fill(0));
+
+  U.forEach((id,i)=>{
+
+   nb[id].forEach(([v,g])=>{
+
+    A[i][i]+=g;
+
+    if(idx[v]!==undefined) A[i][idx[v]]-=g;
+
+   });
+
+  });
+
+  const [x1,x2]=gaussSolve2(A,U.map(id=>dP[id]),U.map(id=>dQ[id]));
+
+  U.forEach((id,i)=>{ tP[id]=x1[i]; tQ[id]=x2[i]; });
+
+ });
+
+ /* fluxo em cada ligação, orientado no sentido da potência ativa */
+
+ const inn={};
+
+ const out={};
+
+ ids.forEach(id=>{ inn[id]={p:0,q:0}; out[id]={p:0,q:0}; });
+
+ edges.forEach(([u,v,g])=>{
+
+  const fP=g*((tP[v] || 0)-(tP[u] || 0));
+
+  const fQ=g*((tQ[v] || 0)-(tQ[u] || 0));
+
+  if(Math.abs(fP)<1e-9 && Math.abs(fQ)<1e-9) return;
+
+  let from=u;
+
+  let to=v;
+
+  let p;
+
+  let q;
+
+  if(Math.abs(fP)>1e-9){
+
+   if(fP>0){ p=fP; q=fQ; }
+   else{ from=v; to=u; p=-fP; q=-fQ; }
+
+  }
+  else{
+
+   /* só reativo: sentido = afastando-se da fonte */
+
+   if((depth[v] ?? 0)>=(depth[u] ?? 0)){ p=0; q=fQ; }
+   else{ from=v; to=u; p=0; q=-fQ; }
+
+  }
+
+  out[from].p+=p;
+
+  out[from].q+=q;
+
+  inn[to].p+=p;
+
+  inn[to].q+=q;
+
+ });
+
+ /* valor que "passa" por cada equipamento */
+
+ ids.forEach(id=>{
+
+  const i=inn[id];
+
+  const o=out[id];
+
+  if(isSlack(id)){
+
+   resP[id]=o.p-i.p;
+
+   resQ[id]=o.q-i.q;
+
+  }
+  else if(i.p>1e-9 || Math.abs(i.q)>1e-9){
+
+   resP[id]=i.p;
+
+   resQ[id]=i.q;
+
+  }
+  else{
+
+   resP[id]=o.p;
+
+   resQ[id]=o.q;
+
+  }
+
+ });
+
+ return {P:resP,Q:resQ};
+
+}
+
+/* ===========================================================
+   BLOCO 50
+   MEDIÇÕES SELECIONÁVEIS POR EQUIPAMENTO
+   node.meas = ['MW','MVAR','A','KV']  (ausente = padrão do tipo)
+   =========================================================== */
+
+const MEAS_KEYS=[
+
+ ['MW',  'Potência ativa (MW)'],
+
+ ['MVAR','Potência reativa (Mvar)'],
+
+ ['A',   'Corrente (A)'],
+
+ ['KV',  'Tensão (kV)']
+
+];
+
+function measDefault(type){
+
+ switch(type){
+
+  case 'source':
+  case 'line':
+  case 'load':
+  case 'trafo':
+   return ['MW','MVAR','A','KV'];
+
+  case 'bus':
+   return ['KV'];
+
+  case 'reactor':
+  case 'capacitor':
+  case 'synccomp':
+   return ['MVAR','A'];
+
+  default:
+   return [];
+
+ }
+
+}
+
+/* lista efetiva, sempre na ordem fixa MW, Mvar, A, kV */
+
+function measSelected(node){
+
+ const valid=MEAS_KEYS.map(k=>k[0]);
+
+ if(Array.isArray(node.meas))
+  return valid.filter(k=>node.meas.includes(k));
+
+ return measDefault(node.type);
+
+}
+
+/* medições do equipamento (substitui a meas() do Bloco 15) */
+
+function meas(node){
+
+ if(node.type==='junction') return [];
+
+ const keys=measSelected(node);
+
+ if(!keys.length) return [];
+
+ const id=node.id;
+
+ const en=M.en.has(id);
+
+ const V=en ? (M.V[id] || 0) : 0;
+
+ const I=en ? (M.I[id] || 0) : 0;
+
+ const MW=en ? (M.P[id] || 0) : 0;
+
+ const MVAR=en ? (M.Q[id] || 0) : 0;
+
+ const fmt=(k,mw,mvar,i,kv)=>{
+
+  switch(k){
+
+   case 'MW':
+    return [`${f1(mw)} MW`,Math.abs(mw)>0.005];
+
+   case 'MVAR':
+    return [`${f1(mvar)} Mvar`,Math.abs(mvar)>0.005];
+
+   case 'A':
+    return [`${f0(i)} A`,i>0.5];
+
+   default:
+    return [`${f1(kv)} kV`,kv>0];
+
+  }
+
+ };
+
+ /* transformador: AT + 2 linhas vazias + BT */
+
+ if(node.type==='trafo'){
+
+  const t=trafoTel(node);
+
+  const side=d=>keys.map(k=>fmt(k,d.mw,d.mvar,d.i,d.kv));
+
+  return [
+
+   ...side(t.alta),
+
+   ['',false],
+
+   ['',false],
+
+   ...side(t.baixa)
+
+  ];
+
+ }
+
+ /* reator, capacitor e compensador: reativo sempre positivo */
+
+ const absQ=['reactor','capacitor','synccomp'].includes(node.type);
+
+ return keys.map(k=>fmt(k,MW,absQ ? Math.abs(MVAR) : MVAR,I,V));
+
+}
+
+/* caixas de seleção no painel de edição */
+
+function measEditHTML(node){
+
+ if(node.type==='junction') return '';
+
+ const sel=measSelected(node);
+
+ return `
+
+ <div style="margin-top:10px">
+
+  <b style="font-size:12px">Medições exibidas</b>
+
+  <div style="display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px">
+
+   ${MEAS_KEYS.map(([k,l])=>`
+
+    <label style="flex:1 1 45%;flex-direction:row;align-items:center;gap:4px;margin:0;font-size:12px">
+
+     <input type="checkbox" data-m="${k}"${sel.includes(k) ? ' checked' : ''}>
+
+     ${l}
+
+    </label>
+
+   `).join('')}
+
+  </div>
+
+  <button type="button" data-act="measreset" style="margin-top:6px;font-size:11px">Restaurar padrão</button>
+
+ </div>
+
+ `;
+
+}
+
+$('edit').addEventListener('change',e=>{
+
+ const k=e.target.dataset.m;
+
+ if(!k || !editId) return;
+
+ const node=byId(editId);
+
+ if(!node) return;
+
+ push();
+
+ const cur=new Set(measSelected(node));
+
+ if(e.target.checked) cur.add(k); else cur.delete(k);
+
+ node.meas=MEAS_KEYS.map(x=>x[0]).filter(x=>cur.has(x));
+
+ redraw();
+
+});
+
+$('edit').addEventListener('click',e=>{
+
+ if(e.target.dataset.act!=='measreset' || !editId) return;
+
+ const node=byId(editId);
+
+ if(!node) return;
+
+ push();
+
+ delete node.meas;
+
+ const sel=measDefault(node.type);
+
+ $('edit').querySelectorAll('[data-m]').forEach(c=>{
+
+  c.checked=sel.includes(c.dataset.m);
+
+ });
+
+ redraw();
+
+});
 
 </script>
 
