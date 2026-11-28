@@ -165,55 +165,63 @@ body{
    =========================================================== */
 
 #bar{
-
  display:flex;
-
  align-items:center;
-
- gap:4px;
-
- padding:6px;
-
+ gap:6px;
+ padding:6px 8px;
+ min-height:46px;
  background:var(--bar);
-
  border-bottom:1px solid var(--line);
-
  position:relative;
-
 }
 
-#bar button{
-
+#bar .bbtn{
+ display:inline-flex;
+ align-items:center;
+ gap:6px;
  background:var(--panel);
-
  border:1px solid var(--line);
-
  color:var(--txt);
-
- border-radius:4px;
-
+ border-radius:5px;
  padding:5px 10px;
-
+ font-size:13px;
+ font-family:inherit;
  cursor:pointer;
-
- transition:.2s;
-
+ white-space:nowrap;
+ transition:.15s;
 }
 
-#bar button:hover{
+#bar .bbtn:hover{ filter:brightness(1.15); }
+body.light #bar .bbtn:hover{ filter:brightness(.95); }
 
- filter:brightness(.95);
+#bar .bbtn.open{ border-color:#ff9800; }
 
-}
-
-#bar button.on{
-
+#bar .bbtn.on{
  background:#ff9800;
-
  color:#000;
-
  border-color:#ff9800;
+}
 
+#bar .bico{ font-size:15px; line-height:1; }
+#bar .bcar{ font-size:9px; opacity:.7; }
+
+#bar .bsep{
+ width:1px;
+ align-self:stretch;
+ margin:4px 6px;
+ background:var(--line);
+}
+
+#bar .bspace{ flex:1; }
+
+/* telas médias: botões rápidos viram só ícone */
+@media (max-width:1500px){
+ #bar .bbtn.compact .blabel{ display:none; }
+}
+
+/* telas estreitas: some o título */
+@media (max-width:1250px){
+ #appTitle{ display:none; }
 }
 
 /* ===========================================================
@@ -221,23 +229,15 @@ body{
    =========================================================== */
 
 #appTitle{
-
  position:absolute;
-
  left:50%;
-
- transform:translateX(-50%);
-
+ top:50%;
+ transform:translate(-50%,-50%);
  font-size:16px;
-
  font-weight:700;
-
  letter-spacing:1px;
-
  color:var(--txt);
-
  pointer-events:none;
-
 }
 
 /* ===========================================================
@@ -259,19 +259,17 @@ body{
    =========================================================== */
 
 .switchWrap{
-
  display:flex;
-
  align-items:center;
-
  gap:8px;
-
  padding-left:12px;
-
  white-space:nowrap;
+ font-size:13px;
+}
 
- min-width:160px;
-
+.switchText{
+ display:inline-block;
+ text-align:left;
 }
 
 .switch{
@@ -489,6 +487,9 @@ svg{
  z-index:10;
 
 }
+
+/* com a faixa de treinamento visível, o alerta desce */
+#main.training #alert{ top:62px; }
 
 /* ===========================================================
    2.12 LOG
@@ -926,7 +927,264 @@ g[data-id]:hover .port{
 
 }
 
+/* ===========================================================
+   2.18 MENUS SUSPENSOS, TOOLTIP DA BARRA E FAIXA DE TREINAMENTO
+   =========================================================== */
 
+#barMenu{
+ position:fixed;
+ display:none;
+ min-width:300px;
+ max-width:400px;
+ overflow-y:auto;
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:8px;
+ box-shadow:var(--shadow);
+ padding:4px;
+ z-index:55;
+}
+
+#barMenu .bm-item{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ padding:7px 10px;
+ border-radius:5px;
+ font-size:13px;
+ color:var(--txt);
+ cursor:pointer;
+ user-select:none;
+}
+
+#barMenu .bm-item:hover{ background:rgba(127,127,127,.2); }
+
+#barMenu .bm-item.dis{ opacity:.45; cursor:not-allowed; }
+#barMenu .bm-item.dis:hover{ background:none; }
+
+#barMenu .bm-ico{ width:20px; text-align:center; }
+#barMenu .bm-lbl{ flex:1; white-space:nowrap; }
+#barMenu .bm-key{ color:var(--zero); font-size:11px; margin-left:16px; }
+#barMenu .bm-sep{ height:1px; background:var(--line); margin:4px 2px; }
+
+#btip{
+ position:fixed;
+ display:none;
+ max-width:280px;
+ background:var(--panel);
+ color:var(--txt);
+ border:1px solid var(--line);
+ border-radius:6px;
+ padding:8px 10px;
+ font-size:12px;
+ line-height:1.4;
+ box-shadow:var(--shadow);
+ z-index:70;
+ pointer-events:none;
+}
+
+#btip b{ display:block; margin-bottom:2px; }
+#btip .bt-desc{ opacity:.8; }
+#btip .bt-keys{ margin-top:6px; }
+#btip .bt-why{ margin-top:6px; color:#ffb74d; }
+
+#btip kbd{
+ display:inline-block;
+ min-width:22px;
+ text-align:center;
+ padding:1px 6px;
+ margin-right:4px;
+ border:1px solid var(--line);
+ border-bottom-width:2px;
+ border-radius:4px;
+ background:var(--bg);
+ font:11px system-ui,sans-serif;
+}
+
+#trainBar{
+ position:absolute;
+ top:8px;
+ left:50%;
+ transform:translateX(-50%);
+ display:none;
+ align-items:center;
+ gap:12px;
+ padding:6px 12px;
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:8px;
+ box-shadow:var(--shadow);
+ font-size:13px;
+ z-index:9;
+}
+
+#trainBar.show{ display:flex; }
+
+#trainBar .tb-time{
+ font:700 18px ui-monospace,Consolas,monospace;
+}
+
+#trainBar .tb-status{ color:var(--zero); }
+
+#trainBar button{
+ background:var(--bar);
+ color:var(--txt);
+ border:1px solid var(--line);
+ border-radius:5px;
+ padding:4px 10px;
+ cursor:pointer;
+ font-size:12px;
+}
+
+/* ===========================================================
+   2.19 BIBLIOTECA DE CENÁRIOS
+   =========================================================== */
+
+#libModal{
+ position:fixed;
+ inset:0;
+ display:none;
+ align-items:center;
+ justify-content:center;
+ background:rgba(0,0,0,.55);
+ z-index:62;
+}
+
+#libModal.show{ display:flex; }
+
+#libModal .lib-box{
+ width:min(780px,94vw);
+ height:min(82vh,740px);
+ display:flex;
+ flex-direction:column;
+ background:var(--panel);
+ color:var(--txt);
+ border:1px solid var(--line);
+ border-radius:10px;
+ box-shadow:var(--shadow);
+ overflow:hidden;
+}
+
+#libModal .lib-head{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:10px 14px;
+ border-bottom:1px solid var(--line);
+ font-size:15px;
+}
+
+#libModal .lib-cur{
+ flex:1;
+ font-size:12px;
+ color:var(--zero);
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+}
+
+#libModal button{
+ background:var(--bar);
+ color:var(--txt);
+ border:1px solid var(--line);
+ border-radius:5px;
+ padding:5px 12px;
+ font-size:13px;
+ cursor:pointer;
+}
+
+#libModal button:hover:not(:disabled){ filter:brightness(1.15); }
+#libModal button:disabled{ opacity:.5; cursor:default; }
+
+#libModal .lib-filters{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:8px;
+ padding:10px 14px;
+ border-bottom:1px solid var(--line);
+}
+
+#libModal .lib-filters input[type=search],
+#libModal .lib-filters select{
+ background:var(--bg);
+ color:var(--txt);
+ border:1px solid var(--line);
+ border-radius:5px;
+ padding:5px 8px;
+ font-size:13px;
+}
+
+#libModal .lib-filters input[type=search]{ flex:1; min-width:200px; }
+#libModal .lib-filters label{ font-size:12px; display:flex; align-items:center; gap:4px; }
+
+#libModal .lib-list{
+ flex:1;
+ overflow-y:auto;
+ padding:6px 14px 12px;
+}
+
+#libModal .lib-cat{
+ margin:14px 0 6px;
+ font-size:11px;
+ font-weight:700;
+ letter-spacing:.8px;
+ text-transform:uppercase;
+ color:var(--zero);
+}
+
+#libModal .lib-card{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:9px 12px;
+ margin-bottom:6px;
+ border:1px solid var(--line);
+ border-radius:7px;
+ background:var(--bg);
+}
+
+#libModal .lib-card.cur{ border-color:#ff9800; }
+
+#libModal .lib-info{ flex:1; min-width:0; }
+#libModal .lib-name{ font-size:14px; font-weight:600; }
+#libModal .lib-desc{ font-size:12px; opacity:.8; margin-top:2px; }
+#libModal .lib-meta{ font-size:11px; color:var(--zero); margin-top:3px; }
+
+#libModal .lib-b{
+ display:inline-block;
+ margin-left:6px;
+ padding:1px 6px;
+ border-radius:9px;
+ font-size:10px;
+ font-weight:700;
+ vertical-align:middle;
+ background:var(--line);
+ color:var(--txt);
+}
+
+#libModal .lib-b.new{ background:#2e7d32; color:#fff; }
+#libModal .lib-b.upd{ background:#1565c0; color:#fff; }
+#libModal .lib-b.cur{ background:#ff9800; color:#000; }
+
+#libModal .lib-empty{
+ padding:30px 10px;
+ text-align:center;
+ color:var(--zero);
+ font-size:13px;
+}
+
+#libModal .lib-foot{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:8px 14px;
+ border-top:1px solid var(--line);
+ font-size:12px;
+}
+
+#libModal .lib-foot #libStatus{ flex:1; }
+#libModal .lib-actions{ display:flex; gap:8px; }
 
 </style>
 
@@ -2939,7 +3197,9 @@ function importJ(){
 
     try{
 
-     setProject(result.project);
+     libForget();
+     
+      setProject(result.project);
 
     }
     catch(err){
@@ -12098,539 +12358,378 @@ svg.addEventListener(
 /* ===========================================================
    BLOCO 27
    BARRA SUPERIOR E COMANDOS
+   (os menus, ações e tooltips ficam no BLOCO 43)
    =========================================================== */
 
 /* ===========================================================
-   27.1 CRIADOR DE BOTÃO
+   27.1 ESTADO DA BARRA
    =========================================================== */
 
-function createButton(
- container,
- text,
- action,
- title='',
- active=false
-){
+let BAR={};
 
- const bt=
-  document.createElement(
-   'button'
-  );
+let BAR_OBSERVER=null;
 
- bt.textContent=text;
+const MODE_STATES={
 
- bt.title=title;
+ op  :{cls:'operation',text:'Operação',left:'37px'},
 
- bt.onclick=action;
+ edit:{cls:'edit',     text:'Edição',  left:'3px'}
 
- if(active){
+};
 
-  bt.classList.add('on');
+const THEME_STATES={
 
- }
+ light:{cls:'light',text:'Claro', left:'37px'},
 
- container.appendChild(bt);
+ dark :{cls:'dark', text:'Escuro',left:'3px'}
 
- return bt;
-
-}
+};
 
 /* ===========================================================
-   27.2 SWITCH
+   27.2 MODO E TEMA
    =========================================================== */
 
-function createSwitch(
+function setMode(m){
 
- cssClass,
+ if(m!=='op' && m!=='edit') return;
 
- active
+ if(m===mode){ syncBarState(); return; }
 
-){
-
- const sw =
-  document.createElement('div');
-
- sw.className =
-  'switch ' + cssClass;
-
- const slider =
-  document.createElement('div');
-
- slider.className =
-  'switchSlider';
-
- sw.appendChild(slider);
-
- return {
-
-  element:sw,
-
-  slider
-
- };
-
-}
-
-/* ===========================================================
-   27.3 BARRA PRINCIPAL
-   =========================================================== */
-
-function bar(){
-
- const bar = $('bar');
-
- if(!bar)
-  return;
-
- bar.innerHTML='';
-
- /* BOTÕES PRINCIPAIS */
-
- createButton(
-  bar,
-  '💾',
-  save,
-  'Salvar Projeto'
- );
-
- // ✅ NOVO BOTÃO EXPORTAR
- createButton(
-  bar,
-  '📤',
-  exportJ,
-  'Exportar Projeto (JSON)'
- );
-
- createButton(
-  bar,
-  '📂',
-  importJ,
-  'Importar Projeto'
- );
-
- createButton(
- bar,
- '🏷',
- renameCEMIG,
- 'Renomear conforme padrão CEMIG'
-);
-
- createButton(
-
-  bar,
-
-  '↶',
-
-  undo,
-
-  'Desfazer'
-
- );
-
- createButton(
-
-  bar,
-
-  '↷',
-
-  redoF,
-
-  'Refazer'
-
- );
-
- createButton(
-
-  bar,
-
-  '📋',
-
-  toggleLog,
-
-  'Log Operativo',
-
-  $('logp')
-   ?.classList
-   ?.contains('show')
-
- );
-
- createButton(
-
-  bar,
-
-  '📷',
-
-  exportPNG,
-
-  'Exportar PNG'
-
- );
-
- createButton(
-
-  bar,
-
-  '📄',
-
-  exportPDF,
-
-  'Exportar PDF'
-
- );
-
- createButton(
-
-  bar,
-
-  '⚙',
-
-  openConfig,
-
-  'Configurações'
-
- );
-
- createButton(
-
- bar,
-
- '📁',
-
- ()=>{
-
-  alert(
-   'Biblioteca de Cenários'
-  );
-
- },
-
- 'Cenários'
-
-);
-
-createButton(
-
- bar,
-
- '🤖',
-
- ()=>{
-
-  alert(
-   'Ferramentas IA'
-  );
-
- },
-
- 'IA'
-
-);
-
- /* -------------------------------------
-    TÍTULO CENTRAL
- ------------------------------------- */
-
- const title=
-  document.createElement(
-   'div'
-  );
-
- title.id='appTitle';
-
- title.textContent=
-
-  `${APP_INFO.name} ${APP_INFO.version}`;
-
- bar.appendChild(title);
-
- /* -------------------------------------
-    ESPAÇADOR
- ------------------------------------- */
-
- const spacer=
-  document.createElement(
-   'div'
-  );
-
- spacer.style.flex='1';
-
- bar.appendChild(spacer);
-
-/* -------------------------------------
-   MODO
-------------------------------------- */
-
-const modeWrap =
- document.createElement('div');
-
-modeWrap.className='switchWrap';
-
-const modeText =
- document.createElement('span');
-
-modeText.style.display='inline-block';
-
-modeText.style.width='70px';
-
-modeText.style.textAlign='left';
-
-modeText.textContent =
-
- mode==='op'
-
-  ? 'Operação'
-
-  : 'Edição';
-
-const modeSwitch =
- document.createElement('div');
-
-modeSwitch.className =
-
- 'switch ' +
-
- (
-  mode==='op'
-   ? 'operation'
-   : 'edit'
- );
-
-const modeSlider =
- document.createElement('div');
-
-modeSlider.className='switchSlider';
-
-modeSlider.style.left =
-
- mode==='op'
-
-  ? '37px'
-
-  : '3px';
-
-modeSwitch.appendChild(
- modeSlider
-);
-
-modeSwitch.onclick=()=>{
-
- mode =
-
-  mode==='op'
-   ? 'edit'
-   : 'op';
+ mode=m;
 
  clearSelection();
 
- multiSel=[];
-
  linkHover=null;
 
- linkFrom=null;
+ cancelLinkTool();
 
  closeEdit();
 
  closeCtx();
 
+ closeBarMenu();
+
  hideTip();
 
- modeText.textContent =
-
-  mode==='op'
-   ? 'Operação'
-   : 'Edição';
-
- modeSwitch.className =
-
-  'switch ' +
-
-  (
-   mode==='op'
-    ? 'operation'
-    : 'edit'
-  );
-
- modeSlider.style.left =
-
-  mode==='op'
-   ? '37px'
-   : '3px';
+ syncBarState();
 
  redraw();
 
-};
+}
 
-modeWrap.appendChild(
- document.createTextNode(
-  'Modo'
- )
-);
+function currentTheme(){
 
-modeWrap.appendChild(
- modeSwitch
-);
+ return document.body.classList.contains('light') ? 'light' : 'dark';
 
-modeWrap.appendChild(
- modeText
-);
+}
 
-bar.appendChild(
- modeWrap
-);
+function setTheme(t){
 
-/* -------------------------------------
-   TEMA
-------------------------------------- */
+ if(t!=='light' && t!=='dark') return;
 
-const themeWrap =
- document.createElement('div');
+ document.body.classList.remove('light','dark');
 
-themeWrap.className='switchWrap';
+ document.body.classList.add(t);
 
-themeWrap.style.marginLeft='16px';
+ try{ localStorage.setItem('sim_theme',t); }catch(e){}
 
-const themeText =
- document.createElement('span');
-
-themeText.style.display='inline-block';
-
-themeText.style.width='55px';
-
-themeText.style.textAlign='left';
-
-const light =
-
- document.body
-  .classList
-  .contains('light');
-
-themeText.textContent =
-
- light
-  ? 'Claro'
-  : 'Escuro';
-
-const themeSwitch =
- document.createElement('div');
-
-themeSwitch.className =
-
- 'switch ' +
-
- (
-  light
-   ? 'light'
-   : 'dark'
- );
-
-const themeSlider =
- document.createElement('div');
-
-themeSlider.className='switchSlider';
-
-themeSlider.style.left =
-
- light
-  ? '37px'
-  : '3px';
-
-themeSwitch.appendChild(
- themeSlider
-);
-
-themeSwitch.onclick=()=>{
-
- const isLight =
-
-  document.body
-   .classList
-   .contains('light');
-
- document.body
-  .classList
-  .remove(
-   'light',
-   'dark'
-  );
-
- if(isLight){
-
-  document.body
-   .classList
-   .add('dark');
-
-  themeText.textContent =
-   'Escuro';
-
-  themeSwitch.className =
-   'switch dark';
-
-  themeSlider.style.left='3px';
-
-  localStorage.setItem(
-   'sim_theme',
-   'dark'
-  );
-
- }
- else{
-
-  document.body
-   .classList
-   .add('light');
-
-  themeText.textContent =
-   'Claro';
-
-  themeSwitch.className =
-   'switch light';
-
-  themeSlider.style.left='37px';
-
-  localStorage.setItem(
-   'sim_theme',
-   'light'
-  );
-
- }
+ syncBarState();
 
  redraw();
 
-};
+}
 
-themeWrap.appendChild(
- document.createTextNode(
-  'Tema'
- )
-);
+/* atualiza o visual dos controles conforme o estado real */
 
-themeWrap.appendChild(
- themeSwitch
-);
+function syncBarState(){
 
-themeWrap.appendChild(
- themeText
-);
+ if(BAR.modeCtl)  BAR.modeCtl.refresh();
 
-bar.appendChild(
- themeWrap
-);
+ if(BAR.themeCtl) BAR.themeCtl.refresh();
 
- /* -------------------------------------
-    VERSÃO
- ------------------------------------- */
+ if(BAR.log) BAR.log.classList.toggle('on',!!$('logp')?.classList.contains('show'));
 
- const version =
- document.getElementById(
-  'versionInfo'
- );
+}
+
+/* ===========================================================
+   27.3 COMPONENTES
+   =========================================================== */
+
+function createBarButton(host,cfg){
+
+ const b=document.createElement('button');
+
+ b.type='button';
+
+ b.className='bbtn'+(cfg.compact ? ' compact' : '');
+
+ b.setAttribute('aria-label',cfg.label);
+
+ b.innerHTML=
+
+  `<span class="bico">${cfg.icon}</span>`+
+
+  `<span class="blabel">${esc(cfg.label)}</span>`+
+
+  (cfg.caret ? '<span class="bcar">▾</span>' : '');
+
+ if(cfg.menuId) b.dataset.menu=cfg.menuId;
+
+ b.onclick=cfg.onClick;
+
+ if(cfg.info) attachBarTip(b,cfg.info,'below');
+
+ host.appendChild(b);
+
+ return b;
+
+}
+
+function createActionButton(host,id,compact){
+
+ const a=BAR_ACTIONS[id];
+
+ return createBarButton(host,{
+
+  icon:a.icon,
+
+  label:a.label,
+
+  compact,
+
+  info:()=>barActionInfo(a),
+
+  onClick:()=>{ closeBarMenu(); runBarAction(id); }
+
+ });
+
+}
+
+function addBarSep(host){
+
+ const s=document.createElement('div');
+
+ s.className='bsep';
+
+ host.appendChild(s);
+
+}
+
+/* slide com rótulo e texto de estado (usado por Modo e Tema) */
+
+function createSwitchControl(host,cfg){
+
+ const wrap=document.createElement('div');
+
+ wrap.className='switchWrap';
+
+ const lbl=document.createElement('span');
+
+ lbl.textContent=cfg.label;
+
+ const sw=document.createElement('div');
+
+ const slider=document.createElement('div');
+
+ slider.className='switchSlider';
+
+ sw.appendChild(slider);
+
+ const txt=document.createElement('span');
+
+ txt.className='switchText';
+
+ txt.style.width=cfg.textWidth+'px';
+
+ wrap.append(lbl,sw,txt);
+
+ sw.onclick=()=>{ closeBarMenu(); cfg.toggle(); };
+
+ const refresh=()=>{
+
+  const st=cfg.states[cfg.get()];
+
+  sw.className='switch '+st.cls;
+
+  slider.style.left=st.left;
+
+  txt.textContent=st.text;
+
+ };
+
+ refresh();
+
+ attachBarTip(wrap,()=>cfg.tip,'below');
+
+ host.appendChild(wrap);
+
+ return {wrap,refresh};
+
+}
+
+/* ===========================================================
+   27.4 BARRA PRINCIPAL
+   =========================================================== */
+
+function bar(){
+
+ const host=$('bar');
+
+ if(!host) return;
+
+ closeBarMenu();
+
+ hideBarTip();
+
+ host.innerHTML='';
+
+ BAR={};
+
+ /* ----- MENUS: Arquivo / Cenários / Ferramentas ----- */
+
+ Object.keys(BAR_MENUS).forEach(id=>{
+
+  const def=BAR_MENUS[id];
+
+  const b=createBarButton(host,{
+
+   icon:def.icon,
+
+   label:def.label,
+
+   caret:true,
+
+   menuId:id,
+
+   info:()=>({label:def.label,desc:def.desc}),
+
+   onClick:()=>{
+
+    if(barMenuId===id) closeBarMenu();
+
+    else openBarMenu(id,b);
+
+   }
+
+  });
+
+  /* com um menu aberto, passar o mouse em outro troca de menu */
+
+  b.addEventListener('mouseenter',()=>{
+
+   if(barMenuId && barMenuId!==id) openBarMenu(id,b);
+
+  });
+
+ });
+
+ addBarSep(host);
+
+ /* ----- ATALHOS RÁPIDOS ----- */
+
+ createActionButton(host,'undo',true);
+
+ createActionButton(host,'redo',true);
+
+ addBarSep(host);
+
+ BAR.log=createActionButton(host,'log',true);
+
+ /* ----- TÍTULO CENTRAL ----- */
+
+ const title=document.createElement('div');
+
+ title.id='appTitle';
+
+ title.textContent=`${APP_INFO.name} ${APP_INFO.version}`;
+
+ host.appendChild(title);
+
+ /* ----- ESPAÇADOR ----- */
+
+ const spacer=document.createElement('div');
+
+ spacer.className='bspace';
+
+ host.appendChild(spacer);
+
+ /* ----- MODO ----- */
+
+ BAR.modeCtl=createSwitchControl(host,{
+
+  label:'Modo',
+
+  textWidth:70,
+
+  states:MODE_STATES,
+
+  get:()=>mode,
+
+  toggle:()=>setMode(mode==='op' ? 'edit' : 'op'),
+
+  tip:{
+
+   label:'Modo de trabalho',
+
+   desc:'Operação: manobrar disjuntores e seccionadoras. Edição: montar e alterar o diagrama.'
+
+  }
+
+ });
+
+ /* ----- TEMA ----- */
+
+ BAR.themeCtl=createSwitchControl(host,{
+
+  label:'Tema',
+
+  textWidth:55,
+
+  states:THEME_STATES,
+
+  get:currentTheme,
+
+  toggle:()=>setTheme(currentTheme()==='light' ? 'dark' : 'light'),
+
+  tip:{
+
+   label:'Tema',
+
+   desc:'Alterna entre o visual escuro e o claro.'
+
+  }
+
+ });
+
+ /* ----- CONFIGURAÇÕES ----- */
+
+ const cfgBtn=createActionButton(host,'config',true);
+
+ cfgBtn.style.marginLeft='10px';
+
+ /* ----- EXTRAS ----- */
+
+ ensureLogTools();
+
+ ensureTrainBar();
+
+ if(!BAR_OBSERVER && $('logp')){
+
+  BAR_OBSERVER=new MutationObserver(syncBarState);
+
+  BAR_OBSERVER.observe($('logp'),{attributes:true,attributeFilter:['class']});
+
+ }
+
+ syncBarState();
+
+ /* ----- VERSÃO (rodapé) ----- */
+
+ const version=$('versionInfo');
 
  if(version){
 
-  version.textContent=
-
-   `V${APP_INFO.version} | ${APP_INFO.author}`;
+  version.textContent=`V${APP_INFO.version} | ${APP_INFO.author}`;
 
  }
 
@@ -18001,6 +18100,1913 @@ function renameCEMIG(){
  }
 
 }
+
+/* ===========================================================
+   BLOCO 43
+   MENUS DA BARRA, TOOLTIPS E ATALHOS
+   =========================================================== */
+
+/* ===========================================================
+   43.1 REGISTRO DE AÇÕES
+   Para adicionar um item novo: incluir uma linha aqui e o id
+   em BAR_MENUS.
+   enabled() devolve true (ativo) ou um TEXTO (= desativado,
+   e o texto vira o motivo mostrado no tooltip).
+   =========================================================== */
+
+const BAR_ACTIONS={
+
+ /* ----- ARQUIVO ----- */
+
+ save:{
+
+  icon:'💾',label:'Salvar no navegador',
+
+  desc:'Guarda o projeto neste navegador. Não gera arquivo.',
+
+  key:'Ctrl+S',typing:true,
+
+  run:()=>save()
+
+ },
+
+ openLast:{
+
+  icon:'🕘',label:'Abrir último salvo',
+
+  desc:'Recarrega o projeto salvo no navegador, substituindo o atual.',
+
+  run:()=>openLastSaved()
+
+ },
+
+ importProject:{
+
+  icon:'📥',label:'Importar projeto…',
+
+  desc:'Abre um arquivo .json de projeto.',
+
+  key:'Ctrl+O',typing:true,
+
+  run:()=>importJ()
+
+ },
+
+ exportProject:{
+
+  icon:'📤',label:'Exportar projeto',
+
+  desc:'Gera um arquivo .json para backup ou compartilhamento.',
+
+  key:'Ctrl+Shift+S',typing:true,
+
+  run:()=>exportJ()
+
+ },
+
+ importAI:{
+
+  icon:'🤖',label:'Importar projeto gerado por IA…',
+
+  desc:'Cole o JSON criado por uma IA. Ele é validado antes de carregar.',
+
+  run:()=>openAIImport()
+
+ },
+
+ exportPNG:{
+
+  icon:'📷',label:'Exportar imagem (PNG)',
+
+  desc:'Imagem do diagrama como está na tela.',
+
+  run:()=>exportPNG()
+
+ },
+
+ exportPDF:{
+
+  icon:'📄',label:'Exportar PDF',
+
+  desc:'Relatório do diagrama em PDF.',
+
+  enabled:()=>'Em breve: a exportação em PDF ainda não foi implementada.',
+
+  run:()=>exportPDF()
+
+ },
+
+ exportLog:{
+
+  icon:'📝',label:'Exportar log (TXT)',
+
+  desc:'Histórico de manobras em arquivo de texto.',
+
+  run:()=>exportLog()
+
+ },
+
+ /* ----- CENÁRIOS ----- */
+
+ library:{
+
+  icon:'📚',label:'Biblioteca de cenários…',
+
+  desc:'Abre a biblioteca para carregar um cenário.',
+
+  enabled:()=>typeof openScenarioLibrary==='function' || 'Em breve: a biblioteca ainda não foi implementada.',
+
+  run:()=>openScenarioLibrary()
+
+ },
+
+ restart:{
+
+  icon:'🔄',label:'Reiniciar cenário',
+
+  desc:'Volta as chaves ao estado inicial do cenário carregado.',
+
+  enabled:()=>libHasCurrent() || 'Carregue um cenário da biblioteca primeiro.',
+
+  run:()=>restartScenario()
+
+ },
+
+ startTraining:{
+
+  icon:'⏱',label:'Iniciar treinamento',
+
+  desc:'Prepara o cenário para treino, com cronômetro e relatório.',
+
+  enabled:()=>typeof startTrainingMode==='function' || 'Em breve: o modo treinamento ainda não foi implementado.',
+
+  run:()=>startTrainingMode()
+
+ },
+
+ scenarioAI:{
+
+  icon:'✨',label:'Criar cenário com IA…',
+
+  desc:'Gera um arquivo de texto com instruções para pedir um cenário ao ChatGPT ou Claude. A resposta em JSON volta por Arquivo › Importar projeto gerado por IA.',
+
+  run:()=>exportScenarioBuilderPrompt()
+
+ },
+
+ adminLogin:{
+
+  icon:'🔑',label:'Entrar como administrador…',
+
+  desc:'Libera a publicação e a edição de cenários da biblioteca.',
+
+  enabled:()=>typeof adminLogin==='function' || 'Em breve: depende da biblioteca de cenários.',
+
+  run:()=>adminLogin()
+
+ },
+
+ /* ----- FERRAMENTAS ----- */
+
+ rename:{
+
+  icon:'🏷',label:'Renomear padrão CEMIG',
+
+  desc:'Renomeia disjuntores, seccionadoras e aterramentos conforme o padrão.',
+
+  enabled:()=>mode==='edit' || 'Disponível apenas no modo Edição.',
+
+  run:()=>renameCEMIG()
+
+ },
+
+ fit:{
+
+  icon:'⤢',label:'Ajustar vista',
+
+  desc:'Enquadra todo o diagrama na tela.',
+
+  key:'F',
+
+  run:()=>{ fit(); draw(); }
+
+ },
+
+ optimize:{
+
+  icon:'🧭',label:'Otimizar roteamento',
+
+  desc:'Recalcula as curvas das ligações.',
+
+  enabled:()=>mode==='edit' || 'Disponível apenas no modo Edição.',
+
+  run:()=>optimizeDiagramRouting()
+
+ },
+
+ /* ----- ATALHOS RÁPIDOS ----- */
+
+ undo:{
+
+  icon:'↶',label:'Desfazer',
+
+  desc:'Desfaz a última alteração ou manobra.',
+
+  key:'Ctrl+Z',
+
+  run:()=>undo()
+
+ },
+
+ redo:{
+
+  icon:'↷',label:'Refazer',
+
+  desc:'Refaz o que foi desfeito.',
+
+  key:'Ctrl+Y',
+
+  run:()=>redoF()
+
+ },
+
+ log:{
+
+  icon:'📋',label:'Log',
+
+  desc:'Abre ou fecha o painel de log operativo.',
+
+  key:'L',
+
+  run:()=>toggleLog()
+
+ },
+
+ config:{
+
+  icon:'⚙',label:'Configurações',
+
+  desc:'Exibição, nomenclatura e níveis de tensão.',
+
+  run:()=>openConfig()
+
+ }
+
+};
+
+const BAR_MENUS={
+
+ file:{
+
+  icon:'📁',label:'Arquivo',
+
+  desc:'Salvar, abrir, importar e exportar.',
+
+  items:['save','openLast','importProject','exportProject','importAI',null,'exportPNG','exportPDF','exportLog']
+
+ },
+
+ scen:{
+
+  icon:'🎬',label:'Cenários',
+
+  desc:'Biblioteca, reinício e treinamento.',
+
+  items:['library','restart','startTraining',null,'scenarioAI',null,'adminLogin']
+
+ },
+
+ tools:{
+
+  icon:'🛠',label:'Ferramentas',
+
+  desc:'Ferramentas de edição e de vista.',
+
+  items:['rename','fit','optimize']
+
+ }
+
+};
+
+/* ===========================================================
+   43.2 EXECUÇÃO E ESTADO DAS AÇÕES
+   =========================================================== */
+
+function barActionState(a){
+
+ const r=a.enabled ? a.enabled() : true;
+
+ return r===true ? {ok:true} : {ok:false,reason:(typeof r==='string' ? r : 'Indisponível.')};
+
+}
+
+function barActionInfo(a){
+
+ const st=barActionState(a);
+
+ return {
+
+  label:a.label.replace('…',''),
+
+  desc:a.desc,
+
+  key:a.key,
+
+  reason:st.ok ? null : st.reason
+
+ };
+
+}
+
+function runBarAction(id){
+
+ const a=BAR_ACTIONS[id];
+
+ if(!a) return;
+
+ const st=barActionState(a);
+
+ if(!st.ok){ toast(st.reason); return; }
+
+ try{
+
+  a.run();
+
+ }
+ catch(err){
+
+  console.error(err);
+
+  toast('Erro ao executar: '+a.label);
+
+ }
+
+}
+
+function openLastSaved(){
+
+ if(!localStorage.getItem('simulator_project')){
+
+  toast('Nenhum projeto localizado');
+
+  return;
+
+ }
+
+ if(!confirm('Substituir o projeto atual pelo último salvo neste navegador?'))
+  return;
+
+ load();
+
+}
+
+/* ===========================================================
+   43.3 MENU SUSPENSO
+   =========================================================== */
+
+let barMenuId=null;
+
+function barMenuEl(){
+
+ let m=$('barMenu');
+
+ if(!m){
+
+  m=document.createElement('div');
+
+  m.id='barMenu';
+
+  document.body.appendChild(m);
+
+ }
+
+ return m;
+
+}
+
+function openBarMenu(id,anchor){
+
+ const def=BAR_MENUS[id];
+
+ if(!def) return;
+
+ closeCtx();
+
+ hideTip();
+
+ hideBarTip();
+
+ document.querySelectorAll('#bar [data-menu]').forEach(b=>b.classList.remove('open'));
+
+ const m=barMenuEl();
+
+ m.innerHTML='';
+
+ def.items.forEach(aid=>{
+
+  if(!aid){
+
+   const s=document.createElement('div');
+
+   s.className='bm-sep';
+
+   m.appendChild(s);
+
+   return;
+
+  }
+
+  const a=BAR_ACTIONS[aid];
+
+  if(!a) return;
+
+  const st=barActionState(a);
+
+  const row=document.createElement('div');
+
+  row.className='bm-item'+(st.ok ? '' : ' dis');
+
+  row.innerHTML=
+
+   `<span class="bm-ico">${a.icon}</span>`+
+
+   `<span class="bm-lbl">${esc(a.label)}</span>`+
+
+   (a.key ? `<span class="bm-key">${esc(a.key)}</span>` : '');
+
+  row.onclick=()=>{
+
+   if(!st.ok){ toast(st.reason); return; }
+
+   closeBarMenu();
+
+   runBarAction(aid);
+
+  };
+
+  attachBarTip(row,()=>barActionInfo(a),'side');
+
+  m.appendChild(row);
+
+ });
+
+ const r=anchor.getBoundingClientRect();
+
+ m.style.display='block';
+
+ m.style.maxHeight=(innerHeight-r.bottom-12)+'px';
+
+ m.style.left=Math.max(4,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';
+
+ m.style.top=(r.bottom+4)+'px';
+
+ anchor.classList.add('open');
+
+ barMenuId=id;
+
+}
+
+function closeBarMenu(){
+
+ const m=$('barMenu');
+
+ if(m) m.style.display='none';
+
+ document.querySelectorAll('#bar [data-menu]').forEach(b=>b.classList.remove('open'));
+
+ barMenuId=null;
+
+ hideBarTip();
+
+}
+
+/* clique fora fecha o menu. Se o clique foi no diagrama, ele é
+   "engolido" para não manobrar um equipamento sem querer. */
+
+document.addEventListener('mousedown',e=>{
+
+ if(!barMenuId) return;
+
+ if(e.target.closest('#barMenu') || e.target.closest('[data-menu]')) return;
+
+ closeBarMenu();
+
+ if(e.target.closest('svg')){
+
+  e.stopPropagation();
+
+  e.preventDefault();
+
+ }
+
+},true);
+
+window.addEventListener('blur',closeBarMenu);
+
+window.addEventListener('resize',closeBarMenu);
+
+/* ===========================================================
+   43.4 TOOLTIP DA BARRA (descrição + atalho)
+   Elemento próprio (#btip): não interfere no tooltip dos
+   equipamentos (#tip, BLOCO 17).
+   =========================================================== */
+
+let btipTimer=null;
+
+function btipEl(){
+
+ let t=$('btip');
+
+ if(!t){
+
+  t=document.createElement('div');
+
+  t.id='btip';
+
+  document.body.appendChild(t);
+
+ }
+
+ return t;
+
+}
+
+function hideBarTip(){
+
+ clearTimeout(btipTimer);
+
+ const t=$('btip');
+
+ if(t) t.style.display='none';
+
+}
+
+/* "Ctrl+Shift+S" -> <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>S</kbd> */
+
+function keyCaps(key){
+
+ return String(key)
+
+  .split('+')
+
+  .map(k=>`<kbd>${esc(k)}</kbd>`)
+
+  .join('');
+
+}
+
+function showBarTip(el,info,place){
+
+ if(!el.isConnected) return;
+
+ const d=typeof info==='function' ? info() : info;
+
+ if(!d) return;
+
+ const t=btipEl();
+
+ t.innerHTML=
+
+  `<b>${esc(d.label)}</b>`+
+
+  (d.desc   ? `<div class="bt-desc">${esc(d.desc)}</div>` : '')+
+
+  (d.key    ? `<div class="bt-keys">${keyCaps(d.key)}</div>` : '')+
+
+  (d.reason ? `<div class="bt-why">⚠ ${esc(d.reason)}</div>` : '');
+
+ t.style.display='block';
+
+ const r=el.getBoundingClientRect();
+
+ let x;
+
+ let y;
+
+ if(place==='side'){
+
+  /* ao lado do item do menu; se não couber, vai para a esquerda */
+
+  x=r.right+8;
+
+  y=r.top;
+
+  if(x+t.offsetWidth>innerWidth-8) x=r.left-t.offsetWidth-8;
+
+ }
+ else{
+
+  /* abaixo do botão, centralizado */
+
+  x=r.left+r.width/2-t.offsetWidth/2;
+
+  y=r.bottom+8;
+
+ }
+
+ t.style.left=Math.max(4,Math.min(x,innerWidth-t.offsetWidth-8))+'px';
+
+ t.style.top =Math.max(4,Math.min(y,innerHeight-t.offsetHeight-8))+'px';
+
+}
+
+/* info = objeto {label,desc,key,reason} ou função que o devolve
+   (a função é chamada na hora de mostrar, então o motivo de um
+   item desabilitado sempre reflete o estado atual) */
+
+function attachBarTip(el,info,place='below'){
+
+ el.addEventListener('mouseenter',()=>{
+
+  clearTimeout(btipTimer);
+
+  /* com um menu aberto, só os itens do próprio menu mostram tooltip */
+
+  if(barMenuId && !el.closest('#barMenu')) return;
+
+  btipTimer=setTimeout(()=>showBarTip(el,info,place),500);
+
+ });
+
+ el.addEventListener('mouseleave',hideBarTip);
+
+ el.addEventListener('mousedown',hideBarTip);
+
+}
+
+/* ===========================================================
+   43.5 BOTÃO "ANALISAR LOG COM IA" NO PAINEL DO LOG
+   (idempotente: pode ser chamado várias vezes)
+   =========================================================== */
+
+function ensureLogTools(){
+
+ const head=$('logh');
+
+ if(!head || $('logAI')) return;
+
+ const b=document.createElement('button');
+
+ b.id='logAI';
+
+ b.type='button';
+
+ b.textContent='🤖';
+
+ b.onclick=()=>exportLogPrompt();
+
+ attachBarTip(b,{
+
+  label:'Analisar log com IA',
+
+  desc:'Gera um arquivo de texto com o histórico e as instruções. Cole no ChatGPT ou no Claude para receber a análise.'
+
+ },'below');
+
+ /* fica antes do botão Fechar */
+
+ const close=head.querySelector('button[title="Fechar"]');
+
+ head.insertBefore(b,close || null);
+
+}
+
+/* ===========================================================
+   43.6 FAIXA DO TREINAMENTO (casca visual)
+   Fica oculta. O modo treinamento (etapa seguinte) vai usar:
+     setTrainBar({show:true, time:segundos, status:'texto'})
+     setTrainBar({show:false})
+   Os botões chamam finishTrainingMode() e restartScenario(),
+   que serão criadas na etapa do treinamento.
+   =========================================================== */
+
+function fmtClock(sec){
+
+ sec=Math.max(0,Math.floor(Number(sec) || 0));
+
+ const h=Math.floor(sec/3600);
+
+ const m=Math.floor((sec%3600)/60);
+
+ const s=sec%60;
+
+ const p=n=>String(n).padStart(2,'0');
+
+ return h ? `${h}:${p(m)}:${p(s)}` : `${p(m)}:${p(s)}`;
+
+}
+
+function ensureTrainBar(){
+
+ const main=$('main');
+
+ if(!main) return null;
+
+ let el=$('trainBar');
+
+ if(el) return el;
+
+ el=document.createElement('div');
+
+ el.id='trainBar';
+
+ el.innerHTML=
+
+  '<span class="tb-time">00:00</span>'+
+
+  '<span class="tb-status">Aguardando 1ª manobra</span>'+
+
+  '<button type="button" data-t="finish">✔ Finalizar</button>'+
+
+  '<button type="button" data-t="restart">↺ Reiniciar</button>';
+
+ el.addEventListener('click',e=>{
+
+  const t=e.target.closest('button')?.dataset.t;
+
+  if(!t) return;
+
+  if(t==='finish'){
+
+   if(typeof finishTrainingMode==='function') finishTrainingMode();
+
+   else toast('Em breve: depende do modo treinamento.');
+
+  }
+  else if(t==='restart'){
+
+   if(typeof restartScenario==='function') restartScenario();
+
+   else toast('Em breve: depende da biblioteca de cenários.');
+
+  }
+
+ });
+
+ main.appendChild(el);
+
+ return el;
+
+}
+
+function setTrainBar(opts={}){
+
+ const el=ensureTrainBar();
+
+ if(!el) return;
+
+ if(opts.show!==undefined){
+
+  el.classList.toggle('show',!!opts.show);
+
+  $('main')?.classList.toggle('training',!!opts.show);
+
+ }
+
+ if(opts.time!==undefined)
+  el.querySelector('.tb-time').textContent=fmtClock(opts.time);
+
+ if(opts.status!==undefined)
+  el.querySelector('.tb-status').textContent=opts.status;
+
+}
+
+/* ===========================================================
+   43.7 ATALHOS DE TECLADO DA BARRA
+   Lê o campo "key" de BAR_ACTIONS (Ctrl+S, Ctrl+O,
+   Ctrl+Shift+S, F, L). Desfazer/Refazer continuam no 26.6.
+   Ações com typing:true funcionam mesmo com o foco em um campo
+   de texto; as demais (F, L) são ignoradas enquanto digita.
+   =========================================================== */
+
+function parseKey(k){
+
+ const parts=String(k).toLowerCase().split('+');
+
+ return {
+
+  ctrl :parts.includes('ctrl'),
+
+  shift:parts.includes('shift'),
+
+  key  :parts[parts.length-1]
+
+ };
+
+}
+
+window.addEventListener('keydown',e=>{
+
+ if(e.key==='Escape'){
+
+  if(barMenuId) closeBarMenu();
+
+  hideBarTip();
+
+  return;
+
+ }
+
+ if(e.altKey || e.metaKey) return;
+
+ const key=(e.key || '').toLowerCase();
+
+ const typing=['INPUT','TEXTAREA','SELECT']
+
+  .includes(document.activeElement?.tagName);
+
+ for(const id of Object.keys(BAR_ACTIONS)){
+
+  if(id==='undo' || id==='redo') continue;
+
+  const a=BAR_ACTIONS[id];
+
+  if(!a.key) continue;
+
+  const k=parseKey(a.key);
+
+  if(k.key!==key || k.ctrl!==e.ctrlKey || k.shift!==e.shiftKey) continue;
+
+  if(typing && !a.typing) return;
+
+  e.preventDefault();
+
+  closeBarMenu();
+
+  runBarAction(id);
+
+  return;
+
+ }
+
+});
+
+/* ===========================================================
+   43.8 IMPORTAR PROJETO GERADO POR IA (somente texto/JSON)
+   Substitui o antigo 41.4 e inclui a runAIImport(), que o
+   painel chamava mas não existia.
+   =========================================================== */
+
+function openAIImport(){
+
+ const p=$('configPanel');
+
+ if(!p) return;
+
+ closeBarMenu();
+
+ p.innerHTML=`
+
+ <h3 style="margin:0 0 6px">Importar projeto gerado por IA</h3>
+
+ <div style="font-size:12px;color:var(--zero);margin-bottom:8px">
+
+  Cole o JSON gerado pela IA (aceita o texto da resposta com o bloco de código)
+  ou escolha um arquivo. Para gerar o pedido, use
+  Cenários › Criar cenário com IA.
+
+ </div>
+
+ <textarea id="ai_txt"
+  style="width:100%;height:240px;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:4px;font-family:monospace;font-size:11px"
+  placeholder="Cole o JSON aqui..."
+ ></textarea>
+
+ <input id="ai_file" type="file" accept=".json,.txt" style="margin:8px 0">
+
+ <div id="ai_rep" style="font-size:12px;max-height:160px;overflow:auto;margin-bottom:8px"></div>
+
+ <div style="display:flex;gap:8px">
+
+  <button onclick="runAIImport(false)">Validar</button>
+
+  <button onclick="runAIImport(true)">Validar e carregar</button>
+
+  <button onclick="closeConfig()">Fechar</button>
+
+ </div>
+
+ `;
+
+ p.style.cssText=`
+
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:600px;max-width:96vw;max-height:90vh;overflow:auto;
+  background:var(--panel);color:var(--txt);
+  border:1px solid var(--line);border-radius:8px;
+  padding:14px;z-index:60;box-shadow:var(--shadow);display:block;
+
+ `;
+
+ p.querySelectorAll('button').forEach(b=>{
+
+  b.style.cssText=`
+
+   background:var(--bar);color:var(--txt);
+   border:1px solid var(--line);border-radius:4px;
+   padding:5px 14px;cursor:pointer;
+
+  `;
+
+ });
+
+ $('ai_file').onchange=e=>{
+
+  const f=e.target.files[0];
+
+  if(f) f.text().then(t=>{ $('ai_txt').value=t; });
+
+ };
+
+}
+
+function runAIImport(doLoad){
+
+ const out=$('ai_rep');
+
+ const txt=$('ai_txt')?.value || '';
+
+ if(!txt.trim()){
+
+  out.innerHTML='<div class="err">✖ Cole o JSON ou escolha um arquivo.</div>';
+
+  return;
+
+ }
+
+ let result;
+
+ try{
+
+  result=validateProject(extractJSON(txt));
+
+ }
+ catch(err){
+
+  out.innerHTML=`<div class="err">✖ JSON inválido: ${esc(err.message)}</div>`;
+
+  return;
+
+ }
+
+ let html='';
+
+ result.errors.forEach(m=>{ html+=`<div class="err">✖ ${esc(m)}</div>`; });
+
+ result.warnings.forEach(m=>{ html+=`<div class="warn">⚠ ${esc(m)}</div>`; });
+
+ if(!result.errors.length){
+
+  const subs=result.project.subs;
+
+  const nn=subs.reduce((s,x)=>s+x.nodes.length,0);
+
+  const nl=subs.reduce((s,x)=>s+x.links.length,0);
+
+  html=
+
+   `<div class="ok">✔ Válido: ${subs.length} subestação(ões), ${nn} equipamento(s), ${nl} ligação(ões).</div>`
+
+   +html;
+
+ }
+
+ out.innerHTML=html;
+
+ if(!doLoad || result.errors.length) return;
+
+ if(!confirm('Substituir o projeto atual pelo projeto da IA?')) return;
+
+ if(typeof libForget==='function') libForget();
+ 
+ setProject(result.project);
+
+ closeConfig();
+
+ toast(
+
+  result.warnings.length
+
+   ? `Projeto carregado com ${result.warnings.length} aviso(s)`
+
+   : SYSTEM_MESSAGES.importSuccess
+
+ );
+
+}
+
+/* ===========================================================
+   BLOCO 44
+   BIBLIOTECA DE CENÁRIOS (ACESSO DO OPERADOR)
+   Somente leitura: lista o index.json do repositório e carrega
+   um cenário por vez. Administração (publicar/editar) é outra
+   etapa.
+   =========================================================== */
+
+/* ===========================================================
+   44.1 CONFIGURAÇÃO E ESTADO
+   Caminhos relativos: funcionam em qualquer link do GitHub Pages
+   =========================================================== */
+
+const LIB_CFG={
+
+ index:'cenarios/index.json',
+
+ folder:'cenarios/',
+
+ timeout:10000,
+
+ kCache:'lib_index_cache',
+
+ kSeen:'lib_seen',
+
+ kCurrent:'lib_current'
+
+};
+
+let LIB={
+
+ items:[],
+
+ status:'idle',        /* idle | loading | ok | cache | error */
+
+ error:'',
+
+ note:null,            /* aviso temporário {cls,text} */
+
+ indexVersion:null,
+
+ cachedAt:null,
+
+ fetching:false,
+
+ loadingId:null,
+
+ current:null,         /* cenário carregado {id,nome,categoria,versao,training} */
+
+ baseline:null,        /* projeto validado, estado inicial do cenário */
+
+ filters:{q:'',cat:'',dif:'',train:false}
+
+};
+
+/* ===========================================================
+   44.2 UTILITÁRIOS
+   =========================================================== */
+
+function libNorm(s){
+
+ return String(s || '')
+
+  .toLowerCase()
+
+  .normalize('NFD')
+
+  .replace(/[\u0300-\u036f]/g,'');
+
+}
+
+/* só caminhos .json relativos, sem "..", sem URL externa */
+
+function libSafePath(p){
+
+ return typeof p==='string'
+
+  && p.length<=120
+
+  && /^[A-Za-z0-9_\-\/.]+\.json$/.test(p)
+
+  && !p.includes('..')
+
+  && !p.includes('//')
+
+  && !p.startsWith('/');
+
+}
+
+function libCleanIndex(raw){
+
+ if(!raw || !Array.isArray(raw.cenarios))
+  throw new Error('index.json inválido (faltou "cenarios").');
+
+ const ids=new Set();
+
+ const items=[];
+
+ raw.cenarios.forEach(c=>{
+
+  if(!c || typeof c!=='object') return;
+
+  if(c.rascunho===true) return;
+
+  if(!impSafeId(c.id) || ids.has(c.id)) return;
+
+  if(!libSafePath(c.arquivo)) return;
+
+  ids.add(c.id);
+
+  items.push({
+
+   id:c.id,
+
+   arquivo:c.arquivo,
+
+   nome:String(c.nome || c.id).trim().slice(0,100),
+
+   categoria:(String(c.categoria || '').trim().slice(0,60)) || 'Geral',
+
+   descricao:String(c.descricao || '').trim().slice(0,400),
+
+   dificuldade:Math.min(5,Math.max(1,Math.round(Number(c.dificuldade)) || 1)),
+
+   versao:Number(c.versao)>0 ? Number(c.versao) : 1,
+
+   treinamento:c.treinamento===true
+
+  });
+
+ });
+
+ return {items,indexVersion:raw.versao ?? null};
+
+}
+
+async function libFetchJSON(url,noStore){
+
+ const ctrl=new AbortController();
+
+ const t=setTimeout(()=>ctrl.abort(),LIB_CFG.timeout);
+
+ try{
+
+  const res=await fetch(url,{
+
+   cache:noStore ? 'no-store' : 'default',
+
+   signal:ctrl.signal
+
+  });
+
+  if(!res.ok) throw new Error('HTTP '+res.status);
+
+  return extractJSON(await res.text());
+
+ }
+ finally{
+
+  clearTimeout(t);
+
+ }
+
+}
+
+/* ===========================================================
+   44.3 LISTA (INDEX) E CACHE LOCAL
+   =========================================================== */
+
+async function libFetchIndex(){
+
+ if(LIB.fetching) return;
+
+ LIB.fetching=true;
+
+ LIB.status='loading';
+
+ LIB.note=null;
+
+ libRender();
+
+ try{
+
+  const raw=await libFetchJSON(LIB_CFG.index+'?v='+Date.now(),true);
+
+  const clean=libCleanIndex(raw);
+
+  LIB.items=clean.items;
+
+  LIB.indexVersion=clean.indexVersion;
+
+  LIB.status='ok';
+
+  try{
+
+   localStorage.setItem(LIB_CFG.kCache,JSON.stringify({
+
+    items:clean.items,
+
+    indexVersion:clean.indexVersion,
+
+    at:Date.now()
+
+   }));
+
+  }catch(e){ console.warn(e); }
+
+  libInitSeen(clean.items);
+
+ }
+ catch(err){
+
+  console.warn('Biblioteca: falha ao ler o índice',err);
+
+  let cache=null;
+
+  try{ cache=JSON.parse(localStorage.getItem(LIB_CFG.kCache) || 'null'); }catch(e){}
+
+  if(cache && Array.isArray(cache.items) && cache.items.length){
+
+   const clean=libCleanIndex({cenarios:cache.items});
+
+   LIB.items=clean.items;
+
+   LIB.indexVersion=cache.indexVersion ?? null;
+
+   LIB.cachedAt=cache.at || null;
+
+   LIB.status='cache';
+
+  }
+  else{
+
+   LIB.items=[];
+
+   LIB.status='error';
+
+   LIB.error=location.protocol==='file:'
+
+    ? 'A biblioteca só funciona abrindo o simulador pelo link (GitHub Pages), não pelo arquivo no computador.'
+
+    : (err.name==='AbortError' ? 'Tempo esgotado.' : err.message);
+
+  }
+
+ }
+ finally{
+
+  LIB.fetching=false;
+
+  libRender();
+
+ }
+
+}
+
+/* ===========================================================
+   44.4 "NOVO" / "ATUALIZADO"
+   Na 1ª visita nada aparece como novo (evita 100 etiquetas)
+   =========================================================== */
+
+function libSeen(){
+
+ try{ return JSON.parse(localStorage.getItem(LIB_CFG.kSeen) || 'null'); }
+ catch(e){ return null; }
+
+}
+
+function libSaveSeen(o){
+
+ try{ localStorage.setItem(LIB_CFG.kSeen,JSON.stringify(o)); }catch(e){}
+
+}
+
+function libInitSeen(items){
+
+ if(libSeen()!==null) return;
+
+ const o={};
+
+ items.forEach(i=>{ o[i.id]=i.versao; });
+
+ libSaveSeen(o);
+
+}
+
+function libMarkSeen(item){
+
+ const o=libSeen() || {};
+
+ o[item.id]=item.versao;
+
+ libSaveSeen(o);
+
+}
+
+function libBadge(item){
+
+ const s=libSeen();
+
+ if(s===null) return '';
+
+ if(!(item.id in s)) return 'new';
+
+ if(s[item.id]<item.versao) return 'upd';
+
+ return '';
+
+}
+
+/* ===========================================================
+   44.5 CENÁRIO CARREGADO (baseline) E REINÍCIO
+   =========================================================== */
+
+function libPersist(){
+
+ try{
+
+  if(!LIB.current){
+
+   localStorage.removeItem(LIB_CFG.kCurrent);
+
+   return;
+
+  }
+
+  localStorage.setItem(LIB_CFG.kCurrent,JSON.stringify({
+
+   current:LIB.current,
+
+   baseline:LIB.baseline
+
+  }));
+
+ }
+ catch(e){ console.warn(e); }
+
+}
+
+function libRestore(){
+
+ try{
+
+  const o=JSON.parse(localStorage.getItem(LIB_CFG.kCurrent) || 'null');
+
+  if(o && o.current && o.baseline && Array.isArray(o.baseline.subs)){
+
+   LIB.current=o.current;
+
+   LIB.baseline=o.baseline;
+
+  }
+
+ }
+ catch(e){}
+
+}
+
+/* chamada quando o projeto vem de outra origem (importação) */
+
+function libForget(){
+
+ LIB.current=null;
+
+ LIB.baseline=null;
+
+ libPersist();
+
+}
+
+function libHasCurrent(){
+
+ return !!(LIB.current && LIB.baseline);
+
+}
+
+function libSig(subs){
+
+ return JSON.stringify((subs || []).map(s=>[s.nodes,s.links]));
+
+}
+
+/* há alterações que seriam perdidas? */
+
+function libDirty(){
+
+ P.subs[P.cur]=S;
+
+ if(libHasCurrent()) return libSig(P.subs)!==libSig(LIB.baseline.subs);
+
+ return P.subs.some(s=>s.nodes.length>0);
+
+}
+
+function restartScenario(){
+
+ if(!libHasCurrent()){
+
+  toast('Nenhum cenário da biblioteca carregado.');
+
+  return;
+
+ }
+
+ if(libDirty() &&
+
+    !confirm(`Reiniciar "${LIB.current.nome}"?\n\nO diagrama volta ao estado inicial do cenário.`))
+  return;
+
+ setProject(clone(LIB.baseline));
+
+ addLog(`Cenário reiniciado: ${LIB.current.nome}`,'ok');
+
+ toast('Cenário reiniciado');
+
+}
+
+/* ===========================================================
+   44.6 CARREGAR UM CENÁRIO
+   =========================================================== */
+
+async function libLoad(id){
+
+ const item=LIB.items.find(i=>i.id===id);
+
+ if(!item || LIB.loadingId) return;
+
+ if(libDirty() &&
+
+    !confirm(`Carregar "${item.nome}" substitui o projeto atual.\nAlterações não salvas serão perdidas.\n\nContinuar?`))
+  return;
+
+ LIB.loadingId=id;
+
+ LIB.note=null;
+
+ libRender();
+
+ try{
+
+  /* ?v=versão: o navegador reaproveita o arquivo até a versão mudar */
+
+  const data=await libFetchJSON(
+
+   LIB_CFG.folder+item.arquivo+'?v='+item.versao,
+
+   false
+
+  );
+
+  if(data.meta && data.meta.id && data.meta.id!==item.id)
+   console.warn(`Cenário "${item.id}": meta.id diferente (${data.meta.id})`);
+
+  const result=validateProject(data);
+
+  if(result.errors.length){
+
+   console.warn('Cenário inválido:',result.errors);
+
+   LIB.note={cls:'err',text:`✖ "${item.nome}" está inválido: ${result.errors[0]}`};
+
+   toast('Cenário inválido (ver console)');
+
+   return;
+
+  }
+
+  if(result.warnings.length) console.warn('Avisos do cenário:',result.warnings);
+
+  /* guarda o estado inicial ANTES de o app começar a alterar os objetos */
+
+  LIB.baseline=clone(result.project);
+
+  LIB.current={
+
+   id:item.id,
+
+   nome:item.nome,
+
+   categoria:item.categoria,
+
+   versao:item.versao,
+
+   training:data.training || null
+
+  };
+
+  libPersist();
+
+  setMode('op');
+
+  setProject(result.project);
+
+  libMarkSeen(item);
+
+  addLog(`Cenário carregado: ${item.nome} (v${item.versao})`,'ok');
+
+  toast(`Cenário carregado: ${item.nome}`);
+
+  libClose();
+
+ }
+ catch(err){
+
+  console.warn(err);
+
+  LIB.note={
+
+   cls:'err',
+
+   text:`✖ Não foi possível carregar "${item.nome}": ${err.name==='AbortError' ? 'tempo esgotado' : err.message}`
+
+  };
+
+  toast('Falha ao carregar o cenário');
+
+ }
+ finally{
+
+  LIB.loadingId=null;
+
+  libRender();
+
+ }
+
+}
+
+/* ===========================================================
+   44.7 JANELA DA BIBLIOTECA
+   =========================================================== */
+
+function openScenarioLibrary(){
+
+ closeBarMenu();
+
+ closeCtx();
+
+ hideTip();
+
+ let m=$('libModal');
+
+ if(!m){
+
+  m=document.createElement('div');
+
+  m.id='libModal';
+
+  m.innerHTML=`
+
+  <div class="lib-box" role="dialog" aria-label="Biblioteca de cenários">
+
+   <div class="lib-head">
+
+    <b>📚 Biblioteca de cenários</b>
+
+    <span id="libCur" class="lib-cur"></span>
+
+    <button id="libX" type="button" title="Fechar">✕</button>
+
+   </div>
+
+   <div class="lib-filters">
+
+    <input id="libQ" type="search" placeholder="Buscar por nome, descrição ou categoria…">
+
+    <select id="libCat"></select>
+
+    <select id="libDif">
+
+     <option value="">Qualquer dificuldade</option>
+
+     <option value="1">★ Muito fácil</option>
+
+     <option value="2">★★ Fácil</option>
+
+     <option value="3">★★★ Média</option>
+
+     <option value="4">★★★★ Difícil</option>
+
+     <option value="5">★★★★★ Muito difícil</option>
+
+    </select>
+
+    <label><input id="libTr" type="checkbox"> Só treinamento</label>
+
+   </div>
+
+   <div id="libList" class="lib-list"></div>
+
+   <div class="lib-foot">
+
+    <span id="libStatus"></span>
+
+    <span class="lib-actions">
+
+     <button id="libRef" type="button">↻ Atualizar lista</button>
+
+     <button id="libClose" type="button">Fechar</button>
+
+    </span>
+
+   </div>
+
+  </div>`;
+
+  document.body.appendChild(m);
+
+  m.addEventListener('mousedown',e=>{ if(e.target===m) libClose(); });
+
+  $('libX').onclick=libClose;
+
+  $('libClose').onclick=libClose;
+
+  $('libRef').onclick=()=>libFetchIndex();
+
+  $('libQ').addEventListener('input',e=>{
+
+   LIB.filters.q=e.target.value;
+
+   libRenderList();
+
+  });
+
+  $('libCat').addEventListener('change',e=>{
+
+   LIB.filters.cat=e.target.value;
+
+   libRenderList();
+
+  });
+
+  $('libDif').addEventListener('change',e=>{
+
+   LIB.filters.dif=e.target.value;
+
+   libRenderList();
+
+  });
+
+  $('libTr').addEventListener('change',e=>{
+
+   LIB.filters.train=e.target.checked;
+
+   libRenderList();
+
+  });
+
+  $('libList').addEventListener('click',e=>{
+
+   const b=e.target.closest('[data-load]');
+
+   if(b && !b.disabled) libLoad(b.dataset.load);
+
+  });
+
+ }
+
+ m.classList.add('show');
+
+ libRender();
+
+ libFetchIndex();
+
+ setTimeout(()=>$('libQ')?.focus(),50);
+
+}
+
+function libClose(){
+
+ $('libModal')?.classList.remove('show');
+
+}
+
+window.addEventListener('keydown',e=>{
+
+ if(e.key==='Escape' && $('libModal')?.classList.contains('show')) libClose();
+
+});
+
+/* ===========================================================
+   44.8 RENDERIZAÇÃO
+   =========================================================== */
+
+function libRender(){
+
+ if(!$('libModal')) return;
+
+ libRenderCur();
+
+ libRenderCats();
+
+ libRenderList();
+
+ libRenderStatus();
+
+}
+
+function libRenderCur(){
+
+ const el=$('libCur');
+
+ if(!el) return;
+
+ el.textContent=libHasCurrent()
+
+  ? `Carregado: ${LIB.current.nome} (v${LIB.current.versao})`
+
+  : 'Nenhum cenário da biblioteca carregado';
+
+}
+
+function libRenderCats(){
+
+ const sel=$('libCat');
+
+ if(!sel) return;
+
+ const cats=[...new Set(LIB.items.map(i=>i.categoria))]
+
+  .sort((a,b)=>a.localeCompare(b,'pt-BR'));
+
+ if(LIB.filters.cat && !cats.includes(LIB.filters.cat)) LIB.filters.cat='';
+
+ sel.innerHTML=
+
+  '<option value="">Todas as categorias</option>'+
+
+  cats.map(c=>
+
+   `<option value="${esc(c)}"${c===LIB.filters.cat ? ' selected' : ''}>${esc(c)}</option>`
+
+  ).join('');
+
+}
+
+function libRenderList(){
+
+ const el=$('libList');
+
+ if(!el) return;
+
+ const f=LIB.filters;
+
+ const q=libNorm(f.q);
+
+ const arr=LIB.items.filter(i=>{
+
+  if(f.cat && i.categoria!==f.cat) return false;
+
+  if(f.dif && i.dificuldade!==Number(f.dif)) return false;
+
+  if(f.train && !i.treinamento) return false;
+
+  if(q && !libNorm(i.nome+' '+i.descricao+' '+i.categoria+' '+i.id).includes(q)) return false;
+
+  return true;
+
+ });
+
+ arr.sort((a,b)=>
+
+  a.categoria.localeCompare(b.categoria,'pt-BR') ||
+
+  a.dificuldade-b.dificuldade ||
+
+  a.nome.localeCompare(b.nome,'pt-BR')
+
+ );
+
+ if(!arr.length){
+
+  el.innerHTML=`<div class="lib-empty">${
+
+   LIB.status==='loading' && !LIB.items.length ? '⏳ Carregando lista…' :
+
+   LIB.status==='error' ? 'Biblioteca indisponível.' :
+
+   LIB.items.length ? 'Nenhum cenário encontrado com esses filtros.' :
+
+   'A biblioteca ainda não tem cenários.'
+
+  }</div>`;
+
+  return;
+
+ }
+
+ const count={};
+
+ arr.forEach(i=>{ count[i.categoria]=(count[i.categoria] || 0)+1; });
+
+ let html='';
+
+ let last=null;
+
+ arr.forEach(i=>{
+
+  if(i.categoria!==last){
+
+   last=i.categoria;
+
+   html+=`<div class="lib-cat">${esc(i.categoria)} (${count[i.categoria]})</div>`;
+
+  }
+
+  const isCur=libHasCurrent() && LIB.current.id===i.id;
+
+  const badge=libBadge(i);
+
+  const busy=!!LIB.loadingId;
+
+  const btn=
+
+   LIB.loadingId===i.id ? '⏳ Carregando…' :
+
+   isCur ? 'Recarregar' : 'Carregar';
+
+  html+=`
+
+  <div class="lib-card${isCur ? ' cur' : ''}">
+
+   <div class="lib-info">
+
+    <div class="lib-name">${esc(i.nome)}
+
+     ${isCur ? '<span class="lib-b cur">CARREGADO</span>' : ''}
+
+     ${badge==='new' ? '<span class="lib-b new">NOVO</span>' : ''}
+
+     ${badge==='upd' ? '<span class="lib-b upd">ATUALIZADO</span>' : ''}
+
+     ${i.treinamento ? '<span class="lib-b">⏱ Treinamento</span>' : ''}
+
+    </div>
+
+    ${i.descricao ? `<div class="lib-desc">${esc(i.descricao)}</div>` : ''}
+
+    <div class="lib-meta">${'★'.repeat(i.dificuldade)}${'☆'.repeat(5-i.dificuldade)} · v${i.versao}</div>
+
+   </div>
+
+   <button type="button" data-load="${esc(i.id)}"${busy ? ' disabled' : ''}>${btn}</button>
+
+  </div>`;
+
+ });
+
+ el.innerHTML=html;
+
+}
+
+function libRenderStatus(){
+
+ const el=$('libStatus');
+
+ if(!el) return;
+
+ let cls='';
+
+ let txt='';
+
+ if(LIB.note){
+
+  cls=LIB.note.cls;
+
+  txt=LIB.note.text;
+
+ }
+ else if(LIB.status==='loading'){
+
+  txt='⏳ Atualizando lista…';
+
+ }
+ else if(LIB.status==='ok'){
+
+  cls='ok';
+
+  txt=`🌐 Base online · ${LIB.items.length} cenário(s)`+
+
+   (LIB.indexVersion!=null ? ` · biblioteca v${LIB.indexVersion}` : '');
+
+ }
+ else if(LIB.status==='cache'){
+
+  cls='warn';
+
+  txt=`⚠ Sem conexão com a base. Exibindo a última lista guardada (${fmtDT(LIB.cachedAt)}).`;
+
+ }
+ else if(LIB.status==='error'){
+
+  cls='err';
+
+  txt='✖ Não foi possível acessar a base de cenários. '+LIB.error;
+
+ }
+
+ el.className=cls;
+
+ el.textContent=txt;
+
+ const r=$('libRef');
+
+ if(r) r.disabled=LIB.fetching;
+
+}
+
+/* ===========================================================
+   44.9 INICIALIZAÇÃO
+   =========================================================== */
+
+libRestore();
 
 
 </script>
