@@ -1,4 +1,207 @@
 {
   "versao": 1,
-  "cenarios": []
+  "atualizado": "2026-11-28",
+  "total": 10,
+  "publicos": 10,
+  "cenarios": [
+    {
+      "id": "C002-linha-desligar-manutencao",
+      "arquivo": "linha/C002-linha-desligar-manutencao.json",
+      "nome": "Linha: desligar para manutenção",
+      "categoria": "Linha",
+      "descricao": "Desligue a LT-02 (já energizada) para manutenção. Treine a sequência correta: DJ primeiro, depois as seccionadoras.",
+      "autor": "",
+      "tags": [
+        "linha",
+        "desligar",
+        "manutencao",
+        "sequencia"
+      ],
+      "dificuldade": 2,
+      "tensao": 138,
+      "equipamentos": 7,
+      "versao": 1,
+      "treinamento": true,
+      "rascunho": false
+    },
+    {
+      "id": "C003-trafo-at-anel-bt-simples",
+      "arquivo": "trafo/C003-trafo-at-anel-bt-simples.json",
+      "nome": "Trafo: energizar (AT anel, BT simples)",
+      "categoria": "Transformador",
+      "descricao": "Energize o TR-1 (345/138 kV) ligado em anel na AT e barra simples na BT. Treine anel, transformador e coordenação de dois níveis de tensão.",
+      "autor": "",
+      "tags": [
+        "trafo",
+        "transformador",
+        "anel",
+        "barra simples",
+        "345kv",
+        "138kv"
+      ],
+      "dificuldade": 3,
+      "tensao": 345,
+      "equipamentos": 7,
+      "versao": 1,
+      "treinamento": true,
+      "rascunho": false
+    },
+    {
+      "id": "C004-barra-dupla-transferir",
+      "arquivo": "barra/C004-barra-dupla-transferir.json",
+      "nome": "Barra dupla: transferir linha da B1 para B2",
+      "categoria": "Barramento",
+      "descricao": "Transfira a LT-01 da B1 para a B2 sem desenergizá-la. Treine manobras de seletoras e uso do disjuntor de acoplamento.",
+      "autor": "",
+      "tags": [
+        "barra dupla",
+        "transferencia",
+        "seletoras",
+        "acoplamento"
+      ],
+      "dificuldade": 3,
+      "tensao": 138,
+      "equipamentos": 10,
+      "versao": 1,
+      "treinamento": true,
+      "rascunho": false
+    },
+    {
+      "id": "C005-barra-simples-2-linhas",
+      "arquivo": "barra/C005-barra-simples-2-linhas.json",
+      "nome": "Barra simples: energizar 2 linhas",
+      "categoria": "Barramento",
+      "descricao": "Energize a barra B1 e as duas linhas LT-01 e LT-02. Treine paralelismo básico e coordenação de dois bays.",
+      "autor": "",
+      "tags": [
+        "barra simples",
+        "paralelismo",
+        "dois bays"
+      ],
+      "dificuldade": 2,
+      "tensao": 138,
+      "equipamentos": 9,
+      "versao": 1,
+      "treinamento": true,
+      "rascunho": false
+    },
+    {
+      "id": "C006-linha-bypass-disjuntor",
+      "arquivo": "linha/C006-linha-bypass-disjuntor.json",
+      "nome": "Linha: bypass do disjuntor",
+      "categoria": "Linha",
+      "descricao": "Isole o disjuntor 1K4 usando a seccionadora de bypass 1K6. A linha LT-01 não pode ser desenergizada. Treine intertravamentos e bypass de conjunto SC–DJ–SC.",
+      "autor": "",
+      "tags": [
+        "linha",
+        "bypass",
+        "disjuntor",
+        "intertravamento",
+        "avancado"
+      ],
+      "dificuldade": 4,
+      "tensao": 138,
+      "equipamentos": 10,
+      "versao": 1,
+      "treinamento": true,
+      "rascunho": false
+    },
+    {
+      "id": "C007-reator-conectar",
+      "arquivo": "reator/C007-reator-conectar.json",
+      "nome": "Reator: conectar à barra",
+      "categoria": "Reator",
+      "descricao": "Conecte o reator RT-1 (50 Mvar) à barra B1 já energizada. Treine a sequência correta: fechar seccionadoras desenergizadas, depois o disjuntor.",
+      "autor": "",
+      "tags": [
+        "reator",
+        "shunt",
+        "conectar"
+      ],
+      "dificuldade": 2,
+      "tensao": 138,
+      "equipamentos": 6,
+      "versao": 1,
+      "treinamento": true,
+      "rascunho": false
+    },
+    {
+      "id": "C008-capacitor-conectar",
+      "arquivo": "capacitor/C008-capacitor-conectar.json",
+      "nome": "Capacitor: conectar à barra",
+      "categoria": "Capacitor",
+      "descricao": "Conecte o banco capacitivo BC-1 (50 Mvar) à barra B1 já energizada. Treine a sequência correta de energização de banco capacitivo.",
+      "autor": "",
+      "tags": [
+        "capacitor",
+        "banco",
+        "shunt",
+        "conectar"
+      ],
+      "dificuldade": 2,
+      "tensao": 138,
+      "equipamentos": 6,
+      "versao": 1,
+      "treinamento": true,
+      "rascunho": false
+    },
+    {
+      "id": "C009-curto-localizar-isolar",
+      "arquivo": "emergencia/C009-curto-localizar-isolar.json",
+      "nome": "Curto-circuito: localizar e isolar",
+      "categoria": "Emergência",
+      "descricao": "O aterramento 1K5T está fechado em trecho energizado (curto-circuito). Localize e isole o trecho em curto. Treine diagnóstico de alarme e isolamento rápido.",
+      "autor": "",
+      "tags": [
+        "emergencia",
+        "curto",
+        "aterramento",
+        "diagnostico",
+        "alarme"
+      ],
+      "dificuldade": 4,
+      "tensao": 138,
+      "equipamentos": 7,
+      "versao": 1,
+      "treinamento": true,
+      "rascunho": false
+    },
+    {
+      "id": "C010-trafo-isolar-manutencao",
+      "arquivo": "trafo/C010-trafo-isolar-manutencao.json",
+      "nome": "Trafo: isolar para manutenção",
+      "categoria": "Transformador",
+      "descricao": "Isole o transformador TR-1 para troca de óleo. Desenergize ambos os lados (AT e BT) e instale os aterramentos de segurança. Treine desenergização completa e uso de aterramento.",
+      "autor": "",
+      "tags": [
+        "trafo",
+        "transformador",
+        "isolar",
+        "manutencao",
+        "aterramento",
+        "seguranca"
+      ],
+      "dificuldade": 3,
+      "tensao": 138,
+      "equipamentos": 10,
+      "versao": 1,
+      "treinamento": true,
+      "rascunho": false
+    },
+    {
+      "id": "teste-linha-bay",
+      "arquivo": "linha/C001-linha-bay-energizar.json",
+      "nome": "teste-linha-bay",
+      "categoria": "Geral",
+      "descricao": "",
+      "autor": "",
+      "tags": [],
+      "dificuldade": 1,
+      "tensao": null,
+      "equipamentos": 5,
+      "versao": 1,
+      "treinamento": false,
+      "rascunho": false
+    }
+  ]
 }
