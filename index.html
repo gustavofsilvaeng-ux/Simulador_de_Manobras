@@ -1343,6 +1343,68 @@ g[data-id]:hover .port{
  font-size:12px;
 }
 
+/* ===========================================================
+   2.21 MELHORIAS DA BIBLIOTECA E HISTÓRICO DE PROGRESSO
+   =========================================================== */
+
+#libModal .lib-sort{
+ display:flex;
+ align-items:center;
+ gap:6px;
+ font-size:12px;
+ margin-left:auto;
+}
+
+#libModal .lib-sort select{
+ padding:4px 6px;
+ font-size:12px;
+}
+
+#libModal .lib-counter{
+ font-size:12px;
+ color:var(--zero);
+ margin-left:12px;
+}
+
+#libModal .lib-card .lib-progress{
+ margin-top:4px;
+ font-size:11px;
+ color:var(--zero);
+}
+
+#libModal .lib-card .lib-progress.done{ color:#4caf50; font-weight:600; }
+#libModal .lib-card .lib-progress.started{ color:#ff9800; font-weight:600; }
+
+#libModal .lib-b.done{ background:#4caf50; color:#fff; }
+#libModal .lib-b.started{ background:#ff9800; color:#000; }
+
+#adminPanel .adm-preview{
+ max-height:300px;
+ overflow:auto;
+ padding:12px;
+ background:var(--bg);
+ border:1px solid var(--line);
+ border-radius:5px;
+ margin-bottom:12px;
+}
+
+#adminPanel .adm-preview svg{
+ max-width:100%;
+ height:auto;
+ background:var(--bg);
+}
+
+#adminPanel .adm-current{
+ padding:10px;
+ background:rgba(76,175,80,.15);
+ border:1px solid #4caf50;
+ border-radius:5px;
+ margin-bottom:12px;
+ font-size:12px;
+}
+
+#adminPanel .adm-current b{ color:#4caf50; }
+
 </style>
 
 </head>
@@ -19301,7 +19363,7 @@ let LIB={
 
  baseline:null,        /* projeto validado, estado inicial do cenário */
 
- filters:{q:'',cat:'',dif:'',train:false}
+ filters:{q:'',cat:'',dif:'',kv:'',train:false,progress:'',sort:'category'}
 
 };
 
@@ -19813,29 +19875,7 @@ function openScenarioLibrary(){
 
    <div class="lib-filters">
 
-    <input id="libQ" type="search" placeholder="Buscar por nome, descrição ou categoria…">
-
-    <select id="libCat"></select>
-
-    <select id="libDif">
-
-     <option value="">Qualquer dificuldade</option>
-
-     <option value="1">★ Muito fácil</option>
-
-     <option value="2">★★ Fácil</option>
-
-     <option value="3">★★★ Média</option>
-
-     <option value="4">★★★★ Difícil</option>
-
-     <option value="5">★★★★★ Muito difícil</option>
-
-    </select>
-
-    <label><input id="libTr" type="checkbox"> Só treinamento</label>
-
-   </div>
+    <div class="lib-filters">${LIB_FILTERS_HTML}</div>
 
    <div id="libList" class="lib-list"></div>
 
@@ -19897,6 +19937,21 @@ function openScenarioLibrary(){
 
   });
 
+  $('libKv').addEventListener('change',e=>{
+   LIB.filters.kv=e.target.value;
+   libRenderListV2();
+  });
+
+  $('libProg').addEventListener('change',e=>{
+   LIB.filters.progress=e.target.value;
+   libRenderListV2();
+  });
+
+  $('libSort').addEventListener('change',e=>{
+   LIB.filters.sort=e.target.value;
+   libRenderListV2();
+  });
+
   $('libList').addEventListener('click',e=>{
 
    const b=e.target.closest('[data-load]');
@@ -19942,6 +19997,8 @@ function libRender(){
  libRenderCats();
 
  libRenderList();
+ 
+ libRenderCounter();
 
  libRenderStatus();
 
@@ -21320,6 +21377,587 @@ if(ADMIN.token){
   .then(user=>{ ADMIN.user=user; libRender(); })
 
   .catch(()=>{ ADMIN.token=null; admSaveToken(); });
+
+}
+
+/* ===========================================================
+   BLOCO 46
+   MELHORIAS DA BIBLIOTECA E HISTÓRICO DE PROGRESSO
+   =========================================================== */
+
+/* ===========================================================
+   46.1 HISTÓRICO DE PROGRESSO (LOCAL, SEM LOGIN)
+   Guarda: {scenarioId: {attempts, best:{score,time,date}}}
+   =========================================================== */
+
+let PROGRESS={};
+
+const PROGRESS_KEY='lib_progress';
+
+function progressLoad(){
+
+ try{
+
+  PROGRESS=JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}');
+
+ }catch(e){ PROGRESS={}; }
+
+}
+
+function progressSave(){
+
+ try{
+
+  localStorage.setItem(PROGRESS_KEY,JSON.stringify(PROGRESS));
+
+ }catch(e){ console.warn(e); }
+
+}
+
+function progressGet(scenarioId){
+
+ return PROGRESS[scenarioId] || null;
+
+}
+
+function progressRecord(scenarioId,score,time){
+
+ if(!PROGRESS[scenarioId]){
+
+  PROGRESS[scenarioId]={attempts:0,best:null};
+
+ }
+
+ const p=PROGRESS[scenarioId];
+
+ p.attempts++;
+
+ if(!p.best || score>p.best.score || (score===p.best.score && time<p.best.time)){
+
+  p.best={score,time,date:Date.now()};
+
+ }
+
+ progressSave();
+
+}
+
+function progressStatus(item){
+
+ const p=progressGet(item.id);
+
+ if(!p) return 'not-started';
+
+ if(p.best && p.best.score>=70) return 'done';
+
+ return 'started';
+
+}
+
+function progressBadge(item){
+
+ const st=progressStatus(item);
+
+ if(st==='done') return 'done';
+
+ if(st==='started') return 'started';
+
+ return '';
+
+}
+
+function progressText(item){
+
+ const p=progressGet(item.id);
+
+ if(!p) return '';
+
+ if(!p.best) return `${p.attempts} tentativa(s)`;
+
+ return `Melhor: ${p.best.score}% · ${fmtClock(p.best.time)} · ${p.attempts} tentativa(s)`;
+
+}
+
+function progressStats(){
+
+ const total=LIB.items.filter(i=>!i.rascunho).length;
+
+ const done=LIB.items.filter(i=>!i.rascunho && progressStatus(i)==='done').length;
+
+ const started=LIB.items.filter(i=>!i.rascunho && progressStatus(i)==='started').length;
+
+ return {total,done,started,notStarted:total-done-started};
+
+}
+
+/* ===========================================================
+   46.2 FILTROS E ORDENAÇÃO AVANÇADOS
+   =========================================================== */
+
+function libApplyFilters(){
+
+ const f=LIB.filters;
+
+ const q=libNorm(f.q);
+
+ const isAdm=admIsLogged && admIsLogged();
+
+ return LIB.items.filter(i=>{
+
+  if(!isAdm && i.rascunho) return false;
+
+  if(f.cat && i.categoria!==f.cat) return false;
+
+  if(f.dif && i.dificuldade!==Number(f.dif)) return false;
+
+  if(f.train && !i.treinamento) return false;
+
+  if(f.kv && i.tensao!==Number(f.kv)) return false;
+
+  if(f.progress){
+
+   const st=progressStatus(i);
+
+   if(f.progress==='done' && st!=='done') return false;
+
+   if(f.progress==='started' && st!=='started') return false;
+
+   if(f.progress==='not-started' && st!=='not-started') return false;
+
+  }
+
+  if(q){
+
+   const tags=(i.tags || []).join(' ');
+
+   if(!libNorm(i.nome+' '+i.descricao+' '+i.categoria+' '+i.id+' '+tags).includes(q)) return false;
+
+  }
+
+  return true;
+
+ });
+
+}
+
+function libSort(arr,key){
+
+ const cmp=(a,b)=>{
+
+  switch(key){
+
+   case 'name':
+    return a.nome.localeCompare(b.nome,'pt-BR');
+
+   case 'dif-asc':
+    return a.dificuldade-b.dificuldade || a.nome.localeCompare(b.nome,'pt-BR');
+
+   case 'dif-desc':
+    return b.dificuldade-a.dificuldade || a.nome.localeCompare(b.nome,'pt-BR');
+
+   case 'updated':
+    return b.versao-a.versao || a.nome.localeCompare(b.nome,'pt-BR');
+
+   default:
+    return (
+
+     a.categoria.localeCompare(b.categoria,'pt-BR') ||
+
+     a.dificuldade-b.dificuldade ||
+
+     a.nome.localeCompare(b.nome,'pt-BR')
+
+    );
+
+  }
+
+ };
+
+ return arr.sort(cmp);
+
+}
+
+/* ===========================================================
+   46.3 RENDERIZAÇÃO COM PROGRESSO
+   (substitui a libRenderList do Bloco 44)
+   =========================================================== */
+
+/* esta função já está no Bloco 44, então comente a antiga e use esta: */
+
+/*
+function libRenderList(){
+ ... (código antigo)
+}
+*/
+
+/* NOVA versão com progresso e filtros avançados: */
+
+function libRenderListV2(){
+
+ const el=$('libList');
+
+ if(!el) return;
+
+ const isAdm=admIsLogged && admIsLogged();
+
+ const arr=libApplyFilters();
+
+ const sortKey=LIB.filters.sort || 'category';
+
+ libSort(arr,sortKey);
+
+ if(!arr.length){
+
+  el.innerHTML=`<div class="lib-empty">${
+
+   LIB.status==='loading' && !LIB.items.length ? '⏳ Carregando lista…' :
+
+   LIB.status==='error' ? 'Biblioteca indisponível.' :
+
+   LIB.items.length ? 'Nenhum cenário encontrado com esses filtros.' :
+
+   'A biblioteca ainda não tem cenários.'
+
+  }</div>`;
+
+  return;
+
+ }
+
+ const byCategory={};
+
+ arr.forEach(i=>{
+
+  if(!byCategory[i.categoria]) byCategory[i.categoria]=[];
+
+  byCategory[i.categoria].push(i);
+
+ });
+
+ let html='';
+
+ Object.keys(byCategory).sort((a,b)=>a.localeCompare(b,'pt-BR')).forEach(cat=>{
+
+  const items=byCategory[cat];
+
+  if(sortKey==='category'){
+
+   html+=`<div class="lib-cat">${esc(cat)} (${items.length})</div>`;
+
+  }
+
+  items.forEach(i=>{
+
+   const isCur=libHasCurrent && libHasCurrent() && LIB.current.id===i.id;
+
+   const badge=libBadge(i);
+
+   const progBadge=progressBadge(i);
+
+   const progText=progressText(i);
+
+   const busy=!!LIB.loadingId;
+
+   const btn=
+
+    LIB.loadingId===i.id ? '⏳ Carregando…' :
+
+    isCur ? 'Recarregar' : 'Carregar';
+
+   html+=`
+
+   <div class="lib-card${isCur ? ' cur' : ''}">
+
+    <div class="lib-info">
+
+     <div class="lib-name">${esc(i.nome)}
+
+      ${isCur ? '<span class="lib-b cur">CARREGADO</span>' : ''}
+
+      ${badge==='new' ? '<span class="lib-b new">NOVO</span>' : ''}
+
+      ${badge==='upd' ? '<span class="lib-b upd">ATUALIZADO</span>' : ''}
+
+      ${progBadge==='done' ? '<span class="lib-b done">✔ CONCLUÍDO</span>' : ''}
+
+      ${progBadge==='started' ? '<span class="lib-b started">⏳ INICIADO</span>' : ''}
+
+      ${i.treinamento ? '<span class="lib-b">⏱ Treinamento</span>' : ''}
+
+      ${i.rascunho ? '<span class="lib-b" style="background:#757575">RASCUNHO</span>' : ''}
+
+      ${isAdm ? '<span class="adm-badge">ADMIN</span>' : ''}
+
+     </div>
+
+     ${i.descricao ? `<div class="lib-desc">${esc(i.descricao)}</div>` : ''}
+
+     <div class="lib-meta">${'★'.repeat(i.dificuldade)}${'☆'.repeat(5-i.dificuldade)} · v${i.versao}${i.tensao ? ' · '+i.tensao+' kV' : ''}</div>
+
+     ${progText ? `<div class="lib-progress ${progBadge}">${esc(progText)}</div>` : ''}
+
+    </div>
+
+    ${isAdm ? `
+
+     <div class="adm-actions">
+
+      <button type="button" data-load="${esc(i.id)}"${busy ? ' disabled' : ''}>${btn}</button>
+
+      <button type="button" onclick="admEdit('${esc(i.id).replace(/'/g,"\\'")}')">✏ Editar</button>
+
+      <button type="button" onclick="admToggleDraft('${esc(i.id).replace(/'/g,"\\'")}')">
+
+       ${i.rascunho ? '📤 Publicar' : '📥 Rascunho'}
+
+      </button>
+
+      <button type="button" onclick="admDelete('${esc(i.id).replace(/'/g,"\\'")}')">🗑 Excluir</button>
+
+     </div>
+
+    ` : `
+
+     <button type="button" data-load="${esc(i.id)}"${busy ? ' disabled' : ''}>${btn}</button>
+
+    `}
+
+   </div>`;
+
+  });
+
+ });
+
+ el.innerHTML=html;
+
+}
+
+/* ===========================================================
+   46.4 ATUALIZAR OS FILTROS DA JANELA
+   (substitui parte do openScenarioLibrary do Bloco 44)
+   =========================================================== */
+
+/* no openScenarioLibrary do Bloco 44, substitua o HTML
+   da seção .lib-filters por este: */
+
+/*
+<div class="lib-filters">
+ ... (HTML antigo)
+</div>
+*/
+
+/* NOVO HTML com filtros avançados e ordenação: */
+
+const LIB_FILTERS_HTML=`
+
+<input id="libQ" type="search" placeholder="Buscar por nome, descrição, tags ou categoria…">
+
+<select id="libCat"></select>
+
+<select id="libDif">
+ <option value="">Qualquer dificuldade</option>
+ <option value="1">★ Muito fácil</option>
+ <option value="2">★★ Fácil</option>
+ <option value="3">★★★ Média</option>
+ <option value="4">★★★★ Difícil</option>
+ <option value="5">★★★★★ Muito difícil</option>
+</select>
+
+<select id="libKv">
+ <option value="">Qualquer tensão</option>
+ <option value="13.8">13,8 kV</option>
+ <option value="69">69 kV</option>
+ <option value="138">138 kV</option>
+ <option value="230">230 kV</option>
+ <option value="345">345 kV</option>
+ <option value="500">500 kV</option>
+</select>
+
+<select id="libProg">
+ <option value="">Qualquer progresso</option>
+ <option value="done">✔ Concluídos</option>
+ <option value="started">⏳ Iniciados</option>
+ <option value="not-started">Não iniciados</option>
+</select>
+
+<label><input id="libTr" type="checkbox"> Só treinamento</label>
+
+<div class="lib-sort">
+ <span>Ordenar:</span>
+ <select id="libSort">
+  <option value="category">Categoria e dificuldade</option>
+  <option value="name">Nome</option>
+  <option value="dif-asc">Dificuldade (fácil → difícil)</option>
+  <option value="dif-desc">Dificuldade (difícil → fácil)</option>
+  <option value="updated">Mais recente</option>
+ </select>
+</div>
+
+<span id="libCount" class="lib-counter"></span>
+
+`;
+
+/* ===========================================================
+   46.5 ATALHOS DE PUBLICAÇÃO PARA O ADMINISTRADOR
+   =========================================================== */
+
+/* adiciona ao admPublishNew do Bloco 45, logo antes do HTML: */
+
+function admPublishNew(){
+
+ if(!admIsLogged()){ adminLogin(); return; }
+
+ const p=$('adminPanel');
+
+ if(!p) return;
+
+ /* PRÉ-PREENCHE com o diagrama atual */
+
+ P.subs[P.cur]=S;
+
+ const result=validateProject(P);
+
+ let previewHTML='';
+
+ if(result.errors.length){
+
+  previewHTML=`<div class="adm-report">
+   <b>⚠ Erros de validação (corrija antes de publicar):</b>
+   ${result.errors.map(e=>`<div class="err">✖ ${esc(e)}</div>`).join('')}
+  </div>`;
+
+ }
+ else if(result.warnings.length){
+
+  previewHTML=`<div class="adm-report">
+   <b>Avisos de validação:</b>
+   ${result.warnings.map(w=>`<div class="warn">⚠ ${esc(w)}</div>`).join('')}
+  </div>`;
+
+ }
+
+ const eq=P.subs.reduce((s,x)=>s+x.nodes.length,0);
+
+ const links=P.subs.reduce((s,x)=>s+x.links.length,0);
+
+ const curHTML=libHasCurrent && libHasCurrent()
+
+  ? `<div class="adm-current">
+      <b>✔ Cenário carregado:</b> ${esc(LIB.current.nome)} (${esc(LIB.current.id)})
+      <br>Publicar vai criar um cenário novo (não substitui o carregado).
+     </div>`
+
+  : '';
+
+ p.querySelector('.adm-body').innerHTML=`
+
+ ${curHTML}
+
+ ${previewHTML}
+
+ <div style="font-size:12px;color:var(--zero);margin-bottom:12px">
+  Diagrama atual: <b>${eq} equipamento(s)</b> · <b>${links} ligação(ões)</b>
+ </div>
+
+ <div id="admPubReport" class="adm-report" style="display:none"></div>
+
+ <label>
+  <span>ID do cenário *</span>
+  <input id="admId" type="text" placeholder="C042-trafo-at-anel-bt-simples">
+  <div class="adm-hint">Use C### (3 dígitos) + descrição curta, sem acentos, com hífen.</div>
+ </label>
+
+ <label>
+  <span>Nome *</span>
+  <input id="admNome" type="text" placeholder="Transformador: AT em anel / BT barra simples" maxlength="100">
+ </label>
+
+ <label>
+  <span>Descrição</span>
+  <textarea id="admDesc" placeholder="Energize o TR-1 (345/138 kV) ligado em anel na AT e barra simples na BT. Treine anel e transformador." maxlength="400"></textarea>
+ </label>
+
+ <label>
+  <span>Categoria *</span>
+  <select id="admCat">
+   <option value="Linha">Linha</option>
+   <option value="Transformador">Transformador</option>
+   <option value="Barramento">Barramento</option>
+   <option value="Disjuntor e meio">Disjuntor e meio</option>
+   <option value="Reator">Reator</option>
+   <option value="Capacitor">Capacitor</option>
+   <option value="Compensador">Compensador</option>
+   <option value="Emergência">Emergência</option>
+  </select>
+ </label>
+
+ <label>
+  <span>Tags (separadas por vírgula)</span>
+  <input id="admTags" type="text" placeholder="trafo, anel, barra simples">
+ </label>
+
+ <label>
+  <span>Dificuldade *</span>
+  <select id="admDif">
+   <option value="1">★ Muito fácil</option>
+   <option value="2">★★ Fácil</option>
+   <option value="3" selected>★★★ Média</option>
+   <option value="4">★★★★ Difícil</option>
+   <option value="5">★★★★★ Muito difícil</option>
+  </select>
+ </label>
+
+ <label>
+  <span>Tensão principal (kV)</span>
+  <select id="admKv">
+   <option value="13.8">13,8</option>
+   <option value="69">69</option>
+   <option value="138" selected>138</option>
+   <option value="230">230</option>
+   <option value="345">345</option>
+   <option value="500">500</option>
+  </select>
+ </label>
+
+ <label>
+  <input id="admTrain" type="checkbox">
+  Cenário de treinamento
+ </label>
+
+ <label>
+  <input id="admDraft" type="checkbox">
+  Rascunho (não aparece na biblioteca)
+ </label>
+
+ `;
+
+ p.querySelector('.adm-foot').innerHTML=`
+  <button type="button" class="primary" onclick="admDoPublish()" ${result.errors.length ? 'disabled title="Corrija os erros antes de publicar"' : ''}>Publicar</button>
+  <button type="button" onclick="admShowMenu()">Voltar</button>
+ `;
+
+}
+
+/* ===========================================================
+   46.6 INICIALIZAÇÃO
+   =========================================================== */
+
+progressLoad();
+
+/* alias para compatibilidade */
+function libRenderList(){ libRenderListV2(); }
+
+function libRenderCounter(){
+
+ const el=$('libCount');
+
+ if(!el) return;
+
+ const arr=libApplyFilters();
+
+ const total=LIB.items.filter(i=>!admIsLogged || !admIsLogged() || !i.rascunho).length;
+
+ el.textContent=arr.length===total ? `${total} cenário(s)` : `${arr.length} de ${total}`;
 
 }
 
