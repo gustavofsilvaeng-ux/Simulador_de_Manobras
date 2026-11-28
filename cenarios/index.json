@@ -1,0 +1,22 @@
+{
+  "versao": 1,
+  "atualizado": "2025-01-27",
+  "total": 1,
+  "publicos": 1,
+  "cenarios": [
+    {
+      "id": "C001-linha-bay-energizar",
+      "arquivo": "linha/C001-linha-bay-energizar.json",
+      "nome": "Bay de linha: energizar a barra",
+      "categoria": "Linha",
+      "descricao": "Energize a barra B1 pela LT-01. Treine a sequência SC–DJ–SC.",
+      "tags": ["linha", "bay", "energizar"],
+      "dificuldade": 1,
+      "tensao": 138,
+      "equipamentos": 5,
+      "versao": 1,
+      "treinamento": false,
+      "rascunho": false
+    }
+  ]
+}
