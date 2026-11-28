@@ -20,6 +20,9 @@
 
 </title>
 
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="logo.png">
+
 <!-- =======================================================
      BLOCO 2
      CSS
@@ -221,7 +224,7 @@ body.light #bar .bbtn:hover{ filter:brightness(.95); }
 
 /* telas estreitas: some o título */
 @media (max-width:1250px){
- #appTitle{ display:none; }
+ #appTitle span{ display:none; }
 }
 
 /* ===========================================================
@@ -233,11 +236,21 @@ body.light #bar .bbtn:hover{ filter:brightness(.95); }
  left:50%;
  top:50%;
  transform:translate(-50%,-50%);
+ display:flex;
+ align-items:center;
+ gap:10px;
  font-size:16px;
  font-weight:700;
  letter-spacing:1px;
  color:var(--txt);
+ white-space:nowrap;
  pointer-events:none;
+}
+
+#appTitle .appLogo{
+ width:30px;
+ height:30px;
+ object-fit:contain;
 }
 
 /* ===========================================================
@@ -12928,7 +12941,11 @@ function bar(){
 
  title.id='appTitle';
 
- title.textContent=`${APP_INFO.name} ${APP_INFO.version}`;
+ title.innerHTML=
+
+  `<img class="appLogo" src="logo.png" alt="" onerror="this.remove()">`+
+
+  `<span>${esc(APP_INFO.name)} ${esc(APP_INFO.version)}</span>`;
 
  host.appendChild(title);
 
