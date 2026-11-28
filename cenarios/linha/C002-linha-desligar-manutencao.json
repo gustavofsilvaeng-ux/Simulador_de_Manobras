@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "id": "C002-linha-desligar-manutencao",
+    "versao": 1,
+    "categoria": "Linha",
+    "nome": "Linha: desligar para manutenção",
+    "descricao": "Desligue a LT-02 (já energizada) para manutenção. Treine a sequência correta: DJ primeiro, depois as seccionadoras.",
+    "tags": ["linha", "desligar", "manutencao", "sequencia"],
+    "dificuldade": 2,
+    "tensao": 138,
+    "treinamento": true
+  },
+  "project": {
+    "cur": 0,
+    "subs": [
+      {
+        "id": "s1",
+        "name": "SE Exemplo - Linha em Serviço 138 kV",
+        "nodes": [
+          {"id": "n1", "type": "line", "name": "LT-02", "x": 100, "y": 300, "kv": 138, "live": true, "rot": 0},
+          {"id": "n2", "type": "disc", "name": "2K8", "x": 220, "y": 300, "closed": true, "rot": 0},
+          {"id": "n3", "type": "disc", "name": "2K3", "x": 340, "y": 300, "closed": true, "rot": 0},
+          {"id": "n4", "type": "breaker", "name": "2K4", "x": 460, "y": 300, "closed": true, "rot": 0},
+          {"id": "n5", "type": "disc", "name": "2K5", "x": 580, "y": 300, "closed": true, "rot": 0},
+          {"id": "n6", "type": "bus", "name": "B1", "x": 720, "y": 300, "kv": 138, "len": 300, "hor": true, "rot": 0},
+          {"id": "n7", "type": "source", "name": "FT-01", "x": 870, "y": 180, "kv": 138, "rot": 0}
+        ],
+        "links": [
+          {"a": "n1", "b": "n2", "points": []},
+          {"a": "n2", "b": "n3", "points": []},
+          {"a": "n3", "b": "n4", "points": []},
+          {"a": "n4", "b": "n5", "points": []},
+          {"a": "n5", "b": "n6", "points": []},
+          {"a": "n7", "b": "n6", "points": []}
+        ]
+      }
+    ]
+  },
+  "training": null
+}
