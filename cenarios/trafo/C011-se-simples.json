@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "C011-se-simples",
-    "versao": 2,
+    "versao": 3,
     "nome": "SE Simples",
     "autor": "Gustavo Silva",
     "descricao": "Bypassar disjuntor de alta de transformador",
@@ -15,7 +15,7 @@
     "tensao": 138,
     "equipamentos": 49,
     "treinamento": false,
-    "rascunho": true,
+    "rascunho": false,
     "criadoEm": "2026-11-28T15:07:29.819Z"
   },
   "project": {
