@@ -1,12 +1,12 @@
 {
   "app": "Simulador de Manobras",
   "tipo": "diagrama-inicial",
-  "atualizadoEm": "2026-11-30T12:12:39.484Z",
+  "atualizadoEm": "2026-11-30T14:00:52.330Z",
   "project": {
     "subs": [
       {
         "id": "s1",
-        "name": "Subestação 1",
+        "name": "SE GVAL",
         "nodes": [
           {
             "id": "n3ivfg0",
@@ -1443,8 +1443,8 @@
         ],
         "view": {
           "zoom": 0.36061980403326593,
-          "panX": 739.7348473720299,
-          "panY": 159.34075262469412
+          "panX": 422.7348473720299,
+          "panY": -79.65924737530588
         }
       }
     ],
