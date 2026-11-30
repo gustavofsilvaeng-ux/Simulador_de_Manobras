@@ -1,8 +1,8 @@
 {
   "versao": 1,
   "atualizado": "2026-11-30",
-  "total": 4,
-  "publicos": 4,
+  "total": 5,
+  "publicos": 5,
   "cenarios": [
     {
       "id": "C001-atr5-e-atr6-se-governador-valadares-2",
@@ -75,6 +75,25 @@
       "tensao": 230,
       "equipamentos": 27,
       "versao": 4,
+      "treinamento": false,
+      "rascunho": false
+    },
+    {
+      "id": "C005-se-moc2",
+      "arquivo": "linha/C005-se-moc2.json",
+      "nome": "SE MOC2",
+      "categoria": "Linha",
+      "descricao": "SE Montes Claros 2",
+      "autor": "Gustavo Silva",
+      "tags": [
+        "Barra em Anel",
+        "Barra Dupla",
+        "Banco de ATR"
+      ],
+      "dificuldade": 2,
+      "tensao": 138,
+      "equipamentos": 144,
+      "versao": 1,
       "treinamento": false,
       "rascunho": false
     }
