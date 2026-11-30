@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "C004-se-brau",
-    "versao": 1,
+    "versao": 2,
     "nome": "SE BRAU",
     "autor": "Gustavo Silva",
     "descricao": "SE Braúnas",
@@ -25,7 +25,7 @@
           {
             "id": "n812m1h",
             "type": "bus",
-            "name": "B1",
+            "name": "BB",
             "x": 870,
             "y": 420,
             "rot": 0,
@@ -38,12 +38,12 @@
           {
             "id": "ny9lyj1",
             "type": "bus",
-            "name": "B2",
-            "x": 880,
+            "name": "BA",
+            "x": 875,
             "y": 670,
             "rot": 0,
             "kv": "230",
-            "len": 1140,
+            "len": 1150,
             "hor": true,
             "labelPos": "auto",
             "measurePos": "auto"
@@ -61,7 +61,7 @@
           {
             "id": "n3jy025",
             "type": "disc",
-            "name": "SC-01",
+            "name": "2M2",
             "x": 1080,
             "y": 470,
             "rot": 90,
@@ -72,7 +72,7 @@
           {
             "id": "nlgwfqw",
             "type": "disc",
-            "name": "SC-02",
+            "name": "2M1",
             "x": 1080,
             "y": 610,
             "rot": 90,
@@ -84,7 +84,7 @@
           {
             "id": "no6cg0k",
             "type": "breaker",
-            "name": "DJ-01",
+            "name": "2M4",
             "x": 1000,
             "y": 280,
             "rot": 90,
@@ -96,7 +96,7 @@
           {
             "id": "nyqiu53",
             "type": "disc",
-            "name": "SC-03",
+            "name": "2M3",
             "x": 1000,
             "y": 330,
             "rot": 90,
@@ -108,7 +108,7 @@
           {
             "id": "n783e2b",
             "type": "disc",
-            "name": "SC-04",
+            "name": "2M5",
             "x": 1000,
             "y": 230,
             "rot": 90,
@@ -130,7 +130,7 @@
           {
             "id": "nc5bs7f",
             "type": "disc",
-            "name": "SC-05",
+            "name": "2M6",
             "x": 1080,
             "y": 290,
             "rot": 90,
@@ -141,18 +141,18 @@
           {
             "id": "nsugfk1",
             "type": "earth",
-            "name": "AT-01",
+            "name": "SC-06T",
             "x": 900,
             "y": 220,
             "rot": 0,
-            "closed": false,
+            "closed": true,
             "labelPos": "auto",
             "measurePos": "auto"
           },
           {
             "id": "nbmdu4z",
             "type": "disc",
-            "name": "SC-06",
+            "name": "2M5T",
             "x": 950,
             "y": 200,
             "rot": 0,
@@ -173,7 +173,7 @@
           {
             "id": "nggmy7l",
             "type": "disc",
-            "name": "SC-07",
+            "name": "4M2",
             "x": 800,
             "y": 470,
             "rot": 90,
@@ -185,7 +185,7 @@
           {
             "id": "npvz72o",
             "type": "disc",
-            "name": "SC-08",
+            "name": "4M1",
             "x": 800,
             "y": 610,
             "rot": 90,
@@ -196,7 +196,7 @@
           {
             "id": "n78gv9c",
             "type": "breaker",
-            "name": "DJ-02",
+            "name": "4M4",
             "x": 720,
             "y": 280,
             "rot": 90,
@@ -208,7 +208,7 @@
           {
             "id": "nra4jv5",
             "type": "disc",
-            "name": "SC-09",
+            "name": "4M3",
             "x": 720,
             "y": 330,
             "rot": 90,
@@ -220,7 +220,7 @@
           {
             "id": "ny0mxaf",
             "type": "disc",
-            "name": "SC-10",
+            "name": "4M5",
             "x": 720,
             "y": 230,
             "rot": 90,
@@ -242,7 +242,7 @@
           {
             "id": "n1r3ud2",
             "type": "disc",
-            "name": "SC-11",
+            "name": "4M6",
             "x": 800,
             "y": 290,
             "rot": 90,
@@ -253,18 +253,18 @@
           {
             "id": "nz7ilmf",
             "type": "earth",
-            "name": "AT-02",
+            "name": "SC-12T",
             "x": 620,
             "y": 220,
             "rot": 0,
-            "closed": false,
+            "closed": true,
             "labelPos": "auto",
             "measurePos": "auto"
           },
           {
             "id": "n9qkm5n",
             "type": "disc",
-            "name": "SC-12",
+            "name": "4M5T",
             "x": 670,
             "y": 200,
             "rot": 0,
@@ -275,7 +275,7 @@
           {
             "id": "n9ro0kx",
             "type": "breaker",
-            "name": "DJ-03",
+            "name": "5M4",
             "x": 590,
             "y": 540,
             "rot": 0,
@@ -287,7 +287,7 @@
           {
             "id": "niw0d1w",
             "type": "disc",
-            "name": "SC-13",
+            "name": "5M1",
             "x": 590,
             "y": 480,
             "rot": 90,
@@ -299,7 +299,7 @@
           {
             "id": "nkkihiu",
             "type": "disc",
-            "name": "SC-14",
+            "name": "5M2",
             "x": 590,
             "y": 600,
             "rot": 90,
@@ -515,9 +515,9 @@
           }
         ],
         "view": {
-          "zoom": 1.1076712230852122,
-          "panX": -31.757775906026154,
-          "panY": 37.57529152712834
+          "zoom": 0.8972136906990219,
+          "panX": 200.17620151611868,
+          "panY": 134.52598613697387
         },
         "notes": []
       }
