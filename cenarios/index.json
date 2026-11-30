@@ -1,7 +1,27 @@
 {
   "versao": 1,
   "atualizado": "2026-11-30",
-  "total": 0,
-  "publicos": 0,
-  "cenarios": []
+  "total": 1,
+  "publicos": 1,
+  "cenarios": [
+    {
+      "id": "C001-atr5-e-atr6-se-governador-valadares-2",
+      "arquivo": "trafo/C001-atr5-e-atr6-se-governador-valadares-2.json",
+      "nome": "ATR5 e ATR6 - SE Governador Valadares 2",
+      "categoria": "Transformador",
+      "descricao": "Desligar um dos dois Banco de ATR e transferir os disjuntores de alta e baixa dos Bancos de ATR e das LT e LD",
+      "autor": "Gustavo Silva",
+      "tags": [
+        "ATR",
+        "Barra Dupla",
+        "Barra Principal e Barra de Tra"
+      ],
+      "dificuldade": 2,
+      "tensao": 230,
+      "equipamentos": 78,
+      "versao": 1,
+      "treinamento": false,
+      "rascunho": false
+    }
+  ]
 }
