@@ -1,8 +1,8 @@
 {
   "versao": 1,
   "atualizado": "2026-11-30",
-  "total": 9,
-  "publicos": 9,
+  "total": 8,
+  "publicos": 8,
   "cenarios": [
     {
       "id": "C002-linha-desligar-manutencao",
@@ -76,26 +76,6 @@
       "autor": "",
       "tags": [
         "reator",
-        "shunt",
-        "conectar"
-      ],
-      "dificuldade": 2,
-      "tensao": 138,
-      "equipamentos": 6,
-      "versao": 1,
-      "treinamento": true,
-      "rascunho": false
-    },
-    {
-      "id": "C008-capacitor-conectar",
-      "arquivo": "capacitor/C008-capacitor-conectar.json",
-      "nome": "Capacitor: conectar à barra",
-      "categoria": "Capacitor",
-      "descricao": "Conecte o banco capacitivo BC-1 (50 Mvar) à barra B1 já energizada. Treine a sequência correta de energização de banco capacitivo.",
-      "autor": "",
-      "tags": [
-        "capacitor",
-        "banco",
         "shunt",
         "conectar"
       ],
