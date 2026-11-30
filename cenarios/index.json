@@ -82,7 +82,7 @@
       "id": "C005-se-moc2",
       "arquivo": "linha/C005-se-moc2.json",
       "nome": "SE MOC2",
-      "categoria": "Linha",
+      "categoria": "Transformador",
       "descricao": "SE Montes Claros 2",
       "autor": "Gustavo Silva",
       "tags": [
@@ -93,7 +93,7 @@
       "dificuldade": 2,
       "tensao": 138,
       "equipamentos": 144,
-      "versao": 1,
+      "versao": 2,
       "treinamento": false,
       "rascunho": false
     }
