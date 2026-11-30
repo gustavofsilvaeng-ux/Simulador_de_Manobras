@@ -2086,6 +2086,71 @@ html,body{ overscroll-behavior:none; }   /* evita "voltar página" com o gesto d
  padding:7px 8px; font-size:13px;
 }
 
+/* ===========================================================
+   2.29 ENVIO DE PROPOSTAS DE CENÁRIO
+   =========================================================== */
+
+#propPanel{
+ position:fixed; inset:0; display:none;
+ align-items:center; justify-content:center;
+ background:rgba(0,0,0,.6); z-index:65;
+}
+#propPanel.show{ display:flex; }
+
+#propPanel .pp-box{
+ width:min(580px,94vw); max-height:92vh;
+ display:flex; flex-direction:column;
+ background:var(--panel); color:var(--txt);
+ border:1px solid var(--line); border-radius:10px;
+ box-shadow:var(--shadow); overflow:hidden;
+}
+
+#propPanel .pp-head{
+ display:flex; align-items:center; gap:10px;
+ padding:12px 16px; border-bottom:1px solid var(--line);
+ font-size:15px;
+}
+#propPanel .pp-head b{ flex:1; }
+#propPanel .pp-head button{ flex:none; }
+
+#propPanel .pp-body{ flex:1; overflow-y:auto; padding:16px; }
+
+#propPanel label{ display:block; margin-bottom:12px; font-size:13px; }
+#propPanel label span{ display:block; margin-bottom:4px; font-weight:600; }
+#propPanel label small{ font-weight:400; color:var(--zero); }
+
+#propPanel input[type=text],
+#propPanel textarea,
+#propPanel select{
+ width:100%; background:var(--bg); color:var(--txt);
+ border:1px solid var(--line); border-radius:5px;
+ padding:7px 10px; font:13px system-ui,sans-serif;
+}
+#propPanel textarea{ min-height:64px; resize:vertical; }
+#propPanel input[type=checkbox]{ width:auto; margin-right:6px; }
+
+#propPanel .pp-grid{ display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+@media (max-width:560px){ #propPanel .pp-grid{ grid-template-columns:1fr; } }
+
+#propPanel .pp-info{
+ margin-bottom:12px; padding:9px 12px; font-size:12px; line-height:1.5;
+ border-left:4px solid #42a5f5; background:rgba(66,165,245,.12); border-radius:6px;
+}
+#propPanel .pp-info.warn{ border-left-color:#ff9800; background:rgba(255,152,0,.12); }
+
+#propPanel .pp-foot{
+ display:flex; flex-wrap:wrap; gap:8px;
+ padding:12px 16px; border-top:1px solid var(--line);
+}
+
+#propPanel button{
+ flex:1 1 auto; background:var(--bar); color:var(--txt);
+ border:1px solid var(--line); border-radius:5px;
+ padding:8px 14px; font-size:13px; cursor:pointer;
+}
+#propPanel button:hover{ filter:brightness(1.15); }
+#propPanel button.primary{ background:#1976d2; border-color:#1976d2; color:#fff; }
+
 </style>
 
 </head>
@@ -26157,6 +26222,689 @@ if(!BAR_MENUS.file.items.includes('newProject'))
 
 CHANGELOG[0].items.push(['novo','Diagrama inicial definido pelo administrador, e comando Novo projeto no menu Arquivo.']);
 
+/* ===========================================================
+   BLOCO 58
+   PROPOSTAS DE CENÁRIO (MODO COLABORATIVO)
+   Colaborador: envia o diagrama por e-mail ou issue do GitHub.
+   Administrador: importa, revisa e publica.
+   =========================================================== */
+
+const PROP_CFG={
+
+ email:HELP_CFG.email
+
+};
+
+let PROP={pending:null};
+
+/* ===========================================================
+   58.1 AUXILIARES
+   =========================================================== */
+
+/* aceita JSON puro, dentro de bloco de código ou solto no meio do texto */
+
+function propParse(text){
+
+ try{ return extractJSON(text); }catch(e){}
+
+ const t=String(text).replace(/```(?:json)?/gi,'');
+
+ const i=t.indexOf('{');
+
+ const j=t.lastIndexOf('}');
+
+ if(i<0 || j<=i) throw new Error('Nenhum JSON encontrado no texto.');
+
+ return JSON.parse(t.slice(i,j+1));
+
+}
+
+const propStr=(v,n)=>String(v==null ? '' : v).trim().slice(0,n);
+
+/* ===========================================================
+   58.2 COLABORADOR: FORMULÁRIO
+   =========================================================== */
+
+function propPanelEl(){
+
+ let p=$('propPanel');
+
+ if(p) return p;
+
+ p=document.createElement('div');
+
+ p.id='propPanel';
+
+ p.innerHTML=`
+
+ <div class="pp-box" role="dialog" aria-label="Enviar cenário para revisão">
+
+  <div class="pp-head">
+
+   <b>📨 Enviar cenário para revisão</b>
+
+   <button type="button" id="ppX" title="Fechar">✕</button>
+
+  </div>
+
+  <div class="pp-body" id="ppBody"></div>
+
+  <div class="pp-foot" id="ppFoot"></div>
+
+ </div>`;
+
+ document.body.appendChild(p);
+
+ p.addEventListener('mousedown',e=>{ if(e.target===p) propClose(); });
+
+ p.addEventListener('click',e=>{
+
+  if(e.target.closest('#ppX')){ propClose(); return; }
+
+  const a=e.target.closest('[data-pp]');
+
+  if(a) propAction(a.dataset.pp);
+
+ });
+
+ return p;
+
+}
+
+function propClose(){
+
+ $('propPanel')?.classList.remove('show');
+
+}
+
+window.addEventListener('keydown',e=>{
+
+ if(e.key==='Escape' && $('propPanel')?.classList.contains('show')) propClose();
+
+});
+
+function propOpen(){
+
+ closeBarMenu();
+
+ closeCtx();
+
+ hideTip();
+
+ saveView();
+
+ P.subs[P.cur]=S;
+
+ const eq=P.subs.reduce((s,x)=>s+x.nodes.length,0);
+
+ if(!eq){ toast('O diagrama está vazio: monte o cenário antes de enviar'); return; }
+
+ const result=validateProject(P);
+
+ if(result.errors.length){
+
+  alert('O diagrama tem erros e não pode ser enviado:\n\n'+result.errors.slice(0,5).join('\n'));
+
+  return;
+
+ }
+
+ const buses=P.subs.flatMap(s=>s.nodes.filter(n=>n.type==='bus').map(n=>Number(n.kv) || 138));
+
+ const kv=buses.length ? Math.max(...buses) : 138;
+
+ let autor='';
+
+ let contato='';
+
+ try{
+
+  autor=localStorage.getItem('prop_author') || '';
+
+  contato=localStorage.getItem('prop_contact') || '';
+
+ }catch(e){}
+
+ const warn=result.warnings.length
+
+  ? `<div class="pp-info warn"><b>${result.warnings.length} aviso(s) de validação</b> (não impedem o envio):<br>${
+
+     result.warnings.slice(0,6).map(w=>'• '+esc(w)).join('<br>')
+
+    }${result.warnings.length>6 ? '<br>…' : ''}</div>`
+
+  : '';
+
+ const p=propPanelEl();
+
+ $('ppBody').innerHTML=`
+
+ <div class="pp-info">
+
+  Será enviado o diagrama que está na tela, <b>com o estado atual das chaves</b> (${eq} equipamento(s)).
+  O administrador vai revisar antes de publicar na biblioteca.
+
+ </div>
+
+ ${warn}
+
+ <label><span>Nome do cenário *</span>
+  <input id="ppNome" type="text" maxlength="100" placeholder="Ex.: Trafo: AT em anel / BT barra simples"></label>
+
+ <div class="pp-grid">
+
+  <label><span>Seu nome</span>
+   <input id="ppAutor" type="text" maxlength="60" value="${esc(autor)}"></label>
+
+  <label><span>Contato <small>(e-mail ou ramal)</small></span>
+   <input id="ppContato" type="text" maxlength="80" value="${esc(contato)}"></label>
+
+ </div>
+
+ <label><span>Descrição <small>(o que o operador vai treinar)</small></span>
+  <textarea id="ppDesc" maxlength="400" placeholder="Ex.: Energize o TR-1 ligado em anel na AT. Treine anel e transformador."></textarea></label>
+
+ <div class="pp-grid">
+
+  <label><span>Categoria</span>
+   <select id="ppCat">${admOpts(ADM_CATS.map(c=>[c,c]),'Linha')}</select></label>
+
+  <label><span>Dificuldade</span>
+   <select id="ppDif">${admOpts(ADM_DIFS,2)}</select></label>
+
+  <label><span>Tensão principal</span>
+   <select id="ppKv">${admOpts(ADM_KVS,kv)}</select></label>
+
+  <label><span>Tags <small>(separadas por vírgula)</small></span>
+   <input id="ppTags" type="text" placeholder="trafo, anel, barra simples"></label>
+
+ </div>
+
+ <label><input id="ppTrain" type="checkbox"> Sugerir como cenário de treinamento</label>
+
+ <label><span>Observações para o revisor <small>(objetivo da manobra, sequência esperada…)</small></span>
+  <textarea id="ppNotas" maxlength="1000"></textarea></label>`;
+
+ $('ppFoot').innerHTML=`
+
+  <button type="button" class="primary" data-pp="mail">✉ Enviar por e-mail</button>
+
+  <button type="button" data-pp="file">💾 Baixar arquivo</button>
+
+  <button type="button" data-pp="close">Cancelar</button>`;
+
+ p.classList.add('show');
+
+ setTimeout(()=>$('ppNome')?.focus(),50);
+
+}
+
+/* ===========================================================
+   58.3 COLABORADOR: MONTAGEM E ENVIO
+   =========================================================== */
+
+function propCollect(){
+
+ const nome=propStr($('ppNome').value,100);
+
+ if(!nome){
+
+  toast('Preencha o nome do cenário');
+
+  $('ppNome').focus();
+
+  return null;
+
+ }
+
+ saveView();
+
+ P.subs[P.cur]=S;
+
+ const autor=propStr($('ppAutor').value,60);
+
+ const contato=propStr($('ppContato').value,80);
+
+ try{
+
+  localStorage.setItem('prop_author',autor);
+
+  localStorage.setItem('prop_contact',contato);
+
+ }catch(e){}
+
+ return {
+
+  tipo:'proposta-cenario',
+
+  app:APP_INFO.name,
+
+  versaoApp:APP_INFO.version,
+
+  enviadoEm:new Date().toISOString(),
+
+  colaborador:{nome:autor,contato},
+
+  observacoes:propStr($('ppNotas').value,1000),
+
+  meta:{
+
+   nome,
+
+   autor,
+
+   descricao:propStr($('ppDesc').value,400),
+
+   categoria:$('ppCat').value,
+
+   tags:$('ppTags').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,10),
+
+   dificuldade:Number($('ppDif').value),
+
+   tensao:Number($('ppKv').value),
+
+   equipamentos:P.subs.reduce((s,x)=>s+x.nodes.length,0),
+
+   treinamento:$('ppTrain').checked
+
+  },
+
+  project:clone(P)
+
+ };
+
+}
+
+function propFileName(pkg){
+
+ return buildFileName('proposta_'+(admSlug(pkg.meta.nome) || 'cenario'))+'.json';
+
+}
+
+function propDownload(pkg){
+
+ const file=propFileName(pkg);
+
+ downloadText(JSON.stringify(pkg,null,2),file,'application/json');
+
+ return file;
+
+}
+
+function propAction(act){
+
+ if(act==='close'){ propClose(); return; }
+
+ const pkg=propCollect();
+
+ if(!pkg) return;
+
+ const m=pkg.meta;
+
+ if(act==='file'){
+
+  propDownload(pkg);
+
+  toast('Arquivo baixado. Envie-o ao administrador (e-mail ou Teams).');
+
+  return;
+
+ }
+
+ if(act==='mail'){
+
+  const file=propDownload(pkg);
+
+  const body=[
+
+   'Olá,','',
+
+   'Segue proposta de cenário para a biblioteca do '+APP_INFO.name+'.','',
+
+   '>>> ANEXE O ARQUIVO BAIXADO: '+file+' <<<','',
+
+   'Nome: '+m.nome,
+
+   'Categoria: '+m.categoria,
+
+   'Dificuldade: '+m.dificuldade+' de 5',
+
+   'Tensão: '+m.tensao+' kV',
+
+   'Autor: '+(m.autor || '-'),
+
+   'Contato: '+(pkg.colaborador.contato || '-'),
+
+   'Descrição: '+(m.descricao || '-'),
+
+   'Observações: '+(pkg.observacoes || '-')
+
+  ].join('\n');
+
+  toast('Arquivo baixado. Anexe-o ao e-mail que vai abrir.');
+
+  setTimeout(()=>{
+
+   location.href='mailto:'+PROP_CFG.email
+
+    +'?subject='+encodeURIComponent('Proposta de cenário: '+m.nome)
+
+    +'&body='+encodeURIComponent(body);
+
+  },400);
+
+ }
+
+}
+
+/* ===========================================================
+   58.4 ADMINISTRADOR: PROPOSTAS RECEBIDAS
+   =========================================================== */
+
+function propAdminMenu(){
+
+ if(!admIsLogged()){ adminLogin(); return; }
+
+ const p=$('adminPanel') || createAdminPanel();
+
+ p.querySelector('.adm-body').innerHTML=`
+
+ <p style="font-size:13px;margin:0 0 14px;line-height:1.5">
+  Importe uma proposta recebida. O diagrama é carregado na tela para revisão e,
+  ao publicar, os dados do colaborador já vêm preenchidos.
+ </p>
+
+ <button type="button" class="adm-choice" onclick="propPickFile()">
+  📁 Abrir arquivo de proposta
+  <small>Arquivo .json recebido por e-mail ou Teams.</small>
+ </button>
+
+ <button type="button" class="adm-choice" onclick="propPasteForm()">
+  📋 Colar JSON
+  <small>Conteúdo do arquivo, caso o recebimento tenha sido em texto.</small>
+ </button>`;
+
+ p.querySelector('.adm-foot').innerHTML='<button type="button" onclick="admShowMenu()">Voltar</button>';
+
+ p.classList.add('show');
+
+}
+
+function propPickFile(){
+
+ const i=document.createElement('input');
+
+ i.type='file';
+
+ i.accept='.json,.txt';
+
+ i.onchange=()=>{
+
+  if(i.files.length) i.files[0].text().then(t=>propLoadText(t,null));
+
+ };
+
+ i.click();
+
+}
+
+function propPasteForm(){
+
+ const p=$('adminPanel');
+
+ p.querySelector('.adm-body').innerHTML=`
+
+ <label><span>Cole o JSON da proposta</span>
+  <textarea id="ppPaste" style="min-height:240px;font-family:monospace;font-size:11px"></textarea></label>`;
+
+ p.querySelector('.adm-foot').innerHTML=`
+
+  <button type="button" class="primary" onclick="propLoadText($('ppPaste').value,null)">Carregar</button>
+
+  <button type="button" onclick="propAdminMenu()">Voltar</button>`;
+
+ setTimeout(()=>$('ppPaste')?.focus(),50);
+
+}
+
+/* ----- carregar a proposta na tela ----- */
+
+function propLoadText(text,issue){
+
+ let raw;
+
+ try{ raw=propParse(text); }
+ catch(err){ toast('Proposta inválida: '+err.message); return false; }
+
+ if(!raw || typeof raw!=='object' || !raw.project){
+
+  toast('Este arquivo não é uma proposta de cenário');
+
+  return false;
+
+ }
+
+ const r=validateProject(raw);
+
+ if(r.errors.length){
+
+  alert('A proposta tem erros no diagrama:\n\n'+r.errors.slice(0,5).join('\n'));
+
+  return false;
+
+ }
+
+ if(libDirty() &&
+
+    !confirm('Carregar a proposta substitui o diagrama atual.\nAlterações não salvas serão perdidas.\n\nContinuar?'))
+  return false;
+
+ const m=raw.meta || {};
+
+ const co=raw.colaborador || {};
+
+ PROP.pending={
+
+  meta:{
+
+   nome:propStr(m.nome,100),
+
+   autor:propStr(m.autor || co.nome,60),
+
+   descricao:propStr(m.descricao,400),
+
+   categoria:ADM_CATS.includes(m.categoria) ? m.categoria : 'Linha',
+
+   dificuldade:Math.min(5,Math.max(1,Math.round(Number(m.dificuldade)) || 2)),
+
+   tensao:Number(m.tensao) || null,
+
+   tags:Array.isArray(m.tags) ? m.tags.slice(0,10).map(t=>propStr(t,30)).filter(Boolean) : [],
+
+   treinamento:m.treinamento===true
+
+  },
+
+  contato:propStr(co.contato,80),
+
+  notas:propStr(raw.observacoes,1000),
+
+  issue:issue || null
+
+ };
+
+ libForget();
+
+ setProject(r.project);
+
+ setMode('edit');
+
+ admClosePanel();
+
+ authStart();
+
+ toast('Proposta carregada. Revise o diagrama e clique em "Publicar cenário".');
+
+ return true;
+
+}
+
+/* ----- formulário de publicação pré-preenchido ----- */
+
+function propPrefill(){
+
+ const pd=PROP.pending;
+
+ if(!pd || !$('admNome')) return;
+
+ const m=pd.meta;
+
+ const set=(id,v)=>{ const el=$(id); if(el && v!==null && v!==undefined) el.value=v; };
+
+ set('admNome',m.nome);
+
+ set('admAutor',m.autor);
+
+ set('admDesc',m.descricao);
+
+ set('admCat',m.categoria);
+
+ set('admDif',String(m.dificuldade));
+
+ if(ADM_KVS.some(k=>k[0]===m.tensao)) set('admKv',String(m.tensao));
+
+ set('admTags',m.tags.join(', '));
+
+ if($$('admTrain')) $$('admTrain').checked=m.treinamento;
+
+ $('admNome').dispatchEvent(new Event('input'));
+
+ const info=[
+
+  pd.contato ? 'Contato: '+esc(pd.contato) : '',
+
+  pd.notas ? 'Observações: '+esc(pd.notas) : '',
+
+  pd.issue ? 'A issue #'+pd.issue.number+' será comentada e fechada ao publicar.' : ''
+
+ ].filter(Boolean).join('<br>');
+
+ $('adminPanel').querySelector('.adm-body').insertAdjacentHTML('afterbegin',
+
+  `<div class="adm-current"><b>📨 Proposta de ${esc(m.autor || 'colaborador')}</b><br>
+
+   Dados preenchidos automaticamente. Confira antes de publicar.${info ? '<br>'+info : ''}</div>`);
+
+}
+
+/* ===========================================================
+   58.5 INTEGRAÇÃO COM O ADMINISTRADOR
+   =========================================================== */
+
+/* botão "Propostas recebidas" no menu do administrador */
+
+const _admShowMenuProp=admShowMenu;
+
+admShowMenu=function(){
+
+ _admShowMenuProp();
+
+ const b=$('adminPanel')?.querySelector('[onclick="admRebuildIndex()"]');
+
+ if(b) b.insertAdjacentHTML('beforebegin',
+
+  `<button type="button" class="adm-choice" onclick="propAdminMenu()">
+
+    📨 Propostas recebidas
+
+    <small>Importa propostas de cenário enviadas por colaboradores.</small>
+
+   </button>`);
+
+};
+
+/* formulário de publicação preenchido com a proposta */
+
+const _admPublishNewProp=admPublishNew;
+
+admPublishNew=function(){
+
+ _admPublishNewProp();
+
+ if(PROP.pending) propPrefill();
+
+};
+
+/* ao sair da criação (ou publicar), a proposta pendente é descartada */
+
+const _authEndProp=authEnd;
+
+authEnd=function(){
+
+ PROP.pending=null;
+
+ _authEndProp();
+
+};
+
+/* ===========================================================
+   58.6 MENU, AJUDA E ATUALIZAÇÕES
+   =========================================================== */
+
+BAR_ACTIONS.sendProposal={
+
+ icon:'📨',label:'Enviar cenário para revisão…',
+
+ desc:'Envia o diagrama da tela como proposta de cenário. O administrador revisa e publica na biblioteca.',
+
+ run:()=>propOpen()
+
+};
+
+(function(){
+
+ const it=BAR_MENUS.scen.items;
+
+ if(!it.includes('sendProposal')){
+
+  const i=it.indexOf('startTraining');
+
+  it.splice(i<0 ? it.length : i+1,0,'sendProposal');
+
+ }
+
+ const bi=HELP_PAGES.findIndex(p=>p.id==='biblioteca');
+
+ HELP_PAGES.splice(bi<0 ? HELP_PAGES.length : bi+1,0,{
+
+  id:'proposta',grp:'Manual',icon:'📨',title:'Enviar cenário para revisão',html:()=>`
+
+  <p>Qualquer pessoa pode sugerir cenários para a biblioteca. O administrador revisa antes de publicar.</p>
+
+  <h3>Como enviar</h3>
+  <ol>
+   <li>Monte o diagrama e deixe as chaves no estado inicial desejado.</li>
+   <li>Abra <b>Cenários › Enviar cenário para revisão</b> e preencha os dados.</li>
+   <li>Escolha como enviar:
+    <ul>
+     <li><b>E-mail:</b> baixa o arquivo e abre o e-mail já preenchido. Anexe o arquivo baixado e envie.</li>
+     <li><b>Baixar arquivo:</b> salva o arquivo para enviar por Teams ou outro meio.</li>
+    </ul></li>
+  </ol>
+
+  <div class="help-tip">Erros no diagrama impedem o envio; avisos de validação apenas são exibidos.</div>
+
+  <h3>Para o administrador</h3>
+  <p>Em <b>Cenários › Entrar como administrador › Propostas recebidas</b>, abra o arquivo recebido ou cole o conteúdo dele.
+  O diagrama é carregado para revisão e, ao clicar em <b>Publicar cenário</b>, os dados vêm preenchidos.</p>
+
+  </div>`
+
+ });
+
+})();
+
+CHANGELOG[0].items.push(['novo','Propostas de cenário: qualquer usuário pode enviar um diagrama para revisão por e-mail ou arquivo, e o administrador importa, revisa e publica.']);
 
 </script>
 
