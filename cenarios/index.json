@@ -1,30 +1,7 @@
 {
   "versao": 1,
   "atualizado": "2026-11-30",
-  "total": 1,
-  "publicos": 1,
-  "cenarios": [
-    {
-      "id": "C010-trafo-isolar-manutencao",
-      "arquivo": "trafo/C010-trafo-isolar-manutencao.json",
-      "nome": "Trafo: isolar para manutenção",
-      "categoria": "Transformador",
-      "descricao": "Isole o transformador TR-1 para troca de óleo. Desenergize ambos os lados (AT e BT) e instale os aterramentos de segurança. Treine desenergização completa e uso de aterramento.",
-      "autor": "",
-      "tags": [
-        "trafo",
-        "transformador",
-        "isolar",
-        "manutencao",
-        "aterramento",
-        "seguranca"
-      ],
-      "dificuldade": 3,
-      "tensao": 138,
-      "equipamentos": 10,
-      "versao": 1,
-      "treinamento": true,
-      "rascunho": false
-    }
-  ]
+  "total": 0,
+  "publicos": 0,
+  "cenarios": []
 }
