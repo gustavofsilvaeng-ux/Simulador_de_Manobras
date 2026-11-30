@@ -4,6 +4,8 @@
 
 <head>
 
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+
 <meta charset="utf-8">
 
 <meta
@@ -16,7 +18,7 @@
 
 <title>
 
- Simulador de Manobras 2.0
+ Simulador de Manobras
 
 </title>
 
@@ -1527,6 +1529,550 @@ g[data-id]:hover .port{
 
 #edit .row button{ flex:1; }
 
+/* ===========================================================
+   2.24 JANELA DE AJUDA
+   =========================================================== */
+
+#helpModal{
+ position:fixed;
+ inset:0;
+ display:none;
+ align-items:center;
+ justify-content:center;
+ background:rgba(0,0,0,.55);
+ z-index:62;
+}
+
+#helpModal.show{ display:flex; }
+
+#helpModal .help-box{
+ width:min(980px,95vw);
+ height:min(86vh,760px);
+ display:flex;
+ flex-direction:column;
+ background:var(--panel);
+ color:var(--txt);
+ border:1px solid var(--line);
+ border-radius:10px;
+ box-shadow:var(--shadow);
+ overflow:hidden;
+}
+
+#helpModal .help-head{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:10px 14px;
+ border-bottom:1px solid var(--line);
+ font-size:15px;
+ flex-shrink:0;
+}
+
+#helpModal .help-head b{ flex:1; }
+
+#helpModal .help-x,
+#helpModal .help-btn{
+ background:var(--bar);
+ color:var(--txt);
+ border:1px solid var(--line);
+ border-radius:5px;
+ padding:6px 12px;
+ font-size:13px;
+ cursor:pointer;
+ text-decoration:none;
+ display:inline-block;
+}
+
+#helpModal .help-x:hover,
+#helpModal .help-btn:hover{ filter:brightness(1.15); }
+
+#helpModal .help-btn.pri{
+ background:#1976d2;
+ border-color:#1976d2;
+ color:#fff;
+}
+
+#helpModal .help-main{
+ display:flex;
+ flex:1;
+ min-height:0;
+}
+
+#helpModal .help-side{
+ width:250px;
+ flex-shrink:0;
+ display:flex;
+ flex-direction:column;
+ border-right:1px solid var(--line);
+ background:var(--bar);
+}
+
+#helpModal .help-side input{
+ margin:10px;
+ background:var(--bg);
+ color:var(--txt);
+ border:1px solid var(--line);
+ border-radius:5px;
+ padding:6px 8px;
+ font-size:13px;
+}
+
+#helpNav{
+ flex:1;
+ overflow-y:auto;
+ padding:0 8px 12px;
+}
+
+#helpModal .help-grp{
+ margin:12px 6px 4px;
+ font-size:11px;
+ font-weight:700;
+ letter-spacing:.8px;
+ text-transform:uppercase;
+ color:var(--zero);
+}
+
+#helpModal .help-nav{
+ display:block;
+ width:100%;
+ text-align:left;
+ background:none;
+ color:var(--txt);
+ border:1px solid transparent;
+ border-radius:5px;
+ padding:7px 10px;
+ font-size:13px;
+ cursor:pointer;
+}
+
+#helpModal .help-nav:hover{ background:rgba(127,127,127,.18); }
+
+#helpModal .help-nav.on{
+ background:rgba(255,152,0,.18);
+ border-color:#ff9800;
+ font-weight:600;
+}
+
+#helpModal .help-none{
+ padding:14px 8px;
+ font-size:12px;
+ color:var(--zero);
+}
+
+#helpModal .help-body{
+ flex:1;
+ overflow-y:auto;
+ padding:18px 28px 30px;
+ font-size:14px;
+ line-height:1.6;
+}
+
+#helpModal .help-body h2{ margin:0 0 12px; font-size:20px; }
+#helpModal .help-body h3{ margin:22px 0 6px; font-size:15px; }
+#helpModal .help-body p{ margin:6px 0; }
+#helpModal .help-body ul,
+#helpModal .help-body ol{ margin:6px 0; padding-left:22px; }
+#helpModal .help-body li{ margin:3px 0; }
+
+#helpModal .help-body a{ color:#42a5f5; }
+
+#helpModal .help-body table{
+ border-collapse:collapse;
+ width:100%;
+ margin:8px 0;
+ font-size:13px;
+}
+
+#helpModal .help-body th,
+#helpModal .help-body td{
+ border:1px solid var(--line);
+ padding:6px 10px;
+ text-align:left;
+ vertical-align:top;
+}
+
+#helpModal .help-body th{ background:var(--bar); }
+
+#helpModal kbd{
+ display:inline-block;
+ min-width:22px;
+ text-align:center;
+ padding:1px 6px;
+ margin:0 3px 0 0;
+ border:1px solid var(--line);
+ border-bottom-width:2px;
+ border-radius:4px;
+ background:var(--bg);
+ font:12px system-ui,sans-serif;
+}
+
+#helpModal .help-tip,
+#helpModal .help-warn{
+ margin:10px 0;
+ padding:9px 12px;
+ border-radius:6px;
+ font-size:13px;
+ border-left:4px solid #42a5f5;
+ background:rgba(66,165,245,.12);
+}
+
+#helpModal .help-warn{
+ border-left-color:#ff9800;
+ background:rgba(255,152,0,.12);
+}
+
+#helpModal .dot{
+ display:inline-block;
+ width:11px;
+ height:11px;
+ border-radius:2px;
+ margin-right:4px;
+ vertical-align:middle;
+}
+
+#helpModal .help-actions{
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px;
+ margin:10px 0;
+}
+
+@media (max-width:700px){
+ #helpModal .help-side{ width:150px; }
+ #helpModal .help-body{ padding:14px; }
+}
+
+/* ===========================================================
+   2.25 CONFIGURAÇÕES (JANELA) E INDICADOR DE MODO
+   =========================================================== */
+
+#bar .modeChip{ gap:7px; font-size:12px; }
+#bar .modeChip .mdot{ width:9px; height:9px; border-radius:50%; background:#4caf50; }
+#bar .modeChip.edit{ border-color:#ff9800; }
+#bar .modeChip.edit .mdot{ background:#ff9800; }
+
+#cfgModal{
+ position:fixed; inset:0; display:none;
+ align-items:center; justify-content:center;
+ background:rgba(0,0,0,.55); z-index:62;
+}
+#cfgModal.show{ display:flex; }
+
+#cfgModal .cfg-box{
+ width:min(900px,95vw); height:min(80vh,640px);
+ display:flex; flex-direction:column;
+ background:var(--panel); color:var(--txt);
+ border:1px solid var(--line); border-radius:10px;
+ box-shadow:var(--shadow); overflow:hidden;
+}
+
+#cfgModal .cfg-head{
+ display:flex; align-items:center; gap:12px;
+ padding:10px 14px; border-bottom:1px solid var(--line);
+ font-size:15px; flex-shrink:0;
+}
+#cfgModal .cfg-head b{ flex:1; }
+
+#cfgModal .cfg-x,
+#cfgModal .cfg-btn{
+ background:var(--bar); color:var(--txt);
+ border:1px solid var(--line); border-radius:5px;
+ padding:6px 12px; font-size:13px; cursor:pointer;
+}
+#cfgModal .cfg-x:hover,
+#cfgModal .cfg-btn:hover{ filter:brightness(1.15); }
+#cfgModal .cfg-btn.pri{ background:#1976d2; border-color:#1976d2; color:#fff; }
+#cfgModal .cfg-btn.dng{ color:#ff8a80; }
+
+#cfgModal .cfg-main{ display:flex; flex:1; min-height:0; }
+
+#cfgModal .cfg-side{
+ width:210px; flex-shrink:0; padding:10px 8px;
+ border-right:1px solid var(--line); background:var(--bar);
+ overflow-y:auto;
+}
+
+#cfgModal .cfg-nav{
+ display:block; width:100%; text-align:left;
+ background:none; color:var(--txt);
+ border:1px solid transparent; border-radius:5px;
+ padding:8px 10px; margin-bottom:2px;
+ font-size:13px; cursor:pointer;
+}
+#cfgModal .cfg-nav:hover{ background:rgba(127,127,127,.18); }
+#cfgModal .cfg-nav.on{
+ background:rgba(255,152,0,.18); border-color:#ff9800; font-weight:600;
+}
+
+#cfgModal .cfg-body{ flex:1; overflow-y:auto; padding:18px 26px 26px; }
+#cfgModal .cfg-body h2{ margin:0 0 4px; font-size:20px; }
+#cfgModal .cfg-sub{ margin:0 0 16px; font-size:13px; color:var(--zero); }
+
+#cfgModal .cfg-row{
+ display:flex; align-items:center; gap:16px;
+ padding:12px 14px; margin-bottom:8px;
+ border:1px solid var(--line); border-radius:8px;
+ background:var(--bg);
+}
+#cfgModal .cfg-row.click{ cursor:pointer; }
+#cfgModal .cfg-row.click:hover{ border-color:#546e7a; }
+#cfgModal .cfg-row.warn{ border-color:#ff9800; }
+#cfgModal .cfg-row.sm{ padding:8px 12px; margin-bottom:6px; }
+
+#cfgModal .cfg-txt{ flex:1; min-width:0; }
+#cfgModal .cfg-txt b{ display:block; font-size:14px; font-weight:600; }
+#cfgModal .cfg-txt small{ display:block; margin-top:2px; font-size:12px; color:var(--zero); line-height:1.4; }
+#cfgModal .cfg-ctl{ flex-shrink:0; }
+
+#cfgModal .cfg-grid{ display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+@media (max-width:760px){ #cfgModal .cfg-grid{ grid-template-columns:1fr; } }
+
+#cfgModal .cfg-p{ margin:0 0 10px; font-size:13px; line-height:1.5; }
+#cfgModal .cfg-ta{
+ width:100%; height:150px; resize:vertical;
+ background:var(--bg); color:var(--txt);
+ border:1px solid var(--line); border-radius:6px;
+ padding:8px; font:13px ui-monospace,Consolas,monospace;
+}
+#cfgModal .cfg-actions{ display:flex; gap:8px; margin:10px 0; }
+#cfgModal .cfg-note{
+ margin:10px 0; padding:9px 12px; font-size:12px;
+ border-left:4px solid #ff9800; background:rgba(255,152,0,.12); border-radius:6px;
+}
+
+/* chave liga/desliga */
+#cfgModal .tg{ position:relative; width:42px; height:24px; flex-shrink:0; }
+#cfgModal .tg input{
+ position:absolute; inset:0; width:100%; height:100%;
+ margin:0; opacity:0; cursor:pointer; z-index:1;
+}
+#cfgModal .tg i{
+ position:absolute; inset:0; border-radius:24px;
+ background:var(--line); transition:.2s;
+}
+#cfgModal .tg i::after{
+ content:''; position:absolute; top:3px; left:3px;
+ width:18px; height:18px; border-radius:50%;
+ background:#fff; transition:.2s;
+}
+#cfgModal .tg input:checked + i{ background:#4caf50; }
+#cfgModal .tg input:checked + i::after{ left:21px; }
+
+/* slides de Modo e Tema dentro da janela */
+#cfgModal .switchWrap{ padding-left:0; }
+#cfgModal .switchWrap > span:first-child:empty{ display:none; }
+
+#cfgModal .cfg-foot{
+ display:flex; align-items:center; gap:12px;
+ padding:8px 14px; border-top:1px solid var(--line);
+ font-size:12px; color:var(--zero); flex-shrink:0;
+}
+#cfgModal .cfg-foot span{ flex:1; }
+
+@media (max-width:700px){
+ #cfgModal .cfg-side{ width:140px; }
+ #cfgModal .cfg-body{ padding:14px; }
+}
+
+/* ===========================================================
+   2.26 NÍVEIS DE TENSÃO (CONFIGURAÇÕES) E ATUALIZAÇÕES (AJUDA)
+   =========================================================== */
+
+#cfgModal .vl-row{
+ display:flex; align-items:center; gap:12px;
+ padding:10px 12px; margin-bottom:8px;
+ border:1px solid var(--line); border-radius:8px; background:var(--bg);
+}
+
+#cfgModal .vl-color{
+ width:46px; height:36px; padding:2px; flex-shrink:0;
+ border:1px solid var(--line); border-radius:6px;
+ background:none; cursor:pointer;
+}
+
+#cfgModal .vl-kv{ display:flex; align-items:center; gap:6px; flex-shrink:0; }
+#cfgModal .vl-kv span{ font-size:13px; color:var(--zero); }
+
+#cfgModal .vl-kv input,
+#cfgModal .vl-add input[type=number]{
+ width:96px; background:var(--panel); color:var(--txt);
+ border:1px solid var(--line); border-radius:6px;
+ padding:7px 8px; font-size:14px;
+}
+
+#cfgModal .vl-bar{ flex:1; min-width:40px; height:10px; border-radius:3px; }
+
+#cfgModal .vl-use{
+ width:150px; flex-shrink:0; text-align:right;
+ font-size:12px; color:var(--zero);
+}
+
+#cfgModal .vl-add{
+ display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+ margin-top:14px; padding:12px; border:1px dashed var(--line);
+ border-radius:8px;
+}
+#cfgModal .vl-add b{ font-size:13px; }
+#cfgModal .vl-add .vl-color{ margin-left:auto; }
+
+@media (max-width:760px){
+ #cfgModal .vl-use{ display:none; }
+}
+
+#helpModal .help-log{ list-style:none; padding-left:0; }
+#helpModal .help-log li{ margin:6px 0; }
+
+#helpModal .help-tag{
+ display:inline-block; min-width:68px; text-align:center;
+ margin-right:6px; padding:1px 8px; border-radius:9px;
+ font-size:11px; font-weight:700; color:#fff; vertical-align:middle;
+}
+
+#helpModal .help-date{ font-weight:400; font-size:13px; color:var(--zero); }
+
+#helpModal .help-cur{
+ margin-left:8px; padding:1px 8px; border-radius:9px;
+ font-size:10px; font-weight:700; background:#ff9800; color:#000;
+ vertical-align:middle;
+}
+
+/* ===========================================================
+   2.27 TOQUE E TELAS PEQUENAS
+   =========================================================== */
+
+svg{
+ touch-action:none;
+ -webkit-user-select:none;
+ user-select:none;
+ -webkit-touch-callout:none;
+}
+
+button{ touch-action:manipulation; }
+
+#touchBar{
+ position:absolute;
+ right:12px;
+ bottom:calc(12px + env(safe-area-inset-bottom));
+ display:none;
+ align-items:center;
+ gap:6px;
+ padding:6px;
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:10px;
+ box-shadow:var(--shadow);
+ z-index:11;
+}
+
+body.touch #touchBar{ display:flex; }
+
+#touchBar button{
+ min-width:44px;
+ height:44px;
+ background:var(--bar);
+ color:var(--txt);
+ border:1px solid var(--line);
+ border-radius:8px;
+ font-size:18px;
+ cursor:pointer;
+}
+
+#touchBar button.on{ background:#ff9800; color:#000; border-color:#ff9800; }
+
+#touchBar .tsep{ width:1px; align-self:stretch; background:var(--line); margin:0 2px; }
+
+#touchBar .te{ display:none; align-items:center; gap:6px; }
+#touchBar.edit .te{ display:flex; }
+
+/* telas de toque: alvos maiores */
+@media (pointer:coarse){
+
+ #bar .bbtn{ min-height:44px; padding:8px 12px; }
+
+ #barMenu .bm-item{ padding:13px 12px; }
+
+ #ctx{ min-width:250px; }
+ #ctx button{ padding:14px 14px; }
+
+ .port{ r:13px; }
+ [data-point]{ r:15px; }
+
+ [data-handle]{
+  transform-box:fill-box;
+  transform-origin:center;
+  transform:scale(1.9);
+ }
+
+ #edit input,
+ #edit select{ font-size:16px; padding:8px; }
+
+ #edit button,
+ #libModal button,
+ #cfgModal .cfg-btn,
+ #helpModal .help-btn{ min-height:40px; }
+
+}
+
+/* telas estreitas */
+@media (max-width:1000px){
+
+ #appTitle{ display:none; }
+
+ #bar{ overflow-x:auto; }
+
+}
+
+@media (max-width:720px){
+
+ #bar .bbtn .blabel{ display:none; }
+
+}
+
+@media (max-width:800px){
+
+ #logp{
+  position:absolute;
+  top:0;
+  right:0;
+  bottom:0;
+  z-index:20;
+  width:min(340px,86vw);
+  box-shadow:var(--shadow);
+ }
+
+ #trainBar{ max-width:96vw; flex-wrap:wrap; }
+
+}
+
+/* painel de propriedades vira folha ancorada embaixo */
+@media (max-width:700px){
+
+ #edit{
+  left:0 !important;
+  right:0 !important;
+  top:auto !important;
+  bottom:0 !important;
+  width:100%;
+  max-height:55vh;
+  border-radius:12px 12px 0 0;
+ }
+
+ #libModal .lib-card{ flex-wrap:wrap; }
+
+}
+
+/* ===========================================================
+   2.28 NAVEGAÇÃO POR TOUCHPAD
+   =========================================================== */
+
+html,body{ overscroll-behavior:none; }   /* evita "voltar página" com o gesto de dois dedos */
+
+#cfgModal .cfg-sel{
+ background:var(--panel); color:var(--txt);
+ border:1px solid var(--line); border-radius:6px;
+ padding:7px 8px; font-size:13px;
+}
+
 </style>
 
 </head>
@@ -1669,12 +2215,6 @@ g[data-id]:hover .port{
 
  </span>
 
- <span
-  id="lvleg"
-  class="lg">
-
- </span>
-
  <span id="versionInfo">
 
   V2.0
@@ -1793,7 +2333,7 @@ const APP_INFO = {
 
  name: 'Simulador de Manobras',
 
- version: '2.0',
+ version: '1.0',
 
  author: 'Gustavo Fernandes Silva',
 
@@ -2634,7 +3174,7 @@ let lastClick = {
  count: 0
 };
 
-const DOUBLE_CLICK_DELAY = 300; // ms
+const DOUBLE_CLICK_DELAY = 400; // ms
 
 /* ===========================================================
    5.21 CORES CUSTOMIZADAS DE LIGAÇÕES
@@ -3580,170 +4120,6 @@ function importJ(){
    =========================================================== */
 
 /* ===========================================================
-   8.1 ABRIR CONFIGURAÇÕES
-   =========================================================== */
-
-function openConfig(){
-
- const p=$('configPanel');
-
- const chk=(id,val,label)=>`
-
-  <label style="display:block;margin:4px 0">
-
-   <input id="${id}" type="checkbox" ${val ? 'checked' : ''}>
-
-   ${label}
-
-  </label>
-
- `;
-
- p.innerHTML=`
-
- <h3 style="margin:0 0 10px">Configurações</h3>
-
- <details open>
-
-  <summary>Operação</summary>
-
-  <br>
-
-  ${chk('cfg_bypass',SETTINGS.bypass,'Ignorar Intertravamentos (somente nesta sessão)')}
-
- </details>
-
- <hr>
-
- <details>
-
-  <summary>Exibição</summary>
-
-  <br>
-
-  ${chk('cfg_showMeasures',SETTINGS.showMeasures,'Exibir Medições')}
-
-  ${chk('cfg_showGrid',SETTINGS.showGrid,'Exibir Grade')}
-
- </details>
-
- <hr>
-
- <details>
-
-  <summary>Nomenclatura dos Equipamentos</summary>
-
-  <br>
-
-  ${buildNameConfigHTML()}
-
- </details>
-
- <hr>
-
- <details>
-
-  <summary>Níveis de Tensão (kV, um por linha)</summary>
-
-  <br>
-
-  <textarea
-   id="cfg_voltages"
-   style="width:100%;height:120px;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:4px"
-  >${VOLTAGES.join('\n')}</textarea>
-
- </details>
-
- <hr>
-
- <details>
-
-  <summary>Avançado</summary>
-
-  <br>
-
-  ${chk('cfg_confirmDelete',SETTINGS.confirmDelete,'Confirmar Exclusões')}
-
- </details>
-
- <hr>
-
- <div style="display:flex;gap:8px">
-
-  <button onclick="saveConfig()">Salvar</button>
-
-  <button onclick="closeConfig()">Fechar</button>
-
- </div>
-
- `;
-
- p.style.cssText=`
-
-  position:fixed;
-  top:50%;
-  left:50%;
-  transform:translate(-50%,-50%);
-  width:360px;
-  max-height:80vh;
-  overflow:auto;
-  background:var(--panel);
-  color:var(--txt);
-  border:1px solid var(--line);
-  border-radius:8px;
-  padding:14px;
-  z-index:60;
-  box-shadow:var(--shadow);
-  display:block;
-
- `;
-
- p.querySelectorAll('button').forEach(b=>{
-
-  b.style.cssText=`
-
-   background:var(--bar);
-   color:var(--txt);
-   border:1px solid var(--line);
-   border-radius:4px;
-   padding:5px 14px;
-   cursor:pointer;
-
-  `;
-
- });
-
-}
-
-/* ===========================================================
-   8.2 HTML DE NOMENCLATURA
-   =========================================================== */
-
-function buildNameConfigHTML(){
-
- return Object.keys(SETTINGS.showNames)
-
-  .map(type=>`
-
-   <label style="display:block;margin:4px 0">
-
-    <input
-     id="nm_${type}"
-     type="checkbox"
-     ${SETTINGS.showNames[type] ? 'checked' : ''}
-    >
-
-    ${TYPES[type] || type}
-
-   </label>
-
-  `)
-
-  .join('');
-
-}
-
-/* ===========================================================
    8.3 APLICAR GRADE
    =========================================================== */
 
@@ -3755,102 +4131,6 @@ function applyGridSetting(){
  /* '' devolve o controle ao CSS (grade ligada) */
 
  svg.style.backgroundImage=SETTINGS.showGrid ? '' : 'none';
-
-}
-
-/* ===========================================================
-   8.4 SALVAR CONFIGURAÇÕES
-   =========================================================== */
-
-function saveConfig(){
-
- const val=id=>$(id) ? $(id).checked : undefined;
-
- SETTINGS.bypass=!!val('cfg_bypass');
-
- SETTINGS.showMeasures=!!val('cfg_showMeasures');
-
- SETTINGS.showGrid=!!val('cfg_showGrid');
-
- SETTINGS.confirmDelete=!!val('cfg_confirmDelete');
-
- /* NOMENCLATURA */
-
- Object.keys(SETTINGS.showNames).forEach(type=>{
-
-  const el=$('nm_'+type);
-
-  if(el) SETTINGS.showNames[type]=el.checked;
-
- });
-
- /* TENSÕES */
-
- try{
-
-  const values=
-
-   unique(
-
-    $('cfg_voltages').value
-
-     .split(/[\n;]+/)
-
-     .map(v=>Number(v.trim().replace(',','.')))
-
-     .filter(v=>Number.isFinite(v) && v>0)
-
-   )
-
-   .sort((a,b)=>a-b);
-
-  if(values.length){
-
-   VOLTAGES=values;
-
-  }
-
- }
- catch(e){
-
-  console.error(e);
-
- }
-
- /* PERSISTÊNCIA */
-
- try{
-
-  localStorage.setItem(
-
-   'sim_config',
-
-   JSON.stringify({...SETTINGS,bypass:false})
-
-  );
-
-  localStorage.setItem(
-
-   'sim_voltages',
-
-   JSON.stringify(VOLTAGES)
-
-  );
-
- }
- catch(e){
-
-  console.error(e);
-
- }
-
- applyGridSetting();
-
- closeConfig();
-
- draw();
-
- toast('Configurações salvas');
 
 }
 
@@ -11437,7 +11717,7 @@ function startLinkTool(fromId){
 
  svg.style.cursor='crosshair';
 
- toast('Clique no equipamento de destino (Esc cancela)');
+ toast('Toque no equipamento de destino (Esc ou pressão longa cancela)');
 
  redraw();
 
@@ -11476,54 +11756,6 @@ function startPan(e){
  };
 
 }
-
-/* ===========================================================
-   26.2 ZOOM
-   =========================================================== */
-
-svg.addEventListener(
-
- 'wheel',
-
- e=>{
-
-  e.preventDefault();
-
-  const r=svg.getBoundingClientRect();
-
-  const mx=e.clientX-r.left;
-
-  const my=e.clientY-r.top;
-
-  const newZoom=
-
-   Math.max(
-
-    UI.zoomMin,
-
-    Math.min(
-
-     UI.zoomMax,
-
-     zoom*(e.deltaY>0 ? 0.9 : 1.1)
-
-    )
-
-   );
-
-  panX=mx-(mx-panX)*(newZoom/zoom);
-
-  panY=my-(my-panY)*(newZoom/zoom);
-
-  zoom=newZoom;
-
-  applyView();
-
- },
-
- {passive:false}
-
-);
 
 /* ===========================================================
    26.3 MOUSE DOWN
@@ -12484,11 +12716,27 @@ function setTheme(t){
 
 function syncBarState(){
 
- if(BAR.modeCtl)  BAR.modeCtl.refresh();
+ /* controles de Modo/Tema que estiverem abertos em Configurações */
 
- if(BAR.themeCtl) BAR.themeCtl.refresh();
+ if(typeof CFGUI!=='undefined'){
 
- if(BAR.log) BAR.log.classList.toggle('on',!!$('logp')?.classList.contains('show'));
+  if(CFGUI.modeCtl)  CFGUI.modeCtl.refresh();
+
+  if(CFGUI.themeCtl) CFGUI.themeCtl.refresh();
+
+ }
+
+ /* indicador de modo na barra */
+
+ const chip=$('modeChip');
+
+ if(chip){
+
+  chip.classList.toggle('edit',mode==='edit');
+
+  chip.querySelector('.mtxt').textContent=MODE_STATES[mode].text;
+
+ }
 
 }
 
@@ -12626,7 +12874,7 @@ function bar(){
 
  BAR={};
 
- /* ----- MENUS: Arquivo / Cenários / Ferramentas ----- */
+ /* ----- MENUS: Arquivo / Cenários / Ferramentas / Ajuda ----- */
 
  Object.keys(BAR_MENUS).forEach(id=>{
 
@@ -12658,23 +12906,11 @@ function bar(){
 
   b.addEventListener('mouseenter',()=>{
 
-   if(barMenuId && barMenuId!==id) openBarMenu(id,b);
+   if(barMenuId && barMenuId!==id && matchMedia('(hover:hover)').matches) openBarMenu(id,b);
 
   });
 
  });
-
- addBarSep(host);
-
- /* ----- ATALHOS RÁPIDOS ----- */
-
- createActionButton(host,'undo',true);
-
- createActionButton(host,'redo',true);
-
- addBarSep(host);
-
- BAR.log=createActionButton(host,'log',true);
 
  /* ----- TÍTULO CENTRAL ----- */
 
@@ -12686,7 +12922,7 @@ function bar(){
 
   `<img class="appLogo" src="logo.png" alt="" onerror="this.remove()">`+
 
-  `<span>${esc(APP_INFO.name)} ${esc(APP_INFO.version)}</span>`;
+  `<span>${esc(APP_INFO.name)} </span>`;
 
  host.appendChild(title);
 
@@ -12698,73 +12934,41 @@ function bar(){
 
  host.appendChild(spacer);
 
- /* ----- MODO ----- */
+ /* ----- INDICADOR DE MODO (clique abre Configurações) ----- */
 
- BAR.modeCtl=createSwitchControl(host,{
+ const chip=document.createElement('button');
 
-  label:'Modo',
+ chip.id='modeChip';
 
-  textWidth:70,
+ chip.type='button';
 
-  states:MODE_STATES,
+ chip.className='bbtn modeChip';
 
-  get:()=>mode,
+ chip.innerHTML='<span class="mdot"></span><span class="mtxt"></span>';
 
-  toggle:()=>setMode(mode==='op' ? 'edit' : 'op'),
+ chip.onclick=()=>{ closeBarMenu(); openConfig('geral'); };
 
-  tip:{
+ attachBarTip(chip,{
 
-   label:'Modo de trabalho',
+  label:'Modo atual',
 
-   desc:'Operação: manobrar disjuntores e seccionadoras. Edição: montar e alterar o diagrama.'
+  desc:'Operação: manobrar chaves. Edição: montar o diagrama. Clique para alterar em Configurações.',
 
-  }
+  key:'M'
 
- });
+ },'below');
 
- /* ----- TEMA ----- */
-
- BAR.themeCtl=createSwitchControl(host,{
-
-  label:'Tema',
-
-  textWidth:55,
-
-  states:THEME_STATES,
-
-  get:currentTheme,
-
-  toggle:()=>setTheme(currentTheme()==='light' ? 'dark' : 'light'),
-
-  tip:{
-
-   label:'Tema',
-
-   desc:'Alterna entre o visual escuro e o claro.'
-
-  }
-
- });
+ host.appendChild(chip);
 
  /* ----- CONFIGURAÇÕES ----- */
 
- const cfgBtn=createActionButton(host,'config',true);
-
- cfgBtn.style.marginLeft='10px';
+ createActionButton(host,'config',false);
 
  /* ----- EXTRAS ----- */
 
  ensureLogTools();
 
  ensureTrainBar();
-
- if(!BAR_OBSERVER && $('logp')){
-
-  BAR_OBSERVER=new MutationObserver(syncBarState);
-
-  BAR_OBSERVER.observe($('logp'),{attributes:true,attributeFilter:['class']});
-
- }
 
  syncBarState();
 
@@ -18376,6 +18580,8 @@ const BAR_ACTIONS={
 
   key:'Ctrl+Z',
 
+  enabled:()=>hist.length>0 || 'Nada para desfazer.',
+
   run:()=>undo()
 
  },
@@ -18388,15 +18594,17 @@ const BAR_ACTIONS={
 
   key:'Ctrl+Y',
 
+  enabled:()=>redo.length>0 || 'Nada para refazer.',
+
   run:()=>redoF()
 
  },
 
  log:{
 
-  icon:'📋',label:'Log',
+  icon:'📋',label:'Log operativo',
 
-  desc:'Abre ou fecha o painel de log operativo.',
+  desc:'Abre ou fecha o painel com o histórico de manobras.',
 
   key:'L',
 
@@ -18408,13 +18616,71 @@ const BAR_ACTIONS={
 
   icon:'⚙',label:'Configurações',
 
-  desc:'Exibição, nomenclatura e níveis de tensão.',
+  desc:'Modo, tema, exibição, nomenclatura e níveis de tensão.',
+
+  key:'Ctrl+,',
 
   run:()=>openConfig()
+
+ },
+
+ toggleMode:{
+
+  icon:'🔀',label:'Alternar modo (Operação / Edição)',
+
+  desc:'Troca entre manobrar chaves e editar o diagrama.',
+
+  key:'M',
+
+  run:()=>{
+
+   setMode(mode==='op' ? 'edit' : 'op');
+
+   toast('Modo: '+MODE_STATES[mode].text);
+
+  }
+
+ },
+
+ /* ----- AJUDA ----- */
+
+ helpManual:{
+
+  icon:'📖',label:'Manual do aplicativo',
+
+  desc:'Como usar o simulador: modos, manobras, edição, biblioteca e arquivos.',
+
+  key:'F1',typing:true,
+
+  run:()=>openHelp('inicio')
+
+ },
+
+ helpKeys:{
+
+  icon:'⌨',label:'Atalhos de teclado',
+
+  desc:'Lista de todos os atalhos de teclado e de mouse.',
+
+  key:'Ctrl+/',
+
+  run:()=>openHelp('keys')
+
+ },
+
+ helpSupport:{
+
+  icon:'✉',label:'Suporte e sobre',
+
+  desc:'E-mail de suporte, informações do sistema e versão do aplicativo.',
+
+  run:()=>openHelp('support')
 
  }
 
 };
+
+
 
 const BAR_MENUS={
 
@@ -18422,9 +18688,9 @@ const BAR_MENUS={
 
   icon:'📁',label:'Arquivo',
 
-  desc:'Salvar, abrir, importar e exportar.',
+  desc:'Desfazer, salvar, abrir, importar e exportar.',
 
-  items:['save','openLast','importProject','exportProject','importAI',null,'exportPNG','exportPDF','exportLog']
+  items:['undo','redo',null,'save','openLast','importProject','exportProject','importAI',null,'exportPNG','exportPDF','exportLog']
 
  },
 
@@ -18432,9 +18698,9 @@ const BAR_MENUS={
 
   icon:'🎬',label:'Cenários',
 
-  desc:'Biblioteca, reinício e treinamento.',
+  desc:'Biblioteca, reinício, log operativo e treinamento.',
 
-  items:['library','restart','startTraining',null,'scenarioAI',null,'adminLogin']
+  items:['library','restart','startTraining',null,'log',null,'scenarioAI',null,'adminLogin']
 
  },
 
@@ -18442,9 +18708,19 @@ const BAR_MENUS={
 
   icon:'🛠',label:'Ferramentas',
 
-  desc:'Ferramentas de edição e de vista.',
+  desc:'Modo de trabalho e ferramentas de edição e de vista.',
 
-  items:['rename','fit','optimize']
+  items:['toggleMode',null,'rename','fit','optimize']
+
+ },
+
+ help:{
+
+  icon:'❓',label:'Ajuda',
+
+  desc:'Manual, atalhos e suporte.',
+
+  items:['helpManual','helpKeys',null,'helpSupport']
 
  }
 
@@ -22642,6 +22918,2744 @@ $('edit').addEventListener('click',e=>{
  redraw();
 
 });
+
+/* ===========================================================
+   BLOCO 51
+   AJUDA: MANUAL, ATALHOS E SUPORTE
+   =========================================================== */
+
+const HELP_CFG={
+
+ email:'gustavo.fsilva@cemig.com.br',      /* <<< TROCAR PELO E-MAIL DE SUPORTE */
+
+ assunto:'Suporte - Simulador de Manobras'
+
+};
+
+let HELP={page:'inicio',q:''};
+
+/* teclas: hk('Ctrl','S') -> <kbd>Ctrl</kbd><kbd>S</kbd> */
+
+const hk=(...k)=>k.map(x=>`<kbd>${x}</kbd>`).join('');
+
+/* ===========================================================
+   51.1 PÁGINAS DO MANUAL
+   =========================================================== */
+
+const HELP_PAGES=[
+
+ {id:'inicio',grp:'Manual',icon:'🏠',title:'Visão geral',html:()=>`
+
+  <p>O <b>${esc(APP_INFO.name)}</b> simula manobras em subestações sobre um diagrama unifilar.
+  O operador abre e fecha disjuntores, seccionadoras e aterramentos, e o simulador mostra
+  na hora o que fica energizado, com tensão, corrente e potência.</p>
+
+  <h3>A barra superior</h3>
+  <table>
+   <tr><th>Item</th><th>Para que serve</th></tr>
+   <tr><td>📁 <b>Arquivo</b></td><td>Desfazer e refazer, salvar, importar e exportar (JSON, PNG, log).</td></tr>
+   <tr><td>🎬 <b>Cenários</b></td><td>Biblioteca, reiniciar cenário, log operativo e administração.</td></tr>
+   <tr><td>🛠 <b>Ferramentas</b></td><td>Alternar modo, renomear no padrão CEMIG, ajustar vista, otimizar roteamento.</td></tr>
+   <tr><td>❓ <b>Ajuda</b></td><td>Este manual, atalhos e suporte.</td></tr>
+   <tr><td><b>● Operação / Edição</b></td><td>Indicador do modo atual. Clique para alterar em Configurações.</td></tr>
+   <tr><td>⚙ <b>Configurações</b></td><td>Modo, tema, exibição, nomenclatura, níveis de tensão e dados locais.</td></tr>
+  </table>
+
+  <h3>Cores</h3>
+  <ul>
+   <li><span class="dot" style="background:var(--open)"></span><b>Verde</b>: chave aberta.</li>
+   <li><span class="dot" style="background:var(--closed)"></span><b>Vermelho</b>: chave fechada.</li>
+   <li>Barras, linhas e transformadores seguem a cor do nível de tensão (editável em <b>Configurações › Níveis de tensão</b>).</li>
+  </ul>
+
+  <h3>Primeiros passos</h3>
+  <ol>
+   <li>Abra <b>Cenários › Biblioteca de cenários</b> e carregue um cenário.</li>
+   <li>Confirme que o modo (indicador no canto direito da barra) é <i>Operação</i>.</li>
+   <li>Clique nas chaves para manobrar e acompanhe o painel de log (<b>Cenários › Log operativo</b> ou ${hk('L')}).</li>
+   <li>Use <b>Cenários › Reiniciar cenário</b> para repetir a manobra do começo.</li>
+  </ol>`},
+
+ {id:'modos',grp:'Manual',icon:'🔀',title:'Modos de trabalho',html:()=>`
+
+  <h3>Operação (verde)</h3>
+  <p>Modo para manobrar. O clique esquerdo em disjuntor, seccionadora ou aterramento alterna
+  entre aberto e fechado. O diagrama não pode ser alterado e os pontos de conexão ficam ocultos.</p>
+
+  <h3>Edição (laranja)</h3>
+  <p>Modo para montar e alterar o diagrama: criar equipamentos, ligar, mover, editar propriedades.
+  Os itens <i>Renomear padrão CEMIG</i> e <i>Otimizar roteamento</i> só funcionam aqui.</p>
+
+  <div class="help-tip">Ao trocar de modo a seleção é limpa e os painéis abertos são fechados.</div>
+
+  <h3>Como trocar</h3>
+  <p>Em <b>Configurações › Geral</b> estão os slides de <b>Modo</b> e <b>Tema</b>.
+  O atalho ${hk('M')} também alterna o modo. O tema escolhido fica guardado neste navegador.</p>`
+
+},
+
+ {id:'operacao',grp:'Manual',icon:'🕹',title:'Operando manobras',html:()=>`
+
+  <h3>Como manobrar</h3>
+  <p>No modo Operação, clique sobre o equipamento. Ao parar o mouse por um instante sobre ele,
+  aparece uma janela com estado, tensão, corrente, potência e horário da última manobra.</p>
+
+  <h3>Sequência recomendada</h3>
+  <ul>
+   <li><b>Energizar:</b> feche as seccionadoras (com o disjuntor aberto) e por último o disjuntor.</li>
+   <li><b>Desenergizar:</b> abra o disjuntor primeiro e depois as seccionadoras.</li>
+  </ul>
+
+  <h3>Intertravamentos</h3>
+  <ul>
+   <li>Seccionadora <b>não abre nem fecha</b> com disjuntor adjacente fechado.</li>
+   <li>Aterramento <b>só fecha</b> em trecho desenergizado.</li>
+  </ul>
+  <p>Quando uma manobra é bloqueada, aparece o motivo na tela e o registro vermelho no log.</p>
+
+  <h3>Curto-circuito</h3>
+  <p>Se um aterramento estiver fechado em trecho energizado, surge a faixa vermelha
+  <b>CURTO-CIRCUITO</b> e o evento é registrado no log.</p>
+
+  <h3>Desfazer e log</h3>
+  <ul>
+   <li>${hk('Ctrl','Z')} desfaz a última manobra e ${hk('Ctrl','Y')} refaz.</li>
+   <li>O log (${hk('L')}) guarda data, hora e resultado de cada manobra. Dá para exportá-lo em TXT.</li>
+  </ul>
+
+  <div class="help-warn">Em <b>Configurações</b> existe a opção de ignorar intertravamentos.
+  Ela vale só para a sessão atual e serve para testes.</div>`},
+
+ {id:'edicao',grp:'Manual',icon:'✏',title:'Editando o diagrama',html:()=>`
+
+  <h3>Criar equipamentos</h3>
+  <p>No modo Edição, clique com o <b>botão direito em espaço vazio</b>:</p>
+  <ul>
+   <li><b>Equipamentos:</b> fonte, linha, barra, disjuntor, seccionadora, aterramento, transformador, carga, reator, capacitor, compensador e ponto de conexão.</li>
+   <li><b>Bays:</b> conjuntos prontos (linha, transformador, reator, capacitor, compensador).</li>
+   <li><b>Arranjos:</b> barra simples, barra dupla, anel, disjuntor e meio, principal e transferência.</li>
+  </ul>
+
+  <h3>Mover e editar</h3>
+  <ul>
+   <li>Arraste o equipamento para movê-lo (encaixa em uma grade de 10 px).</li>
+   <li><b>Duplo clique</b> abre o painel de propriedades: nome, tensão, estado, posição do nome e das medidas, medições exibidas.</li>
+   <li>Botão direito no equipamento: editar, ligar a…, remover conexões, girar 90°, duplicar, excluir.</li>
+  </ul>
+
+  <h3>Ligar equipamentos</h3>
+  <ul>
+   <li>Arraste a <b>bolinha laranja</b> do equipamento até o destino, ou use botão direito › <i>Ligar a…</i>.</li>
+   <li>Nas barras a ligação pode ser feita em qualquer ponto ao longo dela.</li>
+  </ul>
+
+  <h3>Trabalhando com ligações</h3>
+  <p>Clique com o botão direito sobre uma linha para:</p>
+  <ul>
+   <li>adicionar <b>ponto de conexão</b>, mudar a <b>cor</b> e criar <b>pontos de curva</b> (bolinhas azuis, que podem ser arrastadas);</li>
+   <li><b>inserir em série</b> seccionadora, disjuntor, transformador, reator ou capacitor;</li>
+   <li><b>derivar</b> um equipamento em paralelo (reator, capacitor, carga etc.).</li>
+  </ul>
+
+  <h3>Barras</h3>
+  <p>Ao selecionar uma barra aparecem quadradinhos azuis nas pontas para redimensioná-la.
+  O botão direito permite mudar a orientação e aumentar ou diminuir o comprimento.</p>
+
+  <h3>Bypass</h3>
+  <p>Botão direito em um disjuntor ou seccionadora › <b>Bypass do conjunto (SC-DJ-SC)</b>
+  cria uma seccionadora de bypass, aberta, em paralelo com o conjunto.</p>
+
+  <h3>Seleção em grupo</h3>
+  <ul>
+   <li>Arraste em área vazia para selecionar por área, ou use ${hk('Ctrl')} / ${hk('Shift')} + clique.</li>
+   <li>${hk('Ctrl','C')} copia, ${hk('Ctrl','V')} cola (com as ligações internas), ${hk('Ctrl','A')} seleciona tudo e ${hk('Delete')} exclui.</li>
+  </ul>
+
+  <h3>Subestações (abas)</h3>
+  <p>Um projeto pode ter várias subestações. Use <b>＋ Subestação</b> para criar, duplo clique na aba para renomear e botão direito para excluir.</p>`},
+
+ {id:'medicoes',grp:'Manual',icon:'📊',title:'Medições e fluxo',html:()=>`
+
+  <h3>O que aparece em cada equipamento</h3>
+  <table>
+   <tr><th>Equipamento</th><th>Medições padrão</th></tr>
+   <tr><td>Fonte, linha, carga</td><td>MW, Mvar, A, kV</td></tr>
+   <tr><td>Barra</td><td>kV</td></tr>
+   <tr><td>Reator, capacitor, compensador</td><td>Mvar, A</td></tr>
+   <tr><td>Transformador</td><td>MW, Mvar, A, kV do lado AT, duas linhas livres e as mesmas do lado BT</td></tr>
+   <tr><td>Disjuntor, seccionadora, aterramento</td><td>nenhuma</td></tr>
+  </table>
+
+  <h3>Escolher as medições</h3>
+  <p>No modo Edição, dê duplo clique no equipamento e use <b>Medições exibidas</b>.
+  A ordem na tela é sempre MW, Mvar, A, kV, uma embaixo da outra.
+  <b>Restaurar padrão</b> volta à lista do tipo.
+  Para ocultar todas as medições do diagrama, desmarque <i>Exibir Medições</i> em Configurações.</p>
+
+  <h3>Divisão de fluxo</h3>
+  <p>A potência se divide entre caminhos em paralelo. Dois transformadores ou duas linhas iguais
+  dividem a carga meio a meio. Se um deles abrir, o outro assume tudo.</p>
+
+  <div class="help-tip">Convenção de reativo: o reator consome Mvar; capacitor e compensador fornecem.</div>`},
+
+ {id:'cemig',grp:'Manual',icon:'🏷',title:'Nomenclatura CEMIG',html:()=>`
+
+  <h3>Nomes automáticos</h3>
+  <ul>
+   <li>Barras: <code>B1</code>, <code>B2</code>… (recomeça em cada nível de tensão).</li>
+   <li>Transformador <code>T1</code>, reator <code>RT1</code>, capacitor <code>C1</code>, compensador <code>CS1</code>.</li>
+  </ul>
+
+  <h3>Disjuntores, seccionadoras e aterramentos</h3>
+  <p>Formato <code>[vão][letra da tensão][final]</code>. Exemplo: <code>1K4</code> é o disjuntor do vão 1 em 138 kV.</p>
+
+  <table>
+   <tr><th>Letra</th><th>Tensão</th><th>Final</th><th>Significado</th></tr>
+   <tr><td>U</td><td>500 kV</td><td>1 / 2</td><td>Seletora da barra B1 / B2</td></tr>
+   <tr><td>P</td><td>345 kV</td><td>3</td><td>Seccionadora do lado da barra</td></tr>
+   <tr><td>M</td><td>230 kV</td><td>4</td><td>Disjuntor</td></tr>
+   <tr><td>K</td><td>138 kV</td><td>5</td><td>Seccionadora do lado oposto</td></tr>
+   <tr><td>J</td><td>69 kV</td><td>6</td><td>Seccionadora de bypass</td></tr>
+   <tr><td>F</td><td>13,8 kV</td><td>8</td><td>Seccionadora de linha</td></tr>
+  </table>
+  <p>A seccionadora dedicada a transformador, reator, capacitor ou compensador termina com o nome do equipamento (ex.: <code>1KT1</code>).
+  O aterramento recebe o nome da seccionadora onde está colado mais <code>T</code> (ex.: <code>1K8T</code>).</p>
+
+  <h3>Renomear tudo de uma vez</h3>
+  <p>No modo Edição use <b>Ferramentas › Renomear padrão CEMIG</b>. Os vãos são numerados da esquerda para a direita (ou de cima para baixo, em barras verticais).
+  O comando pode ser desfeito com ${hk('Ctrl','Z')}.</p>`},
+
+ {id:'biblioteca',grp:'Manual',icon:'📚',title:'Biblioteca de cenários',html:()=>`
+
+  <h3>Carregar um cenário</h3>
+  <ol>
+   <li>Abra <b>Cenários › Biblioteca de cenários</b>.</li>
+   <li>Use a busca e os filtros (categoria, dificuldade, tensão, progresso, só treinamento) e a ordenação.</li>
+   <li>Clique em <b>Carregar</b>. Só um cenário fica carregado por vez.</li>
+  </ol>
+  <p>Se houver alterações não salvas, o aplicativo pede confirmação antes de substituir o diagrama.</p>
+
+  <h3>Etiquetas</h3>
+  <ul>
+   <li><b>NOVO</b> e <b>ATUALIZADO</b>: cenário que você ainda não abriu ou que mudou desde a última vez.</li>
+   <li><b>CARREGADO</b>: o cenário que está na tela.</li>
+   <li>Estrelas indicam a dificuldade; as tags mostram os assuntos treinados.</li>
+  </ul>
+
+  <h3>Reiniciar</h3>
+  <p><b>Cenários › Reiniciar cenário</b> devolve o diagrama ao estado inicial do cenário carregado, para repetir a manobra.</p>
+
+  <div class="help-tip">A biblioteca só funciona abrindo o aplicativo pelo link publicado, e não pelo arquivo no computador.
+  Sem internet, é exibida a última lista guardada.</div>
+
+  <p>O modo <b>treinamento</b>, com cronômetro e relatório, está em desenvolvimento.</p>`},
+
+ {id:'arquivos',grp:'Manual',icon:'💾',title:'Salvar, importar e exportar',html:()=>`
+
+  <table>
+   <tr><th>Comando</th><th>O que faz</th></tr>
+   <tr><td><b>Salvar no navegador</b> ${hk('Ctrl','S')}</td><td>Guarda o projeto neste navegador. Não gera arquivo e não vale em outro computador.</td></tr>
+   <tr><td><b>Abrir último salvo</b></td><td>Recarrega o que foi salvo no navegador.</td></tr>
+   <tr><td><b>Exportar projeto</b> ${hk('Ctrl','Shift','S')}</td><td>Gera um arquivo .json (backup ou envio a outra pessoa).</td></tr>
+   <tr><td><b>Importar projeto</b> ${hk('Ctrl','O')}</td><td>Abre um .json, validando antes de carregar.</td></tr>
+   <tr><td><b>Importar projeto gerado por IA</b></td><td>Cola o JSON criado por uma IA e mostra erros e avisos antes de carregar.</td></tr>
+   <tr><td><b>Exportar imagem (PNG)</b></td><td>Foto do diagrama como está na tela.</td></tr>
+   <tr><td><b>Exportar log (TXT)</b></td><td>Histórico de manobras em texto.</td></tr>
+  </table>
+
+  <div class="help-warn">Limpar os dados do navegador apaga o que foi salvo nele.
+  Para guardar de verdade, <b>exporte o projeto</b>.</div>`},
+
+ {id:'problemas',grp:'Manual',icon:'🧯',title:'Problemas comuns',html:()=>`
+
+  <table>
+   <tr><th>Situação</th><th>O que verificar</th></tr>
+   <tr><td>Biblioteca indisponível</td><td>Abra o aplicativo pelo link publicado, confira a conexão e clique em <b>↻ Atualizar lista</b>.</td></tr>
+   <tr><td>Cenário novo não aparece ou está desatualizado</td><td>Atualize a página com ${hk('Ctrl','Shift','R')} e use <b>↻ Atualizar lista</b>. A publicação pode levar alguns minutos.</td></tr>
+   <tr><td>Equipamento não energiza</td><td>Veja se a linha está <i>Em serviço</i>, se as chaves do caminho estão fechadas e se as ligações existem. Tensões diferentes precisam de um transformador entre elas.</td></tr>
+   <tr><td>Manobra bloqueada</td><td>Leia o motivo no aviso ou no log (intertravamento).</td></tr>
+   <tr><td>Itens de Ferramentas apagados</td><td>Mude para o modo <b>Edição</b>.</td></tr>
+   <tr><td>Reiniciar cenário apagado</td><td>Só funciona depois de carregar um cenário da biblioteca.</td></tr>
+   <tr><td>Atalho não responde</td><td>Alguns atalhos não funcionam enquanto você digita em um campo de texto.</td></tr>
+  </table>
+  <p>Não resolveu? Veja <a href="#" data-page="support">Suporte e sobre</a>.</p>`},
+
+ {id:'keys',grp:'Referência',icon:'⌨',title:'Atalhos de teclado',html:()=>helpKeysHTML()},
+
+ {id:'support',grp:'Referência',icon:'✉',title:'Suporte e sobre',html:()=>helpSupportHTML()}
+
+];
+
+/* ===========================================================
+   51.2 PÁGINAS DINÂMICAS
+   =========================================================== */
+
+function helpKeysHTML(){
+
+ /* atalhos da barra: lidos de BAR_ACTIONS, sempre atualizados */
+
+ const rows=Object.values(BAR_ACTIONS)
+
+  .filter(a=>a.key)
+
+  .map(a=>`<tr><td>${a.icon} ${esc(a.label.replace('…',''))}</td><td>${keyCaps(a.key)}</td></tr>`)
+
+  .join('');
+
+ return `
+
+  <h3>Geral</h3>
+  <table>
+   <tr><th>Ação</th><th>Atalho</th></tr>
+   ${rows}
+   <tr><td>⏏ Fechar menus, painéis e janelas, cancelar ligação, limpar seleção</td><td>${hk('Esc')}</td></tr>
+  </table>
+
+  <h3>Modo Edição</h3>
+  <table>
+   <tr><th>Ação</th><th>Atalho</th></tr>
+   <tr><td>Copiar seleção</td><td>${hk('Ctrl','C')}</td></tr>
+   <tr><td>Colar</td><td>${hk('Ctrl','V')}</td></tr>
+   <tr><td>Selecionar tudo</td><td>${hk('Ctrl','A')}</td></tr>
+   <tr><td>Excluir seleção</td><td>${hk('Delete')}</td></tr>
+   <tr><td>Adicionar ou retirar da seleção</td><td>${hk('Ctrl')} ou ${hk('Shift')} + clique</td></tr>
+  </table>
+
+  <h3>Mouse</h3>
+  <table>
+   <tr><th>Ação</th><th>Como</th></tr>
+   <tr><td>Manobrar chave (Operação)</td><td>Clique esquerdo no equipamento</td></tr>
+   <tr><td>Editar propriedades (Edição)</td><td>Duplo clique no equipamento</td></tr>
+   <tr><td>Menus de criação e edição (Edição)</td><td>Botão direito (espaço vazio, equipamento, ligação ou ponto azul)</td></tr>
+   <tr><td>Ligar equipamentos (Edição)</td><td>Arrastar a bolinha laranja até o destino</td></tr>
+   <tr><td>Seleção por área (Edição)</td><td>Arrastar em espaço vazio</td></tr>
+   <tr><td>Mover a vista</td><td>Arrastar com o botão do meio</td></tr>
+   <tr><td>Zoom</td><td>Roda do mouse</td></tr>
+  </table>
+
+  <div class="help-tip">Passe o mouse por alguns instantes sobre qualquer botão da barra superior para ver a descrição e o atalho.</div>`;
+
+}
+
+function helpSysInfo(){
+
+ const eq=P.subs.reduce((s,x)=>s+x.nodes.length,0);
+
+ return [
+
+  `${APP_INFO.name} ${APP_INFO.version} (build ${APP_INFO.build})`,
+
+  `Navegador: ${navigator.userAgent}`,
+
+  `Tela: ${innerWidth}x${innerHeight}`,
+
+  `Tema: ${currentTheme()} | Modo: ${mode}`,
+
+  `Cenário carregado: ${libHasCurrent() ? LIB.current.id : 'nenhum'}`,
+
+  `Subestações: ${P.subs.length} | Equipamentos: ${eq}`
+
+ ].join('\n');
+
+}
+
+function helpSupportHTML(){
+
+ const body='Descreva o problema ou a sugestão:\n\n\n\n----- Informações do sistema -----\n'+helpSysInfo();
+
+ const href='mailto:'+HELP_CFG.email
+
+  +'?subject='+encodeURIComponent(HELP_CFG.assunto+' ('+APP_INFO.version+')')
+
+  +'&body='+encodeURIComponent(body);
+
+ return `
+
+  <h3>Fale com o suporte</h3>
+  <p>Dúvidas, erros ou sugestões: <b>${esc(HELP_CFG.email)}</b></p>
+
+  <div class="help-actions">
+   <a class="help-btn pri" href="${esc(href)}">✉ Enviar e-mail</a>
+   <button type="button" class="help-btn" data-copy="email">📋 Copiar e-mail</button>
+   <button type="button" class="help-btn" data-copy="info">📋 Copiar informações do sistema</button>
+  </div>
+
+  <div class="help-tip">O botão de e-mail já inclui versão, navegador e cenário carregado.
+  Se o seu computador não abrir o programa de e-mail, copie o endereço e as informações e envie manualmente.</div>
+
+  <h3>Ao relatar um problema, informe</h3>
+  <ul>
+   <li>o que você estava fazendo e o que esperava que acontecesse;</li>
+   <li>o cenário carregado e os equipamentos envolvidos;</li>
+   <li>a mensagem de erro, se houver, e uma imagem da tela (${hk('Win','Shift','S')});</li>
+   <li>o arquivo do projeto (<b>Arquivo › Exportar projeto</b>), se o problema for no diagrama.</li>
+  </ul>
+
+  <h3>Sobre</h3>
+  <p><img src="logo.png" alt="" style="width:64px;height:64px" onerror="this.onerror=null;this.src=LOGO_DATA"></p>
+  <table>
+   <tr><td><b>Aplicativo</b></td><td>${esc(APP_INFO.name)}</td></tr>
+   <tr><td><b>Versão</b></td><td>${esc(APP_INFO.version)} (build ${esc(APP_INFO.build)})</td></tr>
+   <tr><td><b>Autor</b></td><td>${esc(APP_INFO.author)}</td></tr>
+   <tr><td><b>Empresa</b></td><td>${esc(APP_INFO.company)}</td></tr>
+  </table>`;
+
+}
+
+/* ===========================================================
+   51.3 JANELA
+   =========================================================== */
+
+function helpText(p){
+
+ return p.html().replace(/<[^>]+>/g,' ');
+
+}
+
+function helpRenderNav(){
+
+ const nav=$('helpNav');
+
+ if(!nav) return;
+
+ const q=libNorm(HELP.q.trim());
+
+ const pages=HELP_PAGES.filter(p=>!q || libNorm(p.title+' '+helpText(p)).includes(q));
+
+ let html='';
+
+ let grp='';
+
+ pages.forEach(p=>{
+
+  if(p.grp!==grp){
+
+   grp=p.grp;
+
+   html+=`<div class="help-grp">${esc(grp)}</div>`;
+
+  }
+
+  html+=`<button type="button" class="help-nav${p.id===HELP.page ? ' on' : ''}" data-page="${p.id}">${p.icon} ${esc(p.title)}</button>`;
+
+ });
+
+ nav.innerHTML=html || '<div class="help-none">Nenhuma página encontrada.</div>';
+
+ /* se a página atual saiu da lista, mostra a primeira */
+
+ if(pages.length && !pages.some(p=>p.id===HELP.page)){
+
+  HELP.page=pages[0].id;
+
+  helpRenderNav();
+
+  helpRenderBody();
+
+ }
+
+}
+
+function helpRenderBody(){
+
+ const box=$('helpBody');
+
+ const cur=HELP_PAGES.find(p=>p.id===HELP.page);
+
+ if(!box || !cur) return;
+
+ box.innerHTML=`<h2>${cur.icon} ${esc(cur.title)}</h2>`+cur.html();
+
+ box.scrollTop=0;
+
+}
+
+function helpCopyText(t){
+
+ const ok=()=>toast('Copiado para a área de transferência');
+
+ const fb=()=>{
+
+  const a=document.createElement('textarea');
+
+  a.value=t;
+
+  a.style.cssText='position:fixed;opacity:0';
+
+  document.body.appendChild(a);
+
+  a.select();
+
+  try{ document.execCommand('copy'); ok(); }
+  catch(e){ toast('Não foi possível copiar'); }
+
+  a.remove();
+
+ };
+
+ if(navigator.clipboard && navigator.clipboard.writeText)
+  navigator.clipboard.writeText(t).then(ok,fb);
+
+ else fb();
+
+}
+
+function openHelp(page){
+
+ closeBarMenu();
+
+ closeCtx();
+
+ hideTip();
+
+ let m=$('helpModal');
+
+ if(!m){
+
+  m=document.createElement('div');
+
+  m.id='helpModal';
+
+  m.innerHTML=`
+
+  <div class="help-box" role="dialog" aria-label="Ajuda">
+
+   <div class="help-head">
+
+    <b>❓ Ajuda</b>
+
+    <button id="helpX" class="help-x" type="button" title="Fechar">✕</button>
+
+   </div>
+
+   <div class="help-main">
+
+    <div class="help-side">
+
+     <input id="helpQ" type="search" placeholder="Buscar no manual…">
+
+     <div id="helpNav"></div>
+
+    </div>
+
+    <div id="helpBody" class="help-body"></div>
+
+   </div>
+
+  </div>`;
+
+  document.body.appendChild(m);
+
+  m.addEventListener('mousedown',e=>{ if(e.target===m) closeHelp(); });
+
+  m.addEventListener('click',e=>{
+
+   if(e.target.closest('#helpX')){ closeHelp(); return; }
+
+   const pg=e.target.closest('[data-page]');
+
+   if(pg){
+
+    e.preventDefault();
+
+    HELP.page=pg.dataset.page;
+
+    helpRenderNav();
+
+    helpRenderBody();
+
+    return;
+
+   }
+
+   const cp=e.target.closest('[data-copy]');
+
+   if(cp) helpCopyText(cp.dataset.copy==='email' ? HELP_CFG.email : helpSysInfo());
+
+  });
+
+  $('helpQ').addEventListener('input',e=>{
+
+   const before=HELP.page;
+
+   HELP.q=e.target.value;
+
+   helpRenderNav();
+
+   if(HELP.page!==before) helpRenderBody();
+
+  });
+
+ }
+
+ if(page && HELP_PAGES.some(p=>p.id===page)) HELP.page=page;
+
+ HELP.q='';
+
+ $('helpQ').value='';
+
+ m.classList.add('show');
+
+ helpRenderNav();
+
+ helpRenderBody();
+
+}
+
+function closeHelp(){
+
+ $('helpModal')?.classList.remove('show');
+
+}
+
+window.addEventListener('keydown',e=>{
+
+ if(e.key==='Escape' && $('helpModal')?.classList.contains('show')) closeHelp();
+
+});
+
+/* ===========================================================
+   BLOCO 52
+   CONFIGURAÇÕES (JANELA COM MENU LATERAL)
+   Substitui openConfig/saveConfig/buildNameConfigHTML do Bloco 8.
+   As alterações valem na hora e são salvas automaticamente.
+   =========================================================== */
+
+const CFG_DEFAULTS={
+
+ showMeasures:true,
+
+ showGrid:true,
+
+ confirmDelete:true,
+
+ showNames:{
+
+  source:true,junction:false,line:true,bus:true,breaker:true,disc:false,
+
+  earth:false,trafo:true,load:true,reactor:true,capacitor:true,synccomp:true
+
+ }
+
+};
+
+const VOLT_DEFAULT=[13.8,69,138,230,345,500];
+
+let CFGUI={page:'geral',modeCtl:null,themeCtl:null};
+
+/* ===========================================================
+   52.1 PERSISTÊNCIA E APLICAÇÃO
+   =========================================================== */
+
+function cfgPersist(){
+
+ try{
+
+  /* nunca grava "ignorar intertravamentos" */
+
+  localStorage.setItem('sim_config',JSON.stringify({...SETTINGS,bypass:false}));
+
+  localStorage.setItem('sim_voltages',JSON.stringify(VOLTAGES));
+
+ }
+ catch(e){ console.error(e); }
+
+}
+
+function cfgSet(key,val){
+
+ SETTINGS[key]=val;
+
+ if(key==='bypass'){
+
+  toast(val ? 'Intertravamentos ignorados nesta sessão' : 'Intertravamentos ativos');
+
+ }
+ else{
+
+  cfgPersist();
+
+ }
+
+ if(key==='showGrid') applyGridSetting();
+
+ redraw();
+
+}
+
+/* ===========================================================
+   52.2 COMPONENTES DAS PÁGINAS
+   =========================================================== */
+
+const cfgText=(t,d)=>
+
+ `<div class="cfg-txt"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</div>`;
+
+/* linha com controle livre à direita */
+
+const cfgRow=(t,d,ctl,cls='')=>
+
+ `<div class="cfg-row ${cls}">${cfgText(t,d)}<div class="cfg-ctl">${ctl}</div></div>`;
+
+/* linha inteira clicável com chave liga/desliga */
+
+const cfgToggle=(t,d,attr,on,cls='')=>
+
+ `<label class="cfg-row click ${cls}">${cfgText(t,d)}`+
+
+ `<span class="tg"><input type="checkbox" ${attr}${on ? ' checked' : ''}><i></i></span></label>`;
+
+/* ===========================================================
+   52.3 PÁGINAS
+   =========================================================== */
+
+const CFG_PAGES=[
+
+ {id:'geral',icon:'🎛',title:'Geral',
+
+  sub:'Modo de trabalho e aparência.',
+
+  html:()=>
+
+   cfgRow('Modo de trabalho',
+
+    'Operação: manobrar disjuntores e seccionadoras. Edição: montar e alterar o diagrama. Atalho: <b>M</b>.',
+
+    '<div id="cfgModeCtl"></div>')+
+
+   cfgRow('Tema','Visual escuro ou claro. Fica guardado neste navegador.',
+
+    '<div id="cfgThemeCtl"></div>'),
+
+  after:()=>{
+
+   CFGUI.modeCtl=createSwitchControl($('cfgModeCtl'),{
+
+    label:'',textWidth:70,states:MODE_STATES,
+
+    get:()=>mode,
+
+    toggle:()=>setMode(mode==='op' ? 'edit' : 'op'),
+
+    tip:{label:'Modo de trabalho',desc:'Alterna entre Operação e Edição.'}
+
+   });
+
+   CFGUI.themeCtl=createSwitchControl($('cfgThemeCtl'),{
+
+    label:'',textWidth:55,states:THEME_STATES,
+
+    get:currentTheme,
+
+    toggle:()=>setTheme(currentTheme()==='light' ? 'dark' : 'light'),
+
+    tip:{label:'Tema',desc:'Alterna entre o visual escuro e o claro.'}
+
+   });
+
+  }
+
+ },
+
+ {id:'operacao',icon:'🕹',title:'Operação',
+
+  sub:'Regras aplicadas ao manobrar e ao excluir.',
+
+  html:()=>
+
+   cfgToggle('Ignorar intertravamentos',
+
+    'Permite manobras que seriam bloqueadas. Vale só nesta sessão (volta a ficar desligado ao reabrir). Use apenas para testes.',
+
+    'data-s="bypass"',SETTINGS.bypass,'warn')+
+
+   cfgToggle('Confirmar exclusões',
+
+    'Pede confirmação antes de excluir equipamentos, ligações e subestações.',
+
+    'data-s="confirmDelete"',SETTINGS.confirmDelete)
+
+ },
+
+ {id:'exibicao',icon:'👁',title:'Exibição',
+
+  sub:'O que aparece no diagrama.',
+
+  html:()=>
+
+   cfgToggle('Exibir medições',
+
+    'Mostra MW, Mvar, A e kV junto dos equipamentos. As grandezas de cada equipamento são escolhidas no painel de edição.',
+
+    'data-s="showMeasures"',SETTINGS.showMeasures)+
+
+   cfgToggle('Exibir grade','Pontilhado de fundo da área de desenho.',
+
+    'data-s="showGrid"',SETTINGS.showGrid)
+
+ },
+
+ {id:'nomes',icon:'🏷',title:'Nomenclatura',
+
+  sub:'Escolha de quais tipos o nome aparece no diagrama.',
+
+  html:()=>
+
+   '<div class="cfg-grid">'+
+
+   Object.keys(SETTINGS.showNames).map(t=>
+
+    cfgToggle(esc(TYPES[t] || t),'',`data-n="${t}"`,SETTINGS.showNames[t],'sm')
+
+   ).join('')+
+
+   '</div>'
+
+ },
+
+ {id:'tensoes',icon:'⚡',title:'Níveis de tensão',
+
+  sub:'Lista de tensões disponíveis nos menus de equipamentos.',
+
+  html:()=>`
+
+   <p class="cfg-p">Um valor por linha, em kV. Use vírgula ou ponto como decimal.</p>
+
+   <textarea id="cfgVolt" class="cfg-ta">${VOLTAGES.join('\n')}</textarea>
+
+   <div class="cfg-actions">
+
+    <button type="button" class="cfg-btn pri" data-act="voltapply">Aplicar</button>
+
+    <button type="button" class="cfg-btn" data-act="voltdef">Restaurar lista padrão</button>
+
+   </div>
+
+   <div class="cfg-note">As cores da legenda seguem os níveis padrão (13,8 / 69 / 138 / 230 / 345 / 500 kV).
+   Um nível fora da lista aparece com a cor do nível mais próximo.</div>`
+
+ },
+
+ {id:'dados',icon:'🗄',title:'Dados locais',
+
+  sub:'Informações guardadas neste navegador.',
+
+  html:()=>
+
+   cfgRow('Restaurar configurações padrão',
+
+    'Volta exibição, nomenclatura, confirmações e níveis de tensão ao original. Não apaga projetos.',
+
+    '<button type="button" class="cfg-btn" data-act="defaults">Restaurar</button>')+
+
+   cfgRow('Limpar histórico de progresso',
+
+    'Apaga notas, tempos e tentativas guardados dos cenários.',
+
+    '<button type="button" class="cfg-btn dng" data-act="progress">Limpar</button>')+
+
+   cfgRow('Limpar cache da biblioteca',
+
+    'Descarta a lista de cenários guardada e as etiquetas Novo/Atualizado. Use se a lista parecer desatualizada.',
+
+    '<button type="button" class="cfg-btn" data-act="libcache">Limpar</button>')+
+
+   cfgRow('Limpar log operativo',
+
+    'Apaga todo o histórico de manobras.',
+
+    '<button type="button" class="cfg-btn dng" data-act="log">Limpar</button>')
+
+ }
+
+];
+
+/* ===========================================================
+   52.4 RENDERIZAÇÃO
+   =========================================================== */
+
+function cfgRenderNav(){
+
+ const nav=$('cfgNav');
+
+ if(!nav) return;
+
+ nav.innerHTML=CFG_PAGES.map(p=>
+
+  `<button type="button" class="cfg-nav${p.id===CFGUI.page ? ' on' : ''}" data-page="${p.id}">${p.icon} ${esc(p.title)}</button>`
+
+ ).join('');
+
+}
+
+function cfgRenderBody(){
+
+ const box=$('cfgBody');
+
+ const cur=CFG_PAGES.find(p=>p.id===CFGUI.page);
+
+ if(!box || !cur) return;
+
+ CFGUI.modeCtl=null;
+
+ CFGUI.themeCtl=null;
+
+ box.innerHTML=
+
+  `<h2>${cur.icon} ${esc(cur.title)}</h2>`+
+
+  `<p class="cfg-sub">${esc(cur.sub)}</p>`+
+
+  cur.html();
+
+ box.scrollTop=0;
+
+ if(cur.after) cur.after();
+
+}
+
+/* ===========================================================
+   52.5 AÇÕES DOS BOTÕES
+   =========================================================== */
+
+function cfgAction(act){
+
+ switch(act){
+
+  case 'voltapply':{
+
+   const vals=unique(
+
+    $('cfgVolt').value
+
+     .split(/[\n;]+/)
+
+     .map(v=>Number(v.trim().replace(',','.')))
+
+     .filter(v=>Number.isFinite(v) && v>0)
+
+   ).sort((a,b)=>a-b);
+
+   if(!vals.length){ toast('Informe ao menos um valor válido'); return; }
+
+   VOLTAGES=vals;
+
+   cfgPersist();
+
+   cfgRenderBody();
+
+   toast('Níveis de tensão atualizados');
+
+   return;
+
+  }
+
+  case 'voltdef':
+
+   voltReset();
+
+   cfgPersist();
+
+   cfgRenderBody();
+
+   toast('Lista padrão restaurada');
+
+   return;
+
+  case 'defaults':
+
+   if(!confirm('Restaurar as configurações padrão?')) return;
+
+   Object.assign(SETTINGS,clone(CFG_DEFAULTS),{bypass:false});
+
+   VOLTAGES=[...VOLT_DEFAULT];
+
+   cfgPersist();
+
+   applyGridSetting();
+
+   redraw();
+
+   cfgRenderBody();
+
+   toast('Configurações restauradas');
+
+   return;
+
+  case 'progress':
+
+   if(!confirm('Apagar o histórico de progresso dos cenários?')) return;
+
+   PROGRESS={};
+
+   progressSave();
+
+   libRender();
+
+   toast('Histórico de progresso apagado');
+
+   return;
+
+  case 'libcache':
+
+   try{
+
+    localStorage.removeItem(LIB_CFG.kCache);
+
+    localStorage.removeItem(LIB_CFG.kSeen);
+
+   }catch(e){}
+
+   toast('Cache da biblioteca limpo');
+
+   return;
+
+  case 'log':
+
+   clearLog();
+
+   return;
+
+ }
+
+}
+
+/* ===========================================================
+   52.6 JANELA
+   =========================================================== */
+
+function openConfig(page){
+
+ closeBarMenu();
+
+ closeCtx();
+
+ hideTip();
+
+ let m=$('cfgModal');
+
+ if(!m){
+
+  m=document.createElement('div');
+
+  m.id='cfgModal';
+
+  m.innerHTML=`
+
+  <div class="cfg-box" role="dialog" aria-label="Configurações">
+
+   <div class="cfg-head">
+
+    <b>⚙ Configurações</b>
+
+    <button id="cfgX" class="cfg-x" type="button" title="Fechar">✕</button>
+
+   </div>
+
+   <div class="cfg-main">
+
+    <div id="cfgNav" class="cfg-side"></div>
+
+    <div id="cfgBody" class="cfg-body"></div>
+
+   </div>
+
+   <div class="cfg-foot">
+
+    <span>As alterações são aplicadas e salvas automaticamente.</span>
+
+    <button id="cfgClose" class="cfg-btn" type="button">Fechar</button>
+
+   </div>
+
+  </div>`;
+
+  document.body.appendChild(m);
+
+  m.addEventListener('mousedown',e=>{ if(e.target===m) closeCfg(); });
+
+  m.addEventListener('click',e=>{
+
+   if(e.target.closest('#cfgX') || e.target.closest('#cfgClose')){ closeCfg(); return; }
+
+   const pg=e.target.closest('[data-page]');
+
+   if(pg){
+
+    CFGUI.page=pg.dataset.page;
+
+    cfgRenderNav();
+
+    cfgRenderBody();
+
+    return;
+
+   }
+
+   const ac=e.target.closest('[data-act]');
+
+   if(ac) cfgAction(ac.dataset.act);
+
+  });
+
+  m.addEventListener('change',e=>{
+
+   const t=e.target;
+
+   if(t.dataset.s){
+
+    cfgSet(t.dataset.s,t.checked);
+
+   }
+   else if(t.dataset.n){
+
+    SETTINGS.showNames[t.dataset.n]=t.checked;
+
+    cfgPersist();
+
+    redraw();
+
+   }
+
+  });
+
+ }
+
+ if(typeof page==='string' && CFG_PAGES.some(p=>p.id===page)) CFGUI.page=page;
+
+ m.classList.add('show');
+
+ cfgRenderNav();
+
+ cfgRenderBody();
+
+}
+
+function closeCfg(){
+
+ $('cfgModal')?.classList.remove('show');
+
+ CFGUI.modeCtl=null;
+
+ CFGUI.themeCtl=null;
+
+}
+
+window.addEventListener('keydown',e=>{
+
+ if(e.key==='Escape' && $('cfgModal')?.classList.contains('show')) closeCfg();
+
+});
+
+/* ===========================================================
+   BLOCO 53
+   LOGO, NÍVEIS DE TENSÃO EDITÁVEIS E ATUALIZAÇÕES
+   =========================================================== */
+
+/* ===========================================================
+   53.1 LOGO EMBUTIDA (usada quando logo.png / favicon.png faltam)
+   =========================================================== */
+
+var LOGO_DATA='data:image/svg+xml;utf8,'+encodeURIComponent(
+
+ '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'+
+
+ '<rect x="6" y="6" width="88" height="88" rx="16" fill="#002c6e"/>'+
+
+ '<g stroke="#fff" stroke-width="3.6" stroke-linecap="round">'+
+
+ '<line x1="17" y1="23" x2="83" y2="23"/><line x1="17" y1="78" x2="83" y2="78"/>'+
+
+ '<line x1="50" y1="23" x2="50" y2="42"/><line x1="50" y1="62" x2="50" y2="78"/></g>'+
+
+ '<line x1="53" y1="45" x2="68" y2="60" stroke="#00f5a0" stroke-width="4.4"/>'+
+
+ '<g fill="#002c6e" stroke="#fff" stroke-width="3">'+
+
+ '<circle cx="50" cy="23" r="4"/><circle cx="50" cy="42" r="4"/><circle cx="50" cy="62" r="4"/></g>'+
+
+ '</svg>'
+
+);
+
+/* ícone da aba: se favicon.png não existir, usa a logo embutida */
+
+(function(){
+
+ const probe=new Image();
+
+ probe.onerror=()=>{
+
+  let l=document.querySelector('link[rel="icon"]');
+
+  if(!l){
+
+   l=document.createElement('link');
+
+   l.rel='icon';
+
+   document.head.appendChild(l);
+
+  }
+
+  l.type='image/svg+xml';
+
+  l.href=LOGO_DATA;
+
+ };
+
+ probe.src='favicon.png';
+
+})();
+
+/* ===========================================================
+   53.2 NÍVEIS DE TENSÃO: DADOS
+   Fonte única: VOLTAGE_COLORS = [[kv,cor],...] (ordem crescente).
+   VOLTAGES é derivado dele.
+   =========================================================== */
+
+const VOLT_STD=[
+
+ [13.8,'#9e7d00'],[69,'#616161'],[138,'#c62828'],
+
+ [230,'#1565c0'],[345,'#ef6c00'],[500,'#2e7d32']
+
+];
+
+const VOLT_PALETTE=[
+
+ '#8e24aa','#00838f','#6d4c41','#ad1457',
+
+ '#558b2f','#283593','#f9a825','#00acc1'
+
+];
+
+const VOLT_KEY='sim_volt_levels';
+
+/* só aceita #rrggbb (o valor vai para atributos SVG) */
+
+function voltSafeColor(c){
+
+ return (typeof c==='string' && /^#[0-9a-f]{6}$/i.test(c.trim()))
+
+  ? c.trim().toLowerCase()
+
+  : '#888888';
+
+}
+
+function voltLevels(){
+
+ return VOLTAGE_COLORS.map(([kv,color])=>({kv,color}));
+
+}
+
+function voltApply(levels){
+
+ const L=[...levels].sort((a,b)=>a.kv-b.kv);
+
+ VOLTAGES=L.map(x=>x.kv);
+
+ VOLTAGE_COLORS.length=0;
+
+ L.forEach(x=>VOLTAGE_COLORS.push([x.kv,x.color]));
+
+}
+
+function voltPersist(){
+
+ try{ localStorage.setItem(VOLT_KEY,JSON.stringify(voltLevels())); }
+ catch(e){ console.error(e); }
+
+}
+
+function voltReset(){
+
+ voltApply(VOLT_STD.map(([kv,color])=>({kv,color})));
+
+ voltPersist();
+
+}
+
+function voltDefaultColor(kv){
+
+ const std=VOLT_STD.find(x=>x[0]===kv);
+
+ if(std) return std[1];
+
+ const used=new Set(VOLTAGE_COLORS.map(x=>x[1].toLowerCase()));
+
+ return VOLT_PALETTE.find(c=>!used.has(c)) || VOLT_PALETTE[VOLTAGE_COLORS.length%VOLT_PALETTE.length];
+
+}
+
+function voltLoad(){
+
+ try{
+
+  const s=JSON.parse(localStorage.getItem(VOLT_KEY) || 'null');
+
+  if(Array.isArray(s)){
+
+   const seen=new Set();
+
+   const L=[];
+
+   s.forEach(x=>{
+
+    const kv=Number(x && x.kv);
+
+    if(Number.isFinite(kv) && kv>0 && !seen.has(kv)){
+
+     seen.add(kv);
+
+     L.push({kv,color:voltSafeColor(x.color)});
+
+    }
+
+   });
+
+   if(L.length){ voltApply(L); return; }
+
+  }
+
+  /* migração: versão antiga guardava só os valores */
+
+  const old=JSON.parse(localStorage.getItem('sim_voltages') || 'null');
+
+  if(Array.isArray(old)){
+
+   const kvs=unique(old.map(Number).filter(v=>Number.isFinite(v) && v>0));
+
+   if(kvs.length){
+
+    voltApply(kvs.map(kv=>({kv,color:voltDefaultColor(kv)})));
+
+    voltPersist();
+
+   }
+
+  }
+
+ }
+ catch(e){ console.error(e); }
+
+}
+
+/* o carregamento das configurações passa a restaurar também os níveis */
+
+const _loadConfigBase=loadConfig;
+
+loadConfig=function(){
+
+ _loadConfigBase();
+
+ voltLoad();
+
+};
+
+/* ===========================================================
+   53.3 NÍVEIS DE TENSÃO: PÁGINA EM CONFIGURAÇÕES
+   =========================================================== */
+
+function voltUse(kv){
+
+ let n=0;
+
+ P.subs.forEach(s=>s.nodes.forEach(x=>{
+
+  if((x.kv!==undefined && Number(x.kv)===kv) || (x.type==='trafo' && Number(x.kv2)===kv)) n++;
+
+ }));
+
+ return n;
+
+}
+
+function voltUseText(kv){
+
+ const n=voltUse(kv);
+
+ return n ? `${n} equipamento(s) no projeto` : 'sem uso no projeto';
+
+}
+
+function voltPageHTML(){
+
+ const L=voltLevels();
+
+ const next=voltDefaultColor(NaN);
+
+ const rows=L.map((x,i)=>`
+
+  <div class="vl-row">
+
+   <input type="color" class="vl-color" data-vc="${i}" value="${x.color}" title="Cor do nível">
+
+   <div class="vl-kv">
+
+    <input type="number" step="any" min="0.1" data-vk="${i}" value="${x.kv}" title="Tensão em kV">
+
+    <span>kV</span>
+
+   </div>
+
+   <div class="vl-bar" style="background:${x.color}"></div>
+
+   <span class="vl-use">${esc(voltUseText(x.kv))}</span>
+
+   <button type="button" class="cfg-btn dng" data-vact="del" data-i="${i}" title="Remover nível">🗑</button>
+
+  </div>`).join('');
+
+ return `
+
+  <p class="cfg-p">Cada nível tem um valor (kV) e uma cor, usada em barras, linhas, transformadores e pontos de conexão.
+  Equipamentos com tensão fora da lista usam a cor do nível mais próximo.</p>
+
+  ${rows}
+
+  <div class="vl-add">
+
+   <b>＋ Novo nível</b>
+
+   <input id="vlNewKv" type="number" step="any" min="0.1" placeholder="kV">
+
+   <input id="vlNewColor" class="vl-color" type="color" value="${next}" title="Cor do novo nível">
+
+   <button type="button" class="cfg-btn pri" data-vact="add">Adicionar</button>
+
+  </div>
+
+  <div class="cfg-actions">
+
+   <button type="button" class="cfg-btn" data-vact="reset">Restaurar níveis padrão</button>
+
+  </div>
+
+  <div class="cfg-note">Alterar o valor de um nível não altera equipamentos já criados.
+  Para mudar a tensão de um equipamento, use o painel de edição (duplo clique no modo Edição).</div>`;
+
+}
+
+/* substitui a página antiga "tensoes" */
+
+(function(){
+
+ const old=CFG_PAGES.findIndex(p=>p.id==='tensoes');
+
+ const page={
+
+  id:'tensoes',icon:'⚡',title:'Níveis de tensão',
+
+  sub:'Valores e cores dos níveis de tensão.',
+
+  html:voltPageHTML
+
+ };
+
+ if(old>=0) CFG_PAGES[old]=page;
+
+ else CFG_PAGES.push(page);
+
+})();
+
+/* ---------- eventos (delegados no documento) ---------- */
+
+const inCfg=e=>!!(e.target.closest && e.target.closest('#cfgModal'));
+
+document.addEventListener('input',e=>{
+
+ if(!inCfg(e) || e.target.dataset.vc===undefined) return;
+
+ const i=Number(e.target.dataset.vc);
+
+ const L=voltLevels();
+
+ if(!L[i]) return;
+
+ L[i].color=voltSafeColor(e.target.value);
+
+ voltApply(L);
+
+ voltPersist();
+
+ const bar=e.target.closest('.vl-row')?.querySelector('.vl-bar');
+
+ if(bar) bar.style.background=L[i].color;
+
+ redraw();
+
+});
+
+document.addEventListener('change',e=>{
+
+ if(!inCfg(e) || e.target.dataset.vk===undefined) return;
+
+ const i=Number(e.target.dataset.vk);
+
+ const L=voltLevels();
+
+ if(!L[i]) return;
+
+ const v=Number(String(e.target.value).replace(',','.'));
+
+ if(!(v>0)){
+
+  toast('Informe uma tensão maior que zero');
+
+  cfgRenderBody();
+
+  return;
+
+ }
+
+ if(L.some((x,j)=>j!==i && x.kv===v)){
+
+  toast('Já existe um nível com esse valor');
+
+  cfgRenderBody();
+
+  return;
+
+ }
+
+ L[i].kv=v;
+
+ const before=L.map(x=>x.kv);
+
+ const sorted=[...before].sort((a,b)=>a-b);
+
+ const sameOrder=before.every((x,j)=>x===sorted[j]);
+
+ voltApply(L);
+
+ voltPersist();
+
+ redraw();
+
+ /* se a ordem mudou, redesenha a lista; senão só atualiza a contagem */
+
+ if(sameOrder){
+
+  const use=e.target.closest('.vl-row')?.querySelector('.vl-use');
+
+  if(use) use.textContent=voltUseText(v);
+
+ }
+ else{
+
+  cfgRenderBody();
+
+ }
+
+});
+
+document.addEventListener('click',e=>{
+
+ const b=e.target.closest && e.target.closest('[data-vact]');
+
+ if(!b || !inCfg(e)) return;
+
+ const L=voltLevels();
+
+ switch(b.dataset.vact){
+
+  case 'add':{
+
+   const v=Number(String($('vlNewKv').value).replace(',','.'));
+
+   if(!(v>0)){ toast('Informe a tensão do novo nível (kV)'); return; }
+
+   if(L.some(x=>x.kv===v)){ toast('Já existe um nível com esse valor'); return; }
+
+   L.push({kv:v,color:voltSafeColor($('vlNewColor').value)});
+
+   voltApply(L);
+
+   voltPersist();
+
+   redraw();
+
+   cfgRenderBody();
+
+   toast(`Nível de ${v} kV adicionado`);
+
+   return;
+
+  }
+
+  case 'del':{
+
+   const i=Number(b.dataset.i);
+
+   const x=L[i];
+
+   if(!x) return;
+
+   if(L.length<=1){ toast('É necessário manter ao menos um nível'); return; }
+
+   const n=voltUse(x.kv);
+
+   if(n && !confirm(
+
+    `Há ${n} equipamento(s) neste projeto em ${x.kv} kV.\n\n`+
+
+    'Eles mantêm o valor, mas ficarão fora da lista e usarão a cor do nível mais próximo.\n\nRemover mesmo assim?'
+
+   )) return;
+
+   L.splice(i,1);
+
+   voltApply(L);
+
+   voltPersist();
+
+   redraw();
+
+   cfgRenderBody();
+
+   toast(`Nível de ${x.kv} kV removido`);
+
+   return;
+
+  }
+
+  case 'reset':
+
+   if(!confirm('Restaurar os níveis e cores padrão?')) return;
+
+   voltReset();
+
+   redraw();
+
+   cfgRenderBody();
+
+   toast('Níveis padrão restaurados');
+
+   return;
+
+ }
+
+});
+
+/* ===========================================================
+   53.4 ATUALIZAÇÕES (AJUDA)
+   Para registrar uma atualização nova: acrescente um objeto
+   NO INÍCIO de CHANGELOG e atualize APP_INFO.version.
+   Tipos: 'novo' | 'melhoria' | 'correcao'
+   =========================================================== */
+
+const CHANGELOG=[
+
+ {ver:'1.0',date:'Novembro de 2026',title:'Primeira versão do aplicativo.',items:[
+
+  ['novo','Editor de diagramas unifilares com bays, arranjos, pontos de conexão e bypass.'],
+
+  ['novo','Motor elétrico com energização, transformadores, divisão de fluxo entre caminhos paralelos, intertravamentos e detecção de curto-circuito.'],
+
+  ['novo','Operação de manobras com tooltips, log operativo e desfazer/refazer.'],
+
+  ['novo','Biblioteca de cenários online, com busca, filtros, etiquetas e histórico de progresso.'],
+
+  ['novo','Modo administrador: publicar, editar, trocar o diagrama, marcar como rascunho e excluir cenários sem sair do aplicativo.'],
+
+  ['novo','Renomeação automática no padrão CEMIG e importação de projetos gerados por IA.'],
+
+  ['novo','Medições selecionáveis por equipamento, empilhadas em MW, Mvar, A e kV, com blocos AT e BT no transformador.'],
+
+  ['novo','Níveis de tensão editáveis, com valor e cor de cada nível.'],
+
+  ['novo','Configurações com menu lateral (modo, tema, exibição, nomenclatura, tensões e dados locais).'],
+
+  ['novo','Menu Ajuda com manual, atalhos de teclado, suporte e atualizações.'],
+
+  ['novo','Exportação em JSON, PNG e log operativo.']
+
+ ]}
+
+];
+
+function helpUpdatesHTML(){
+
+ const lab={
+
+  novo:['Novo','#2e7d32'],
+
+  melhoria:['Melhoria','#1565c0'],
+
+  correcao:['Correção','#ef6c00']
+
+ };
+
+ return `<p>Novidades de cada versão do aplicativo, da mais recente para a mais antiga.</p>`+
+
+  CHANGELOG.map(v=>`
+
+   <h3>Versão ${esc(v.ver)} <span class="help-date">— ${esc(v.date)}</span>${
+
+    v.ver===APP_INFO.version ? '<span class="help-cur">VERSÃO ATUAL</span>' : ''
+
+   }</h3>
+
+   ${v.title ? `<p>${esc(v.title)}</p>` : ''}
+
+   <ul class="help-log">${v.items.map(([t,txt])=>{
+
+    const l=lab[t] || lab.melhoria;
+
+    return `<li><span class="help-tag" style="background:${l[1]}">${l[0]}</span>${esc(txt)}</li>`;
+
+   }).join('')}</ul>`).join('');
+
+}
+
+/* página no manual (antes de "Suporte e sobre") */
+
+(function(){
+
+ if(HELP_PAGES.some(p=>p.id==='updates')) return;
+
+ const si=HELP_PAGES.findIndex(p=>p.id==='support');
+
+ HELP_PAGES.splice(si<0 ? HELP_PAGES.length : si,0,{
+
+  id:'updates',grp:'Referência',icon:'🆕',title:'Atualizações',html:helpUpdatesHTML
+
+ });
+
+})();
+
+/* item no menu Ajuda */
+
+BAR_ACTIONS.helpUpdates={
+
+ icon:'🆕',label:'Atualizações',
+
+ desc:'Novidades de cada versão do aplicativo.',
+
+ run:()=>openHelp('updates')
+
+};
+
+if(!BAR_MENUS.help.items.includes('helpUpdates'))
+
+ BAR_MENUS.help.items.splice(2,0,'helpUpdates');
+
+/* aviso único quando há versão nova */
+
+function helpNewsHint(){
+
+ try{
+
+  const latest=CHANGELOG[0].ver;
+
+  const seen=localStorage.getItem('help_seen_ver');
+
+  localStorage.setItem('help_seen_ver',latest);
+
+  if(seen && seen!==latest)
+
+   toast(`Novidades da versão ${latest}: veja Ajuda › Atualizações`);
+
+ }
+ catch(e){}
+
+}
+
+window.addEventListener('load',()=>setTimeout(helpNewsHint,1200));
+
+/* ===========================================================
+   BLOCO 54
+   USO POR TOQUE (celular e tablet)
+   Converte gestos em eventos de mouse para o código existente
+   e trata pinça, arrasto de vista e pressão longa.
+   =========================================================== */
+
+const TOUCH={
+
+ ptrs:new Map(),   /* dedos na tela: id -> {x,y} */
+
+ g:null,           /* gesto de 1 dedo em andamento */
+
+ pinch:null,       /* gesto de 2 dedos em andamento */
+
+ multi:false,      /* modo "seleção múltipla" */
+
+ on:false
+
+};
+
+const TOUCH_MOVE=10;    /* px até virar arrasto */
+
+const TOUCH_HOLD=550;   /* ms para pressão longa */
+
+/* ===========================================================
+   54.1 AUXILIARES
+   =========================================================== */
+
+function touchMark(){
+
+ if(TOUCH.on) return;
+
+ TOUCH.on=true;
+
+ document.body.classList.add('touch');
+
+ touchSync();
+
+}
+
+if(matchMedia('(pointer:coarse)').matches){
+
+ TOUCH.on=true;
+
+ document.body.classList.add('touch');
+
+}
+
+/* sem mouse não há "passar por cima": tooltips da barra não fazem sentido */
+
+if(matchMedia('(hover:none)').matches){
+
+ showBarTip=function(){};
+
+}
+
+function tmSend(type,x,y,el,shift){
+
+ const ev=new MouseEvent(type,{
+
+  bubbles:true,cancelable:true,view:window,
+
+  clientX:x,clientY:y,button:0,
+
+  buttons:type==='mouseup' ? 0 : 1,
+
+  shiftKey:!!shift
+
+ });
+
+ if(type==='mousedown') (el || svg).dispatchEvent(ev);
+
+ else window.dispatchEvent(ev);
+
+}
+
+function touchClampZoom(z){
+
+ return Math.max(UI.zoomMin,Math.min(UI.zoomMax,z));
+
+}
+
+/* ===========================================================
+   54.2 DOIS DEDOS: PINÇA (ZOOM) E ARRASTO DA VISTA
+   =========================================================== */
+
+function touchPts(){ return [...TOUCH.ptrs.values()]; }
+
+function touchPinchStart(){
+
+ const [a,b]=touchPts();
+
+ const r=svg.getBoundingClientRect();
+
+ const cx=(a.x+b.x)/2-r.left;
+
+ const cy=(a.y+b.y)/2-r.top;
+
+ TOUCH.pinch={
+
+  d0:Math.hypot(a.x-b.x,a.y-b.y) || 1,
+
+  z0:zoom,
+
+  wx:(cx-panX)/zoom,
+
+  wy:(cy-panY)/zoom
+
+ };
+
+}
+
+function touchPinchMove(){
+
+ const [a,b]=touchPts();
+
+ const p=TOUCH.pinch;
+
+ if(!a || !b || !p) return;
+
+ const r=svg.getBoundingClientRect();
+
+ const cx=(a.x+b.x)/2-r.left;
+
+ const cy=(a.y+b.y)/2-r.top;
+
+ const z=touchClampZoom(p.z0*Math.hypot(a.x-b.x,a.y-b.y)/p.d0);
+
+ zoom=z;
+
+ panX=cx-p.wx*z;
+
+ panY=cy-p.wy*z;
+
+ applyView();
+
+}
+
+/* ===========================================================
+   54.3 UM DEDO
+   =========================================================== */
+
+function touchCancelGesture(){
+
+ const g=TOUCH.g;
+
+ if(!g) return;
+
+ clearTimeout(g.timer);
+
+ if(g.st==='drag') tmSend('mouseup',g.x,g.y);
+
+ TOUCH.g=null;
+
+}
+
+/* pressão longa: menu (Edição) ou detalhes do equipamento (Operação) */
+
+function touchLong(g){
+
+ if(TOUCH.g!==g || g.st!=='wait') return;
+
+ g.st='long';
+
+ if(navigator.vibrate) navigator.vibrate(25);
+
+ const el=document.elementFromPoint(g.x0,g.y0) || svg;
+
+ lastMouse={x:g.x0,y:g.y0};
+
+ if(mode==='edit'){
+
+  el.dispatchEvent(new MouseEvent('contextmenu',{
+
+   bubbles:true,cancelable:true,view:window,
+
+   clientX:g.x0,clientY:g.y0,button:2
+
+  }));
+
+ }
+ else{
+
+  showTip();
+
+  setTimeout(hideTip,4000);
+
+ }
+
+}
+
+svg.addEventListener('pointerdown',e=>{
+
+ if(e.pointerType!=='touch') return;
+
+ e.preventDefault();
+
+ touchMark();
+
+ hideTip();
+
+ /* com menu aberto, o toque só fecha o menu (não manobra por engano) */
+
+ if(barMenuId || $('ctx')?.style.display==='block'){
+
+  closeBarMenu();
+
+  closeCtx();
+
+  return;
+
+ }
+
+ try{ svg.setPointerCapture(e.pointerId); }catch(_){}
+
+ TOUCH.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+
+ if(TOUCH.ptrs.size===2){
+
+  touchCancelGesture();
+
+  touchPinchStart();
+
+  return;
+
+ }
+
+ if(TOUCH.ptrs.size>2 || TOUCH.pinch) return;
+
+ const g={
+
+  id:e.pointerId,
+
+  x0:e.clientX,y0:e.clientY,
+
+  x:e.clientX,y:e.clientY,
+
+  px:panX,py:panY,
+
+  st:'wait'
+
+ };
+
+ g.timer=setTimeout(()=>touchLong(g),TOUCH_HOLD);
+
+ TOUCH.g=g;
+
+});
+
+svg.addEventListener('pointermove',e=>{
+
+ if(e.pointerType!=='touch' || !TOUCH.ptrs.has(e.pointerId)) return;
+
+ e.preventDefault();
+
+ TOUCH.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+
+ if(TOUCH.pinch){
+
+  if(TOUCH.ptrs.size>=2) touchPinchMove();
+
+  return;
+
+ }
+
+ const g=TOUCH.g;
+
+ if(!g || g.id!==e.pointerId) return;
+
+ g.x=e.clientX;
+
+ g.y=e.clientY;
+
+ if(g.st==='wait'){
+
+  if(Math.hypot(g.x-g.x0,g.y-g.y0)<TOUCH_MOVE) return;
+
+  clearTimeout(g.timer);
+
+  const el=document.elementFromPoint(g.x0,g.y0);
+
+  const onObj=mode==='edit' && el && el.closest &&
+
+   el.closest('[data-id],[data-port],[data-handle],[data-point]');
+
+  /* Edição: arrastar objeto (ou desenhar caixa, no modo seleção); resto: mover a vista */
+
+  if(onObj || (mode==='edit' && TOUCH.multi)){
+
+   g.st='drag';
+
+   tmSend('mousedown',g.x0,g.y0,el,false);
+
+  }
+  else{
+
+   g.st='pan';
+
+  }
+
+ }
+
+ if(g.st==='drag'){
+
+  tmSend('mousemove',g.x,g.y);
+
+ }
+ else if(g.st==='pan'){
+
+  panX=g.px+g.x-g.x0;
+
+  panY=g.py+g.y-g.y0;
+
+  applyView();
+
+ }
+
+});
+
+function touchEnd(e){
+
+ if(e.pointerType!=='touch' || !TOUCH.ptrs.has(e.pointerId)) return;
+
+ e.preventDefault();
+
+ TOUCH.ptrs.delete(e.pointerId);
+
+ if(TOUCH.pinch){
+
+  if(TOUCH.ptrs.size<2) TOUCH.pinch=null;
+
+  return;
+
+ }
+
+ const g=TOUCH.g;
+
+ if(!g || g.id!==e.pointerId) return;
+
+ clearTimeout(g.timer);
+
+ TOUCH.g=null;
+
+ if(g.st==='drag'){
+
+  tmSend('mouseup',e.clientX,e.clientY);
+
+ }
+ else if(g.st==='wait' && e.type==='pointerup'){
+
+  /* toque simples */
+
+  const el=document.elementFromPoint(g.x0,g.y0);
+
+  const multi=mode==='edit' && TOUCH.multi;
+
+  /* na seleção múltipla, o item já selecionado entra no grupo */
+
+  if(multi && sel && !multiSel.includes(sel)) multiSel.push(sel);
+
+  tmSend('mousedown',g.x0,g.y0,el,multi);
+
+  tmSend('mouseup',g.x0,g.y0);
+
+ }
+
+}
+
+svg.addEventListener('pointerup',touchEnd);
+
+svg.addEventListener('pointercancel',touchEnd);
+
+/* ===========================================================
+   54.4 BARRA DE TOQUE
+   =========================================================== */
+
+function touchZoom(f){
+
+ const r=svg.getBoundingClientRect();
+
+ const cx=r.width/2;
+
+ const cy=r.height/2;
+
+ const nz=touchClampZoom(zoom*f);
+
+ panX=cx-(cx-panX)*(nz/zoom);
+
+ panY=cy-(cy-panY)*(nz/zoom);
+
+ zoom=nz;
+
+ applyView();
+
+}
+
+function touchSync(){
+
+ const b=$('touchBar');
+
+ if(!b) return;
+
+ b.classList.toggle('edit',mode==='edit');
+
+ if(mode!=='edit') TOUCH.multi=false;
+
+ b.querySelector('[data-t="multi"]').classList.toggle('on',TOUCH.multi);
+
+}
+
+(function(){
+
+ const main=$('main');
+
+ if(!main || $('touchBar')) return;
+
+ const b=document.createElement('div');
+
+ b.id='touchBar';
+
+ b.innerHTML=
+
+  '<button type="button" data-t="undo" aria-label="Desfazer">↶</button>'+
+
+  '<button type="button" data-t="redo" aria-label="Refazer">↷</button>'+
+
+  '<i class="tsep"></i>'+
+
+  '<button type="button" data-t="zout" aria-label="Diminuir zoom">−</button>'+
+
+  '<button type="button" data-t="fit" aria-label="Ajustar vista">⤢</button>'+
+
+  '<button type="button" data-t="zin" aria-label="Aumentar zoom">+</button>'+
+
+  '<span class="te">'+
+
+  '<i class="tsep"></i>'+
+
+  '<button type="button" data-t="multi" aria-label="Seleção múltipla">☑</button>'+
+
+  '<button type="button" data-t="copy" aria-label="Copiar">⧉</button>'+
+
+  '<button type="button" data-t="paste" aria-label="Colar">⎘</button>'+
+
+  '<button type="button" data-t="del" aria-label="Excluir">🗑</button>'+
+
+  '</span>';
+
+ b.addEventListener('click',e=>{
+
+  const t=e.target.closest('button')?.dataset.t;
+
+  if(!t) return;
+
+  switch(t){
+
+   case 'undo':  undo(); break;
+
+   case 'redo':  redoF(); break;
+
+   case 'zin':   touchZoom(1.25); break;
+
+   case 'zout':  touchZoom(0.8); break;
+
+   case 'fit':   fit(); draw(); break;
+
+   case 'copy':  copySelection(); break;
+
+   case 'paste': pasteSelection(); break;
+
+   case 'del':   deleteSelection(); break;
+
+   case 'multi':
+
+    TOUCH.multi=!TOUCH.multi;
+
+    touchSync();
+
+    toast(TOUCH.multi
+
+     ? 'Seleção múltipla: toque para adicionar; arraste no vazio para a caixa'
+
+     : 'Seleção múltipla desligada');
+
+    break;
+
+  }
+
+ });
+
+ main.appendChild(b);
+
+})();
+
+/* a barra acompanha o modo (Operação / Edição) */
+
+const _syncBarBase=syncBarState;
+
+syncBarState=function(){
+
+ _syncBarBase();
+
+ touchSync();
+
+};
+
+touchSync();
+
+/* ===========================================================
+   54.5 AJUDA E ATUALIZAÇÕES
+   =========================================================== */
+
+HELP_PAGES.splice(
+
+ Math.max(0,HELP_PAGES.findIndex(p=>p.id==='keys'))+1,0,
+
+ {id:'touch',grp:'Referência',icon:'👆',title:'Uso por toque',html:()=>`
+
+  <p>O aplicativo funciona em tablets e celulares. Uma barra de botões aparece no canto inferior direito.</p>
+
+  <table>
+   <tr><th>Ação</th><th>Gesto</th></tr>
+   <tr><td>Manobrar chave (Operação)</td><td>Tocar no equipamento</td></tr>
+   <tr><td>Ver detalhes do equipamento</td><td>Segurar o dedo sobre ele</td></tr>
+   <tr><td>Mover a vista</td><td>Arrastar com um dedo em área vazia</td></tr>
+   <tr><td>Zoom</td><td>Pinça com dois dedos, ou botões − ⤢ +</td></tr>
+   <tr><td>Menus de criação e edição (Edição)</td><td>Segurar o dedo sobre o espaço vazio, equipamento, ligação ou ponto azul</td></tr>
+   <tr><td>Mover equipamento, ligar pela bolinha laranja, redimensionar barra (Edição)</td><td>Arrastar o próprio objeto</td></tr>
+   <tr><td>Editar propriedades (Edição)</td><td>Segurar › <i>Editar</i>, ou dois toques rápidos</td></tr>
+   <tr><td>Selecionar vários (Edição)</td><td>Botão ☑: tocar para adicionar; arrastar no vazio desenha a caixa</td></tr>
+   <tr><td>Copiar, colar, excluir (Edição)</td><td>Botões ⧉ ⎘ 🗑 da barra de toque</td></tr>
+   <tr><td>Cancelar uma ligação em andamento</td><td>Segurar o dedo em qualquer lugar</td></tr>
+  </table>
+
+  <div class="help-tip">Com um menu aberto, o primeiro toque no diagrama só fecha o menu, para não manobrar uma chave sem querer.</div>`}
+
+);
+
+CHANGELOG[0].items.push(['novo','Uso por toque em tablets e celulares: pinça para zoom, pressão longa para menus e barra de ferramentas.']);
+
+/* ===========================================================
+   BLOCO 55
+   NAVEGAÇÃO POR TOUCHPAD E TECLADO
+   Rolagem de dois dedos = mover; pinça/Ctrl+rolar = zoom;
+   Espaço+arrastar = mover; setas, Enter/F2, Menu, +/-.
+   =========================================================== */
+
+const NAVK={space:false,padAt:0,lastNudge:0,gs:null};
+
+if(!SETTINGS.nav) SETTINGS.nav='auto';           /* auto | mouse | pad */
+
+if(typeof CFG_DEFAULTS!=='undefined') CFG_DEFAULTS.nav='auto';
+
+/* ===========================================================
+   55.1 ZOOM E ROLAGEM
+   =========================================================== */
+
+function navZoomAt(clientX,clientY,nz){
+
+ const r=svg.getBoundingClientRect();
+
+ const mx=clientX-r.left;
+
+ const my=clientY-r.top;
+
+ nz=Math.max(UI.zoomMin,Math.min(UI.zoomMax,nz));
+
+ panX=mx-(mx-panX)*(nz/zoom);
+
+ panY=my-(my-panY)*(nz/zoom);
+
+ zoom=nz;
+
+ applyView();
+
+}
+
+function navPadHint(){
+
+ try{
+
+  if(localStorage.getItem('nav_hint')) return;
+
+  localStorage.setItem('nav_hint','1');
+
+  toast('Touchpad detectado: dois dedos movem, pinça dá zoom. Ajuste em Configurações › Navegação.');
+
+ }catch(e){}
+
+}
+
+/* decide o que uma rotação da roda/touchpad significa */
+
+function navWheelKind(e){
+
+ if(e.ctrlKey) return 'zoomSmooth';                 /* pinça ou Ctrl+rolar */
+
+ const m=SETTINGS.nav;
+
+ if(m==='pad') return 'pan';
+
+ if(m==='mouse') return e.shiftKey ? 'pan' : 'zoom';
+
+ /* automático: touchpad envia valores pequenos, fracionados ou com deltaX */
+
+ const mouseX=Number.isInteger(e.deltaX) && Math.abs(e.deltaX)>=100 && e.deltaY===0;
+
+ const pad=e.deltaMode===0 && (
+
+  (e.deltaX!==0 && !mouseX) ||
+
+  !Number.isInteger(e.deltaY) ||
+
+  (e.deltaY!==0 && Math.abs(e.deltaY)<30)
+
+ );
+
+ if(pad){ NAVK.padAt=e.timeStamp; navPadHint(); }
+
+ if(NAVK.padAt && e.timeStamp-NAVK.padAt<300) return 'pan';
+
+ return e.shiftKey ? 'pan' : 'zoom';
+
+}
+
+/* captura antes do tratamento antigo do Bloco 26.2 (que passa a não rodar) */
+
+document.addEventListener('wheel',e=>{
+
+ if(!(e.target.closest && e.target.closest('#svg'))) return;
+
+ e.preventDefault();
+
+ e.stopPropagation();
+
+ hideTip();
+
+ clearTimeout(tipTimer);
+
+ const kind=navWheelKind(e);
+
+ const k=e.deltaMode===1 ? 16 : 1;
+
+ if(kind==='pan'){
+
+  let dx=e.deltaX*k;
+
+  let dy=e.deltaY*k;
+
+  if(e.shiftKey && dx===0){ dx=dy; dy=0; }
+
+  panX-=dx;
+
+  panY-=dy;
+
+  applyView();
+
+ }
+ else if(kind==='zoomSmooth'){
+
+  const d=Math.max(-30,Math.min(30,e.deltaY*k));
+
+  navZoomAt(e.clientX,e.clientY,zoom*Math.exp(-d*0.012));
+
+ }
+ else{
+
+  navZoomAt(e.clientX,e.clientY,zoom*(e.deltaY>0 ? 0.9 : 1.1));
+
+ }
+
+},{passive:false,capture:true});
+
+/* pinça no Safari (macOS) usa eventos de "gesto" */
+
+svg.addEventListener('gesturestart',e=>{
+
+ e.preventDefault();
+
+ NAVK.gs={z:zoom};
+
+},{passive:false});
+
+svg.addEventListener('gesturechange',e=>{
+
+ e.preventDefault();
+
+ if(NAVK.gs) navZoomAt(e.clientX,e.clientY,NAVK.gs.z*e.scale);
+
+},{passive:false});
+
+svg.addEventListener('gestureend',e=>{
+
+ e.preventDefault();
+
+ NAVK.gs=null;
+
+},{passive:false});
+
+/* ===========================================================
+   55.2 MOVER A VISTA SEM O BOTÃO DO MEIO
+   Espaço+arrastar (sempre) e arrastar em área vazia (Operação)
+   =========================================================== */
+
+function navCursor(){
+
+ svg.style.cursor=NAVK.space ? 'grab' : (tool==='link' && linkFrom ? 'crosshair' : '');
+
+}
+
+document.addEventListener('mousedown',e=>{
+
+ if(e.button!==0 || barMenuId) return;
+
+ if(!(e.target.closest && e.target.closest('#svg'))) return;
+
+ const emptyInOp=mode==='op' && !e.target.closest('[data-id]');
+
+ if(!NAVK.space && !emptyInOp) return;
+
+ e.preventDefault();
+
+ e.stopPropagation();
+
+ hideTip();
+
+ startPan(e);
+
+ svg.style.cursor='grabbing';
+
+},true);
+
+window.addEventListener('mouseup',navCursor);
+
+/* ===========================================================
+   55.3 TECLADO
+   =========================================================== */
+
+function navModalOpen(){
+
+ return ['libModal','adminPanel','helpModal','cfgModal']
+
+  .some(id=>$(id)?.classList.contains('show'))
+
+  || $('configPanel')?.style.display==='block'
+
+  || !!barMenuId;
+
+}
+
+function navTyping(){
+
+ const a=document.activeElement;
+
+ return !!a && (['INPUT','TEXTAREA','SELECT'].includes(a.tagName) || a.isContentEditable);
+
+}
+
+/* posição do equipamento na tela */
+
+function navScreen(node){
+
+ const r=svg.getBoundingClientRect();
+
+ return {x:r.left+panX+node.x*zoom,y:r.top+panY+node.y*zoom};
+
+}
+
+/* move a seleção (agrupa vários toques seguidos em um único "desfazer") */
+
+function navNudge(dx,dy){
+
+ const ids=multiSel.length ? [...multiSel] : (sel ? [sel] : []);
+
+ if(!ids.length && !selPts.length) return false;
+
+ const now=Date.now();
+
+ if(now-NAVK.lastNudge>700) push();
+
+ NAVK.lastNudge=now;
+
+ ids.forEach(id=>{
+
+  const n=byId(id);
+
+  if(n){ n.x+=dx; n.y+=dy; }
+
+ });
+
+ selPts.forEach(sp=>{ sp.point.x+=dx; sp.point.y+=dy; });
+
+ redraw();
+
+ return true;
+
+}
+
+window.addEventListener('keydown',e=>{
+
+ if(e.ctrlKey || e.metaKey || e.altKey) return;
+
+ if(navTyping() || navModalOpen()) return;
+
+ const btn=document.activeElement?.tagName==='BUTTON';
+
+ /* Espaço: segura para mover a vista */
+
+ if(e.code==='Space'){
+
+  e.preventDefault();
+
+  if(btn) document.activeElement.blur();
+
+  if(!NAVK.space){ NAVK.space=true; navCursor(); }
+
+  return;
+
+ }
+
+ /* setas: mover seleção (Edição) ou a vista */
+
+ if(e.key.startsWith('Arrow')){
+
+  e.preventDefault();
+
+  const big=e.shiftKey;
+
+  const dx=e.key==='ArrowLeft' ? -1 : e.key==='ArrowRight' ? 1 : 0;
+
+  const dy=e.key==='ArrowUp' ? -1 : e.key==='ArrowDown' ? 1 : 0;
+
+  if(mode==='edit' && navNudge(dx*(big ? 50 : 10),dy*(big ? 50 : 10))) return;
+
+  const s=big ? 200 : 60;
+
+  panX-=dx*s;
+
+  panY-=dy*s;
+
+  applyView();
+
+  return;
+
+ }
+
+ /* zoom pelo teclado */
+
+ if(e.key==='+' || e.key==='='){ const r=svg.getBoundingClientRect(); navZoomAt(r.left+r.width/2,r.top+r.height/2,zoom*1.2); return; }
+
+ if(e.key==='-' || e.key==='_'){ const r=svg.getBoundingClientRect(); navZoomAt(r.left+r.width/2,r.top+r.height/2,zoom/1.2); return; }
+
+ if(e.key==='0'){ const r=svg.getBoundingClientRect(); navZoomAt(r.left+r.width/2,r.top+r.height/2,1); return; }
+
+ /* Enter / F2: editar o equipamento selecionado */
+
+ if((e.key==='F2' || (e.key==='Enter' && !btn)) && mode==='edit' && sel && !multiSel.length){
+
+  const n=byId(sel);
+
+  if(n){ e.preventDefault(); const p=navScreen(n); openEdit(n.id,p.x+30,p.y); }
+
+  return;
+
+ }
+
+ /* tecla Menu / Shift+F10: menu do botão direito */
+
+ if(e.key==='ContextMenu' || (e.key==='F10' && e.shiftKey)){
+
+  e.preventDefault();
+
+  if(mode!=='edit'){ toast('Os menus ficam disponíveis no modo Edição'); return; }
+
+  const n=sel ? byId(sel) : null;
+
+  const p=n ? navScreen(n) : {x:lastMouse.x,y:lastMouse.y};
+
+  const el=document.elementFromPoint(p.x,p.y) || svg;
+
+  el.dispatchEvent(new MouseEvent('contextmenu',{
+
+   bubbles:true,cancelable:true,view:window,clientX:p.x,clientY:p.y,button:2
+
+  }));
+
+ }
+
+});
+
+window.addEventListener('keyup',e=>{
+
+ if(e.code==='Space'){ NAVK.space=false; navCursor(); }
+
+});
+
+window.addEventListener('blur',()=>{ NAVK.space=false; navCursor(); });
+
+/* ===========================================================
+   55.4 CONFIGURAÇÕES › NAVEGAÇÃO
+   =========================================================== */
+
+(function(){
+
+ const page={
+
+  id:'navegacao',icon:'🖱',title:'Navegação',
+
+  sub:'Como o mouse e o touchpad movem e ampliam o diagrama.',
+
+  html:()=>
+
+   cfgRow('Dispositivo',
+
+    'Automático reconhece o touchpad sozinho. Se a rolagem ficar errada, escolha o dispositivo.',
+
+    `<select class="cfg-sel" data-nav>
+
+      <option value="auto"${SETTINGS.nav==='auto' ? ' selected' : ''}>Automático</option>
+
+      <option value="mouse"${SETTINGS.nav==='mouse' ? ' selected' : ''}>Mouse (roda dá zoom)</option>
+
+      <option value="pad"${SETTINGS.nav==='pad' ? ' selected' : ''}>Touchpad (rolar move a vista)</option>
+
+     </select>`)+
+
+   `<div class="cfg-note">
+
+    <b>Touchpad:</b> dois dedos movem a vista; pinça ou Ctrl+rolar dá zoom; Espaço+arrastar também move.<br>
+
+    <b>Mouse:</b> roda dá zoom; Shift+roda move; botão do meio arrasta.<br>
+
+    <b>Teclado:</b> setas movem a seleção (Shift = passo maior) ou a vista; + − 0 dão zoom; Enter/F2 edita; tecla Menu abre o menu.
+
+   </div>`
+
+ };
+
+ const i=CFG_PAGES.findIndex(p=>p.id==='exibicao');
+
+ CFG_PAGES.splice(i<0 ? CFG_PAGES.length : i+1,0,page);
+
+})();
+
+document.addEventListener('change',e=>{
+
+ if(e.target.dataset && e.target.dataset.nav!==undefined && e.target.closest('#cfgModal')){
+
+  SETTINGS.nav=e.target.value;
+
+  cfgPersist();
+
+  toast('Navegação: '+e.target.selectedOptions[0].textContent);
+
+ }
+
+});
+
+/* ===========================================================
+   55.5 AJUDA E ATUALIZAÇÕES
+   =========================================================== */
+
+HELP_PAGES.splice(
+
+ Math.max(0,HELP_PAGES.findIndex(p=>p.id==='keys'))+1,0,
+
+ {id:'touchpad',grp:'Referência',icon:'🖐',title:'Touchpad e teclado',html:()=>`
+
+  <p>O aplicativo pode ser usado só com o touchpad e o teclado.</p>
+
+  <table>
+   <tr><th>Ação</th><th>Como</th></tr>
+   <tr><td>Mover a vista</td><td>Dois dedos arrastando, ou ${hk('Espaço')} + arrastar, ou setas</td></tr>
+   <tr><td>Zoom</td><td>Pinça, ${hk('Ctrl')} + dois dedos, ou ${hk('+')} ${hk('−')}; ${hk('0')} volta a 100%</td></tr>
+   <tr><td>Manobrar chave (Operação)</td><td>Toque ou clique no equipamento</td></tr>
+   <tr><td>Mover a vista (Operação)</td><td>Arrastar em área vazia</td></tr>
+   <tr><td>Mover equipamento (Edição)</td><td>Selecione e use as setas (${hk('Shift')} = passo maior)</td></tr>
+   <tr><td>Editar propriedades (Edição)</td><td>${hk('Enter')} ou ${hk('F2')} no equipamento selecionado</td></tr>
+   <tr><td>Menu do botão direito (Edição)</td><td>Toque com dois dedos, ou tecla ${hk('Menu')} / ${hk('Shift','F10')}</td></tr>
+  </table>
+
+  <div class="help-tip">Se a rolagem de dois dedos der zoom (ou o mouse mover em vez de ampliar),
+  ajuste em <b>Configurações › Navegação</b>.</div>
+
+  <div class="help-warn">O toque com dois dedos como botão direito precisa estar ligado nas configurações do touchpad do sistema.
+  Sem ele, use a tecla Menu ou ${hk('Shift','F10')}.</div>`}
+
+);
+
+CHANGELOG[0].items.push(['novo','Navegação por touchpad e teclado: rolagem de dois dedos, pinça, Espaço+arrastar, setas e atalhos de edição.']);
 
 </script>
 
