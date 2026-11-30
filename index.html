@@ -4966,7 +4966,11 @@ function solve(){
 
   Q,
 
-  parent
+  parent,
+
+  dP:fl.DP,
+
+  dQ:fl.DQ
 
  };
 
@@ -28573,6 +28577,519 @@ document.addEventListener('click',e=>{
  cfgRenderBody();
 
 });
+
+/* ===========================================================
+   BLOCO 62
+   SETAS DE SENTIDO DO FLUXO (MW E MVAR)
+   =========================================================== */
+
+if(SETTINGS.showArrows===undefined) SETTINGS.showArrows=true;
+
+if(typeof CFG_DEFAULTS!=='undefined') CFG_DEFAULTS.showArrows=true;
+
+/* direção (vetor unitário) da ligação saindo do equipamento */
+
+function flowDirAt(l,nodeId){
+
+ const path=linkPath(l);
+
+ if(!path || path.length<2) return null;
+
+ let a;
+
+ let b;
+
+ if(l.a===nodeId){ a=path[0]; b=path[1]; }
+ else{ a=path[path.length-1]; b=path[path.length-2]; }
+
+ const dx=b.x-a.x;
+
+ const dy=b.y-a.y;
+
+ const m=Math.hypot(dx,dy);
+
+ return m>0.01 ? {x:dx/m,y:dy/m} : null;
+
+}
+
+/* ===========================================================
+   62.1 FLOWSOLVE COM SENTIDO (substitui a do Bloco 49)
+   Devolve também DP/DQ: por equipamento, o vetor do fluxo
+   que sai (ox,oy) e que entra (ix,iy).
+   =========================================================== */
+
+function flowSolve(en){
+
+ const resP={};
+
+ const resQ={};
+
+ const node={};
+
+ S.nodes.forEach(n=>{ node[n.id]=n; });
+
+ const ids=[...en].filter(id=>node[id] && conducts(node[id]));
+
+ if(!ids.length) return {P:resP,Q:resQ,DP:{},DQ:{}};
+
+ const inG=new Set(ids);
+
+ const res=n=>(n.type==='trafo' || n.type==='reactor' || n.type==='capacitor') ? 1 : 0.01;
+
+ const dP={};
+
+ const dQ={};
+
+ let any=false;
+
+ ids.forEach(id=>{
+
+  const n=node[id];
+
+  let p=0;
+
+  let q=0;
+
+  if(n.type==='load'){
+
+   p=mwOf(n);
+
+   q=p*Math.tan(Math.acos(fpOf(n)));
+
+  }
+  else if(n.type==='reactor'){
+
+   q=Math.abs(mvarOf(n));
+
+  }
+  else if(n.type==='capacitor'){
+
+   q=-Math.abs(mvarOf(n));
+
+  }
+  else if(n.type==='synccomp'){
+
+   p=Number(n.mw || 0);
+
+   q=-Number(n.mvar || 0);
+
+  }
+
+  dP[id]=p;
+
+  dQ[id]=q;
+
+  if(p || q) any=true;
+
+ });
+
+ if(!any) return {P:resP,Q:resQ,DP:{},DQ:{}};
+
+ const nb={};
+
+ ids.forEach(id=>{ nb[id]=[]; });
+
+ const edges=[];
+
+ S.links.forEach(l=>{
+
+  if(l.a===l.b || !inG.has(l.a) || !inG.has(l.b)) return;
+
+  const g=2/(res(node[l.a])+res(node[l.b]));
+
+  nb[l.a].push([l.b,g]);
+
+  nb[l.b].push([l.a,g]);
+
+  edges.push([l.a,l.b,g,l]);
+
+ });
+
+ const isSlack=id=>energized(node[id]);
+
+ const tP={};
+
+ const tQ={};
+
+ const depth={};
+
+ const seen=new Set();
+
+ ids.forEach(start=>{
+
+  if(seen.has(start)) return;
+
+  const comp=[start];
+
+  seen.add(start);
+
+  for(let i=0;i<comp.length;i++){
+
+   nb[comp[i]].forEach(([v])=>{
+
+    if(!seen.has(v)){ seen.add(v); comp.push(v); }
+
+   });
+
+  }
+
+  const q=comp.filter(isSlack);
+
+  q.forEach(id=>{ depth[id]=0; });
+
+  for(let i=0;i<q.length;i++){
+
+   nb[q[i]].forEach(([v])=>{
+
+    if(depth[v]===undefined){ depth[v]=depth[q[i]]+1; q.push(v); }
+
+   });
+
+  }
+
+  const U=comp.filter(id=>!isSlack(id));
+
+  if(!U.some(id=>dP[id] || dQ[id])) return;
+
+  const idx={};
+
+  U.forEach((id,i)=>{ idx[id]=i; });
+
+  const n=U.length;
+
+  const A=Array.from({length:n},()=>new Array(n).fill(0));
+
+  U.forEach((id,i)=>{
+
+   nb[id].forEach(([v,g])=>{
+
+    A[i][i]+=g;
+
+    if(idx[v]!==undefined) A[i][idx[v]]-=g;
+
+   });
+
+  });
+
+  const [x1,x2]=gaussSolve2(A,U.map(id=>dP[id]),U.map(id=>dQ[id]));
+
+  U.forEach((id,i)=>{ tP[id]=x1[i]; tQ[id]=x2[i]; });
+
+ });
+
+ const inn={};
+
+ const out={};
+
+ const DP={};
+
+ const DQ={};
+
+ ids.forEach(id=>{
+
+  inn[id]={p:0,q:0};
+
+  out[id]={p:0,q:0};
+
+  DP[id]={ox:0,oy:0,ix:0,iy:0};
+
+  DQ[id]={ox:0,oy:0,ix:0,iy:0};
+
+ });
+
+ /* soma o vetor do fluxo no equipamento (saindo ou entrando) */
+
+ const addDir=(D,id,l,val,isOut)=>{
+
+  if(!val) return;
+
+  const u=flowDirAt(l,id);
+
+  if(!u) return;
+
+  if(isOut){ D[id].ox+=val*u.x; D[id].oy+=val*u.y; }
+  else{ D[id].ix-=val*u.x; D[id].iy-=val*u.y; }
+
+ };
+
+ edges.forEach(([u,v,g,lk])=>{
+
+  const fP=g*((tP[v] || 0)-(tP[u] || 0));
+
+  const fQ=g*((tQ[v] || 0)-(tQ[u] || 0));
+
+  if(Math.abs(fP)<1e-9 && Math.abs(fQ)<1e-9) return;
+
+  let from=u;
+
+  let to=v;
+
+  let p;
+
+  let q;
+
+  if(Math.abs(fP)>1e-9){
+
+   if(fP>0){ p=fP; q=fQ; }
+   else{ from=v; to=u; p=-fP; q=-fQ; }
+
+  }
+  else{
+
+   if((depth[v] ?? 0)>=(depth[u] ?? 0)){ p=0; q=fQ; }
+   else{ from=v; to=u; p=0; q=-fQ; }
+
+  }
+
+  out[from].p+=p;
+
+  out[from].q+=q;
+
+  inn[to].p+=p;
+
+  inn[to].q+=q;
+
+  addDir(DP,from,lk,p,true);
+
+  addDir(DP,to,lk,p,false);
+
+  addDir(DQ,from,lk,q,true);
+
+  addDir(DQ,to,lk,q,false);
+
+ });
+
+ ids.forEach(id=>{
+
+  const i=inn[id];
+
+  const o=out[id];
+
+  if(isSlack(id)){
+
+   resP[id]=o.p-i.p;
+
+   resQ[id]=o.q-i.q;
+
+  }
+  else if(i.p>1e-9 || Math.abs(i.q)>1e-9){
+
+   resP[id]=i.p;
+
+   resQ[id]=i.q;
+
+  }
+  else{
+
+   resP[id]=o.p;
+
+   resQ[id]=o.q;
+
+  }
+
+ });
+
+ return {P:resP,Q:resQ,DP,DQ};
+
+}
+
+/* ===========================================================
+   62.2 SETA
+   =========================================================== */
+
+/* ângulo (múltiplo de 45°) do fluxo de MW ou Mvar no equipamento */
+
+function flowArrowDir(node,key){
+
+ if(!SETTINGS.showArrows) return null;
+
+ if(key!=='MW' && key!=='MVAR') return null;
+
+ if(node.type==='bus' || node.type==='junction') return null;
+
+ if(!M.en.has(node.id)) return null;
+
+ const d=key==='MW' ? M.dP : M.dQ;
+
+ const v=d && d[node.id];
+
+ if(!v) return null;
+
+ /* prefere o sentido de saída; sem saída (carga, reator), o de entrada */
+
+ let x=v.ox;
+
+ let y=v.oy;
+
+ if(Math.hypot(x,y)<1e-6){ x=v.ix; y=v.iy; }
+
+ if(Math.hypot(x,y)<1e-6) return null;
+
+ return Math.round(Math.atan2(y,x)*180/Math.PI/45)*45;
+
+}
+
+function flowArrowSVG(ax,ay,ang,size,color){
+
+ const L=Math.max(10,size*1.05);
+
+ const h=Math.max(2.5,size*0.28);
+
+ const d=`M${-L/2} 0H${L/2}M${L/2} 0L${L/2-h*1.3} ${-h}M${L/2} 0L${L/2-h*1.3} ${h}`;
+
+ return `
+ <g transform="translate(${ax},${ay}) rotate(${ang})" pointer-events="none"
+    fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="${d}" stroke="var(--bg)" stroke-width="4.2"/>
+  <path d="${d}" stroke="${color}" stroke-width="1.8"/>
+ </g>`;
+
+}
+
+/* ===========================================================
+   62.3 MEDIÇÕES COM SETAS (substitui a drawMeasurements do Bloco 59)
+   =========================================================== */
+
+function drawMeasurements(node){
+
+ if(!SETTINGS.showMeasures) return '';
+
+ const items=meas(node);
+
+ if(!items.length) return '';
+
+ const pos=getMeasurePosition(node);
+
+ if(!pos) return '';
+
+ const f=fontStyle('meas',node);
+
+ const step=Math.max(VISUAL.measureStep,Math.round(f.size*1.4));
+
+ const isT=node.type==='trafo';
+
+ const keys=measSelected(node);
+
+ const k=isT ? (items.length-2)/2 : 0;
+
+ const keyAt=i=>isT ? (i<k ? keys[i] : (i>=k+2 ? keys[i-k-2] : null)) : keys[i];
+
+ const row=(text,live,x,y,a,key)=>{
+
+  if(!text) return '';
+
+  let s=`
+  <text
+   class="t"
+   x="${x}"
+   y="${y}"
+   text-anchor="${a}"
+   font-size="${f.size}"
+   font-weight="${f.bold ? 700 : 400}"
+   pointer-events="none"
+   fill="${live ? f.color : STATUS_COLORS.zero}"
+   stroke="var(--bg)"
+   stroke-width="2.5"
+   paint-order="stroke">
+   ${text}
+  </text>`;
+
+  if(live){
+
+   const ang=flowArrowDir(node,key);
+
+   if(ang!==null){
+
+    const w=text.length*f.size*(f.bold ? 0.62 : 0.56);
+
+    const L=Math.max(10,f.size*1.05);
+
+    const gap=5;
+
+    /* seta à esquerda do texto */
+
+    const ax=a==='start' ? x-gap-L/2
+
+           : a==='end'   ? x-w-gap-L/2
+
+           : x-w/2-gap-L/2;
+
+    s+=flowArrowSVG(ax,y-f.size*0.32,ang,f.size,f.color);
+
+   }
+
+  }
+
+  return s;
+
+ };
+
+ let html='';
+
+ /* trafo abaixo/acima: AT ao lado da BT, com espaço entre elas */
+
+ if(isT && (node.measurePos==='below' || node.measurePos==='above')){
+
+  const half=Math.max(VISUAL.measureGap || 28,f.size*2.6)/2;
+
+  const y0=node.measurePos==='above' ? pos.y-(k-1)*step : pos.y;
+
+  items.slice(0,k).forEach(([t,l],i)=>{ html+=row(t,l,-half,y0+i*step,'end',keyAt(i)); });
+
+  items.slice(k+2).forEach(([t,l],i)=>{ html+=row(t,l,half,y0+i*step,'start',keyAt(k+2+i)); });
+
+  return html;
+
+ }
+
+ const y0=isT ? pos.y-(items.length*step)/2+12 : pos.y;
+
+ const anchorTxt=isT ? (pos.x>0 ? 'start' : pos.x<0 ? 'end' : 'middle') : 'middle';
+
+ items.forEach(([t,l],i)=>{ html+=row(t,l,pos.x,y0+i*step,anchorTxt,keyAt(i)); });
+
+ return html;
+
+}
+
+/* ===========================================================
+   62.4 CONFIGURAÇÕES, AJUDA E ATUALIZAÇÕES
+   =========================================================== */
+
+(function(){
+
+ const p=CFG_PAGES.find(x=>x.id==='exibicao');
+
+ if(p){
+
+  const base=p.html;
+
+  p.html=()=>base()+cfgToggle('Setas de sentido do fluxo',
+
+   'Mostra uma seta ao lado de MW e Mvar indicando para onde a potência flui. O reativo de capacitor e compensador sai do equipamento; o de reator entra.',
+
+   'data-s="showArrows"',SETTINGS.showArrows);
+
+ }
+
+ const h=HELP_PAGES.find(x=>x.id==='medicoes');
+
+ if(h){
+
+  const base=h.html;
+
+  h.html=()=>base()+`
+
+  <h3>Setas de sentido</h3>
+  <p>Ao lado de <b>MW</b> e <b>Mvar</b> aparece uma seta com o sentido do fluxo. Fontes e linhas apontam para o sistema, cargas e reatores recebem,
+  e capacitores e compensadores fornecem reativo (a seta sai do equipamento). O reativo pode ter sentido diferente do ativo.
+  Barras e pontos de conexão não têm seta. Para ocultá-las, desligue <i>Setas de sentido do fluxo</i> em Configurações › Exibição.</p>`;
+
+ }
+
+})();
+
+CHANGELOG[0].items.push(['novo','Setas de sentido do fluxo ao lado das medições de potência ativa e reativa.']);
 
 </script>
 
