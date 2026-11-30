@@ -4980,6 +4980,14 @@ function checkToggle(node){
 
  }
 
+ /* -----------------------
+    MANOBRA COM CORRENTE (BLOCO 56)
+ ----------------------- */
+
+ const li=loadInterlock(node);
+
+ if(li) return li;
+
  return null;
 
 }
@@ -25709,6 +25717,173 @@ HELP_PAGES.splice(
 );
 
 CHANGELOG[0].items.push(['novo','Navegação por touchpad e teclado: rolagem de dois dedos, pinça, Espaço+arrastar, setas e atalhos de edição.']);
+
+/* ===========================================================
+   BLOCO 56
+   INTERTRAVAMENTO DE MANOBRA COM CORRENTE
+   Abrir: bloqueia se interromper o fornecimento a algum consumo.
+   Fechar: bloqueia se energizar algum consumo que estava morto.
+   Anel/paralelo/bypass (consumo já alimentado por outro
+   caminho) é permitido.
+   =========================================================== */
+
+if(SETTINGS.loadInterlock===undefined) SETTINGS.loadInterlock=true;
+
+if(SETTINGS.interlockBreakers===undefined) SETTINGS.interlockBreakers=false;
+
+if(typeof CFG_DEFAULTS!=='undefined'){
+
+ CFG_DEFAULTS.loadInterlock=true;
+
+ CFG_DEFAULTS.interlockBreakers=false;
+
+}
+
+/* equipamento que consome (ou fornece) potência */
+
+function consumes(n){
+
+ switch(n.type){
+
+  case 'load':
+   return mwOf(n)>0;
+
+  case 'reactor':
+  case 'capacitor':
+   return Math.abs(mvarOf(n))>0;
+
+  case 'synccomp':
+   return Number(n.mw || 0)!==0 || Number(n.mvar || 0)!==0;
+
+ }
+
+ return false;
+
+}
+
+function loadInterlock(node){
+
+ if(!SETTINGS.loadInterlock) return null;
+
+ /* seccionadoras sempre; disjuntores só se a opção estiver ligada */
+
+ if(node.type==='breaker'){
+
+  if(!SETTINGS.interlockBreakers) return null;
+
+ }
+ else if(node.type!=='disc'){
+
+  return null;
+
+ }
+
+ const was=!!node.closed;
+
+ const before=solve();
+
+ node.closed=!was;
+
+ let after;
+
+ try{ after=solve(); }
+ finally{ node.closed=was; }
+
+ const cons=S.nodes.filter(consumes);
+
+ const names=list=>
+
+  list.slice(0,3).map(n=>n.name).join(', ')+(list.length>3 ? '…' : '');
+
+ /* ----- ABRIR ----- */
+
+ if(was){
+
+  const lost=cons.filter(n=>before.en.has(n.id) && !after.en.has(n.id));
+
+  if(lost.length){
+
+   return `Não é permitido abrir ${node.name} com corrente: interromperia o fornecimento de ${names(lost)} e não há outro caminho. `+
+
+    'Abra antes o disjuntor ou crie um caminho alternativo.';
+
+  }
+
+  return null;
+
+ }
+
+ /* ----- FECHAR ----- */
+
+ const gained=cons.filter(n=>!before.en.has(n.id) && after.en.has(n.id));
+
+ if(gained.length){
+
+  return `Não é permitido fechar ${node.name} com passagem de corrente: energizaria ${names(gained)}. `+
+
+   'Feche com o trecho sem carga (disjuntor aberto) ou em anel, com o outro caminho já energizado.';
+
+ }
+
+ return null;
+
+}
+
+/* ===========================================================
+   56.1 CONFIGURAÇÕES › OPERAÇÃO
+   =========================================================== */
+
+(function(){
+
+ const p=CFG_PAGES.find(x=>x.id==='operacao');
+
+ if(!p) return;
+
+ const base=p.html;
+
+ p.html=()=>
+
+  cfgToggle('Bloquear manobra com corrente',
+
+   'Seccionadora não abre se interromper o fornecimento a uma carga sem outro caminho, nem fecha se energizar uma carga. Em anel ou paralelo, a manobra é permitida.',
+
+   'data-s="loadInterlock"',SETTINGS.loadInterlock)+
+
+  cfgToggle('Aplicar também aos disjuntores',
+
+   'Disjuntores também ficam sujeitos à regra acima. Normalmente desligado, pois disjuntor é feito para manobrar com carga.',
+
+   'data-s="interlockBreakers"',SETTINGS.interlockBreakers)+
+
+  base();
+
+})();
+
+/* ===========================================================
+   56.2 AJUDA E ATUALIZAÇÕES
+   =========================================================== */
+
+(function(){
+
+ const p=HELP_PAGES.find(x=>x.id==='operacao');
+
+ if(!p) return;
+
+ const base=p.html;
+
+ p.html=()=>base()+`
+
+  <h3>Manobra com corrente</h3>
+  <ul>
+   <li><b>Abrir</b> uma seccionadora que carrega corrente é bloqueado, a menos que a carga continue alimentada por outro caminho (anel, paralelo ou bypass).</li>
+   <li><b>Fechar</b> uma seccionadora que energizaria uma carga também é bloqueado. Fechar em anel, onde os dois lados já estão energizados, é permitido.</li>
+   <li>Abrir o disjuntor antes das seccionadoras deixa o trecho sem corrente e libera as manobras.</li>
+  </ul>
+  <p>A regra pode ser desligada, ou estendida aos disjuntores, em <b>Configurações › Operação</b>.</p>`;
+
+})();
+
+CHANGELOG[0].items.push(['novo','Intertravamento de manobra com corrente: seccionadora não abre nem fecha com passagem de corrente, exceto em anel ou paralelo.']);
 
 </script>
 
