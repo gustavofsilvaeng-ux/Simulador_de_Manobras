@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "C004-se-brau",
-    "versao": 3,
+    "versao": 4,
     "nome": "SE BRAU",
     "autor": "Gustavo Silva",
     "descricao": "SE Braúnas",
@@ -20,7 +20,7 @@
     "subs": [
       {
         "id": "s1",
-        "name": "SE BARR",
+        "name": "SE BRAU",
         "nodes": [
           {
             "kv": 230,
@@ -525,12 +525,12 @@
             "kind": "box",
             "x": 400,
             "y": -70,
-            "w": 920,
-            "h": 820,
             "text": "",
             "size": 12,
             "color": null,
             "bold": false,
+            "w": 920,
+            "h": 820,
             "style": "dash",
             "lw": 2,
             "fill": null
