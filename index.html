@@ -6979,29 +6979,21 @@ function drawMeasurements(node){
 
  if(!pos) return '';
 
- const isT=node.type==='trafo';
-
  const step=VISUAL.measureStep;
 
- const y0=isT ? pos.y-(items.length*step)/2+12 : pos.y;
+ const isT=node.type==='trafo';
 
- const anchorTxt=isT
+ /* uma linha de medição */
 
-  ? (pos.x>0 ? 'start' : pos.x<0 ? 'end' : 'middle')
+ const row=(text,live,x,y,anchorTxt)=>{
 
-  : 'middle';
+  if(!text) return '';
 
- let html='';
-
- items.forEach(([text,live],index)=>{
-
-  if(!text) return;
-
-  html+=`
+  return `
   <text
    class="t"
-   x="${pos.x}"
-   y="${y0+index*step}"
+   x="${x}"
+   y="${y}"
    text-anchor="${anchorTxt}"
    font-size="11"
    pointer-events="none"
@@ -7011,6 +7003,54 @@ function drawMeasurements(node){
    paint-order="stroke">
    ${text}
   </text>`;
+
+ };
+
+ let html='';
+
+ /* ----- TRANSFORMADOR ABAIXO/ACIMA: AT ao lado da BT ----- */
+
+ if(isT && (node.measurePos==='below' || node.measurePos==='above')){
+
+  /* items = [linhas AT] + 2 vazias + [linhas BT] */
+
+  const k=(items.length-2)/2;
+
+  const half=(VISUAL.measureGap || 28)/2;   /* metade do espaço entre os blocos */
+
+  /* acima: o bloco cresce para cima, para não cobrir o símbolo */
+
+  const y0=node.measurePos==='above' ? pos.y-(k-1)*step : pos.y;
+
+  items.slice(0,k).forEach(([t,l],i)=>{
+
+   html+=row(t,l,-half,y0+i*step,'end');
+
+  });
+
+  items.slice(k+2).forEach(([t,l],i)=>{
+
+   html+=row(t,l,half,y0+i*step,'start');
+
+  });
+
+  return html;
+
+ }
+
+ /* ----- DEMAIS CASOS: empilhado ----- */
+
+ const y0=isT ? pos.y-(items.length*step)/2+12 : pos.y;
+
+ const anchorTxt=isT
+
+  ? (pos.x>0 ? 'start' : pos.x<0 ? 'end' : 'middle')
+
+  : 'middle';
+
+ items.forEach(([t,l],i)=>{
+
+  html+=row(t,l,pos.x,y0+i*step,anchorTxt);
 
  });
 
