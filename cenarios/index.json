@@ -1,8 +1,8 @@
 {
   "versao": 1,
   "atualizado": "2026-11-30",
-  "total": 5,
-  "publicos": 5,
+  "total": 4,
+  "publicos": 4,
   "cenarios": [
     {
       "id": "C003-trafo-at-anel-bt-simples",
@@ -22,27 +22,6 @@
       "dificuldade": 3,
       "tensao": 345,
       "equipamentos": 7,
-      "versao": 1,
-      "treinamento": true,
-      "rascunho": false
-    },
-    {
-      "id": "C006-linha-bypass-disjuntor",
-      "arquivo": "linha/C006-linha-bypass-disjuntor.json",
-      "nome": "Linha: bypass do disjuntor",
-      "categoria": "Linha",
-      "descricao": "Isole o disjuntor 1K4 usando a seccionadora de bypass 1K6. A linha LT-01 não pode ser desenergizada. Treine intertravamentos e bypass de conjunto SC–DJ–SC.",
-      "autor": "",
-      "tags": [
-        "linha",
-        "bypass",
-        "disjuntor",
-        "intertravamento",
-        "avancado"
-      ],
-      "dificuldade": 4,
-      "tensao": 138,
-      "equipamentos": 10,
       "versao": 1,
       "treinamento": true,
       "rascunho": false
