@@ -1,8 +1,8 @@
 {
   "versao": 1,
   "atualizado": "2026-11-30",
-  "total": 7,
-  "publicos": 7,
+  "total": 6,
+  "publicos": 6,
   "cenarios": [
     {
       "id": "C002-linha-desligar-manutencao",
@@ -124,21 +124,6 @@
       "tensao": 138,
       "equipamentos": 49,
       "versao": 3,
-      "treinamento": false,
-      "rascunho": false
-    },
-    {
-      "id": "teste-linha-bay",
-      "arquivo": "linha/C001-linha-bay-energizar.json",
-      "nome": "teste-linha-bay",
-      "categoria": "Geral",
-      "descricao": "",
-      "autor": "",
-      "tags": [],
-      "dificuldade": 1,
-      "tensao": null,
-      "equipamentos": 5,
-      "versao": 1,
       "treinamento": false,
       "rascunho": false
     }
