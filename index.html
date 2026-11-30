@@ -13313,6 +13313,33 @@ function createExampleScenario(){
 
 }
 
+async function loadInitialDiagram(){
+
+ try{
+
+  const data=await libFetchJSON('inicial.json?v='+Date.now(),true);
+
+  const r=validateProject(data);
+
+  if(r.errors.length){ console.warn('inicial.json inválido:',r.errors); return false; }
+
+  libForget();
+
+  setProject(r.project);
+
+  return true;
+
+ }
+ catch(e){
+
+  console.warn('inicial.json não carregado:',e);
+
+  return false;
+
+ }
+
+}
+
 /* ===========================================================
    29.5 PÓS-CARREGAMENTO
    =========================================================== */
@@ -13393,21 +13420,13 @@ function startup(){
      CENÁRIO EXEMPLO
   ---------------------------------- */
 
-  if(
+  if(!S || !S.nodes || !S.nodes.length){
 
-   !S
+   loadInitialDiagram().then(ok=>{
 
-   ||
+    if(!ok) createExampleScenario();   /* plano B: exemplo embutido */
 
-   !S.nodes
-
-   ||
-
-   !S.nodes.length
-
-  ){
-
-   createExampleScenario();
+   });
 
   }
 
@@ -25884,6 +25903,260 @@ function loadInterlock(node){
 })();
 
 CHANGELOG[0].items.push(['novo','Intertravamento de manobra com corrente: seccionadora não abre nem fecha com passagem de corrente, exceto em anel ou paralelo.']);
+
+/* ===========================================================
+   BLOCO 57
+   DIAGRAMA INICIAL (EDITÁVEL PELO ADMINISTRADOR)
+   Arquivo: inicial.json na raiz do repositório.
+   =========================================================== */
+
+const INITIAL_FILE='inicial.json';
+
+/* ===========================================================
+   57.1 DEFINIR / VER / REMOVER (ADMIN)
+   =========================================================== */
+
+async function admSetInitial(){
+
+ if(!admIsLogged()){ adminLogin(); return; }
+
+ saveView();
+
+ P.subs[P.cur]=S;
+
+ const result=validateProject(P);
+
+ if(result.errors.length){
+
+  alert('O diagrama atual tem erros:\n\n'+result.errors.slice(0,5).join('\n'));
+
+  return;
+
+ }
+
+ const eq=P.subs.reduce((s,x)=>s+x.nodes.length,0);
+
+ if(!eq){ toast('O diagrama está vazio'); return; }
+
+ const avisos=result.warnings.length
+
+  ? `\n${result.warnings.length} aviso(s) de validação.\n`
+
+  : '';
+
+ if(!confirm(
+
+  'Definir o diagrama que está na tela como o diagrama INICIAL do aplicativo?\n\n'+
+
+  `${eq} equipamento(s).${avisos}\n`+
+
+  'Será gravado o estado ATUAL das chaves. Quem abrir o aplicativo sem projeto salvo verá este diagrama.'
+
+ )) return;
+
+ toast('⏳ Gravando diagrama inicial...');
+
+ try{
+
+  const doc={
+
+   app:APP_INFO.name,
+
+   tipo:'diagrama-inicial',
+
+   atualizadoEm:new Date().toISOString(),
+
+   project:clone(P)
+
+  };
+
+  await admWriteFile(INITIAL_FILE,JSON.stringify(doc,null,2)+'\n');
+
+  toast('Diagrama inicial atualizado');
+
+  admClosePanel();
+
+ }
+ catch(err){
+
+  console.error(err);
+
+  toast('Erro ao gravar (ver console)');
+
+ }
+
+}
+
+async function admViewInitial(){
+
+ if(!admIsLogged()){ adminLogin(); return; }
+
+ if(libDirty() &&
+
+    !confirm('Carregar o diagrama inicial substitui o projeto atual.\nAlterações não salvas serão perdidas.\n\nContinuar?'))
+  return;
+
+ toast('⏳ Lendo diagrama inicial...');
+
+ try{
+
+  /* lê direto do repositório: sem esperar o GitHub Pages */
+
+  const data=await admReadFile(INITIAL_FILE);
+
+  const r=validateProject(data);
+
+  if(r.errors.length){ alert('inicial.json inválido:\n\n'+r.errors.slice(0,5).join('\n')); return; }
+
+  libForget();
+
+  setProject(r.project);
+
+  admClosePanel();
+
+  toast('Diagrama inicial carregado');
+
+ }
+ catch(err){
+
+  console.error(err);
+
+  toast(/404/.test(err.message)
+
+   ? 'Ainda não há diagrama inicial definido'
+
+   : 'Erro ao ler (ver console)');
+
+ }
+
+}
+
+async function admRemoveInitial(){
+
+ if(!admIsLogged()){ adminLogin(); return; }
+
+ if(!confirm('Remover o diagrama inicial?\n\nO aplicativo voltará a abrir com o exemplo embutido.')) return;
+
+ try{
+
+  await admDeleteFile(INITIAL_FILE);
+
+  toast('Diagrama inicial removido');
+
+  admClosePanel();
+
+ }
+ catch(err){
+
+  console.error(err);
+
+  toast(/404/.test(err.message)
+
+   ? 'Não há diagrama inicial para remover'
+
+   : 'Erro ao remover (ver console)');
+
+ }
+
+}
+
+/* ===========================================================
+   57.2 MENU DO ADMINISTRADOR (substitui o do Bloco 48)
+   =========================================================== */
+
+function admShowMenu(){
+
+ const p=$('adminPanel') || createAdminPanel();
+
+ p.querySelector('.adm-body').innerHTML=`
+
+ <p style="font-size:13px;margin:0 0 16px;line-height:1.5">
+  Conectado como <b>${esc(ADMIN.user.name)}</b> (${esc(ADMIN.user.login)})
+  em <code>${esc(ADMIN.user.repo)}</code>.
+ </p>
+
+ <button type="button" class="adm-choice" onclick="admNewScenario()">
+  ➕ Novo cenário
+  <small>Monta um diagrama do zero ou publica o que está na tela.</small>
+ </button>
+
+ <button type="button" class="adm-choice" onclick="admSetInitial()">
+  🏁 Definir diagrama atual como inicial
+  <small>O que estiver na tela passa a ser o diagrama que o aplicativo abre para quem não tem projeto salvo.</small>
+ </button>
+
+ <button type="button" class="adm-choice" onclick="admViewInitial()">
+  👁 Ver diagrama inicial
+  <small>Carrega na tela o diagrama inicial gravado no repositório.</small>
+ </button>
+
+ <button type="button" class="adm-choice" onclick="admRemoveInitial()">
+  🗑 Remover diagrama inicial
+  <small>O aplicativo volta a abrir com o exemplo embutido.</small>
+ </button>
+
+ <button type="button" class="adm-choice" onclick="admRebuildIndex()">
+  🔄 Reconstruir índice
+  <small>Refaz a lista da biblioteca a partir dos arquivos do repositório.</small>
+ </button>
+
+ <button type="button" class="adm-choice" onclick="adminLogout()">
+  🚪 Sair
+ </button>
+
+ `;
+
+ p.querySelector('.adm-foot').innerHTML='<button type="button" onclick="admClosePanel()">Fechar</button>';
+
+ p.classList.add('show');
+
+}
+
+/* ===========================================================
+   57.3 NOVO PROJETO A PARTIR DO DIAGRAMA INICIAL (todos)
+   =========================================================== */
+
+async function newProjectFromInitial(){
+
+ if(libDirty() &&
+
+    !confirm('Começar um novo projeto descarta o diagrama atual.\nAlterações não salvas serão perdidas.\n\nContinuar?'))
+  return;
+
+ const ok=await loadInitialDiagram();
+
+ if(!ok){
+
+  libForget();
+
+  setProject({cur:0,subs:[{name:'Subestação 1',nodes:[],links:[]}]});
+
+  createExampleScenario();
+
+ }
+
+ setMode('op');
+
+ toast('Novo projeto iniciado');
+
+}
+
+BAR_ACTIONS.newProject={
+
+ icon:'🆕',label:'Novo projeto (diagrama inicial)',
+
+ desc:'Recomeça do diagrama inicial do aplicativo, descartando o diagrama atual.',
+
+ run:()=>newProjectFromInitial()
+
+};
+
+if(!BAR_MENUS.file.items.includes('newProject'))
+
+ BAR_MENUS.file.items.splice(3,0,'newProject');
+
+CHANGELOG[0].items.push(['novo','Diagrama inicial definido pelo administrador, e comando Novo projeto no menu Arquivo.']);
+
 
 </script>
 
