@@ -28362,7 +28362,217 @@ if(!BAR_MENUS.tools.items.includes('addText')) BAR_MENUS.tools.items.push(null,'
 
 CHANGELOG[0].items.push(['novo','Textos livres e caixas limitadoras no diagrama, e configuração de fonte (tamanho, cor e negrito) das medições e dos nomes.']);
 
+/* ===========================================================
+   BLOCO 61
+   FONTES: CONFIGURAÇÃO GLOBAL VALE PARA TODOS OS EQUIPAMENTOS
+   E CORES PADRÃO EDITÁVEIS POR TEMA
+   =========================================================== */
 
+const TXT_THEME_DEF={
+
+ meas:{dark:'#8d99a3',light:'#455a64'},
+
+ name:{dark:'#ffffff',light:'#212121'}
+
+};
+
+if(!SETTINGS.txtTheme) SETTINGS.txtTheme={};
+
+if(typeof CFG_DEFAULTS!=='undefined') CFG_DEFAULTS.txtTheme={};
+
+/* cor padrão (automática) do tipo de texto no tema atual */
+
+function txtThemeColor(kind){
+
+ const th=currentTheme();
+
+ const own=fontSafe(SETTINGS.txtTheme && SETTINGS.txtTheme[kind] && SETTINGS.txtTheme[kind][th]);
+
+ return own || TXT_THEME_DEF[kind][th];
+
+}
+
+/* prioridade: fonte do equipamento > configuração > padrão do tema */
+
+fontStyle=function(kind,node){
+
+ const g=Object.assign({},TXT_DEF[kind],SETTINGS.txt && SETTINGS.txt[kind]);
+
+ const o=(kind==='meas' && node && node.mfont && typeof node.mfont==='object')
+
+  ? node.mfont : {};
+
+ const col=fontSafe(o.color) || fontSafe(g.color) || txtThemeColor(kind);
+
+ return {
+
+  size:fontSizeN(o.size,fontSizeN(g.size,TXT_DEF[kind].size)),
+
+  color:col,
+
+  bold:o.bold!==undefined ? !!o.bold : !!g.bold,
+
+  hex:col
+
+ };
+
+};
+
+/* alterar o padrão remove o ajuste individual dessa propriedade em todos os equipamentos */
+
+txSet=function(path,val){
+
+ const [k,p]=path.split('.');
+
+ SETTINGS.txt=SETTINGS.txt || clone(TXT_DEF);
+
+ SETTINGS.txt[k]=Object.assign({},TXT_DEF[k],SETTINGS.txt[k]);
+
+ SETTINGS.txt[k][p]=val;
+
+ if(k==='meas'){
+
+  P.subs.forEach(s=>s.nodes.forEach(n=>{
+
+   if(n.mfont && typeof n.mfont==='object'){
+
+    delete n.mfont[p];
+
+    if(!Object.keys(n.mfont).length) delete n.mfont;
+
+   }
+
+  }));
+
+ }
+
+ cfgPersist();
+
+ redraw();
+
+};
+
+/* ---------- Configurações › Textos ---------- */
+
+function txFactoryAll(){
+
+ if(!confirm('Restaurar fontes e cores de fábrica das medições e dos nomes?\n\nOs ajustes individuais dos equipamentos também serão removidos.')) return;
+
+ SETTINGS.txt=clone(TXT_DEF);
+
+ SETTINGS.txtTheme={};
+
+ P.subs.forEach(s=>s.nodes.forEach(n=>{ delete n.mfont; }));
+
+ cfgPersist();
+
+ redraw();
+
+ cfgRenderBody();
+
+ toast('Fontes de fábrica restauradas');
+
+}
+
+(function(){
+
+ const p=CFG_PAGES.find(x=>x.id==='textos');
+
+ if(!p) return;
+
+ p.sub='Fonte das medições e dos nomes. As alterações valem para todos os equipamentos.';
+
+ p.html=()=>{
+
+  const kinds=[['meas','Medições'],['name','Nomes dos equipamentos']];
+
+  return kinds.map(([k,title])=>{
+
+   const f=fontStyle(k,null);
+
+   const tc=th=>fontSafe(SETTINGS.txtTheme && SETTINGS.txtTheme[k] && SETTINGS.txtTheme[k][th]) || TXT_THEME_DEF[k][th];
+
+   return `<h3 style="margin:16px 0 8px;font-size:14px">${title}</h3>`+
+
+    cfgRow('Tamanho','Em pixels (6 a 48).',
+
+     `<input type="number" class="cfg-num" min="6" max="48" step="1" data-tx="${k}.size" value="${f.size}">`)+
+
+    cfgRow('Cor','Vale para todos os equipamentos. “Automática” volta à cor padrão do tema.',
+
+     `<input type="color" class="vl-color" data-tx="${k}.color" value="${f.hex}"> `+
+
+     `<button type="button" class="cfg-btn" data-txdef="${k}.color">Automática</button>`)+
+
+    cfgToggle('Negrito','','data-tx="'+k+'.bold"',f.bold)+
+
+    cfgRow('Cor automática no tema escuro','Usada quando nenhuma cor está definida acima.',
+
+     `<input type="color" class="vl-color" data-tt="${k}.dark" value="${tc('dark')}"> `+
+
+     `<button type="button" class="cfg-btn" data-ttdef="${k}.dark">Original</button>`,'sm')+
+
+    cfgRow('Cor automática no tema claro','',
+
+     `<input type="color" class="vl-color" data-tt="${k}.light" value="${tc('light')}"> `+
+
+     `<button type="button" class="cfg-btn" data-ttdef="${k}.light">Original</button>`,'sm');
+
+  }).join('')+
+
+  cfgRow('Restaurar fontes de fábrica','Volta tamanho, cor e negrito ao original e remove os ajustes individuais.',
+
+   '<button type="button" class="cfg-btn" data-txact="factory2">Restaurar</button>')+
+
+  `<div class="cfg-note">✔ Tudo é salvo automaticamente neste navegador. Depois de mudar o padrão, você ainda pode ajustar um equipamento específico no painel de edição (duplo clique no modo Edição); uma nova alteração aqui volta a valer para todos.</div>`;
+
+ };
+
+})();
+
+/* cores automáticas por tema */
+
+document.addEventListener('input',e=>{
+
+ const t=e.target;
+
+ if(!t.dataset || t.dataset.tt===undefined || !t.closest('#cfgModal')) return;
+
+ const [k,th]=t.dataset.tt.split('.');
+
+ const c=fontSafe(t.value);
+
+ if(!c) return;
+
+ SETTINGS.txtTheme=SETTINGS.txtTheme || {};
+
+ SETTINGS.txtTheme[k]=Object.assign({},SETTINGS.txtTheme[k],{[th]:c});
+
+ cfgPersist();
+
+ redraw();
+
+});
+
+document.addEventListener('click',e=>{
+
+ const b=e.target.closest && e.target.closest('[data-ttdef],[data-txact="factory2"]');
+
+ if(!b || !b.closest('#cfgModal')) return;
+
+ if(b.dataset.txact==='factory2'){ txFactoryAll(); return; }
+
+ const [k,th]=b.dataset.ttdef.split('.');
+
+ if(SETTINGS.txtTheme && SETTINGS.txtTheme[k]) delete SETTINGS.txtTheme[k][th];
+
+ cfgPersist();
+
+ redraw();
+
+ cfgRenderBody();
+
+});
 
 </script>
 
