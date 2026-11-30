@@ -2151,6 +2151,67 @@ html,body{ overscroll-behavior:none; }   /* evita "voltar página" com o gesto d
 #propPanel button:hover{ filter:brightness(1.15); }
 #propPanel button.primary{ background:#1976d2; border-color:#1976d2; color:#fff; }
 
+/* ===========================================================
+   2.30 TEXTOS, FONTES E CAIXAS DO DIAGRAMA
+   =========================================================== */
+
+#cfgModal .cfg-num{
+ width:80px; background:var(--panel); color:var(--txt);
+ border:1px solid var(--line); border-radius:6px;
+ padding:7px 8px; font-size:14px;
+}
+
+#notePanel{
+ position:fixed; display:none; width:270px;
+ max-height:calc(100vh - 16px); overflow-y:auto;
+ background:var(--panel); color:var(--txt);
+ border:1px solid var(--line); border-radius:8px;
+ padding:10px; z-index:40; box-shadow:var(--shadow);
+ font-size:13px;
+}
+#notePanel label{ display:flex; flex-direction:column; gap:2px; margin-top:8px; }
+#notePanel label.row{ flex-direction:row; align-items:center; gap:6px; }
+#notePanel input[type=text],
+#notePanel input[type=number],
+#notePanel textarea,
+#notePanel select{
+ background:var(--bg); color:var(--txt);
+ border:1px solid var(--line); border-radius:4px;
+ padding:5px; font:13px system-ui,sans-serif; width:100%;
+}
+#notePanel textarea{ min-height:72px; resize:vertical; }
+#notePanel input[type=number]{ width:90px; }
+#notePanel input[type=color]{ width:100%; height:30px; padding:1px; }
+#notePanel .btns{ display:flex; gap:6px; margin-top:10px; }
+#notePanel button{
+ flex:1; background:var(--bar); color:var(--txt);
+ border:1px solid var(--line); border-radius:4px;
+ padding:6px 8px; cursor:pointer; font-size:12px;
+}
+#notePanel button.dng{ color:#ff8a80; }
+#notePanel .ncol{ display:flex; gap:6px; align-items:center; }
+#notePanel .ncol button{ flex:none; }
+
+@media (pointer:coarse){
+ [data-nh]{
+  transform-box:fill-box;
+  transform-origin:center;
+  transform:scale(1.8);
+ }
+ #notePanel input,
+ #notePanel select,
+ #notePanel textarea{ font-size:16px; }
+}
+
+@media (max-width:700px){
+ #notePanel{
+  left:0 !important; right:0 !important;
+  top:auto !important; bottom:0 !important;
+  width:100%; max-height:55vh;
+  border-radius:12px 12px 0 0;
+ }
+}
+
 </style>
 
 </head>
@@ -25094,7 +25155,7 @@ svg.addEventListener('pointermove',e=>{
 
   const onObj=mode==='edit' && el && el.closest &&
 
-   el.closest('[data-id],[data-port],[data-handle],[data-point]');
+   el.closest('[data-id],[data-port],[data-handle],[data-point],[data-nid],[data-nh]');
 
   /* Edição: arrastar objeto (ou desenhar caixa, no modo seleção); resto: mover a vista */
 
@@ -26905,6 +26966,1403 @@ BAR_ACTIONS.sendProposal={
 })();
 
 CHANGELOG[0].items.push(['novo','Propostas de cenário: qualquer usuário pode enviar um diagrama para revisão por e-mail ou arquivo, e o administrador importa, revisa e publica.']);
+
+/* ===========================================================
+   BLOCO 59
+   FONTES DAS MEDIDAS/NOMES, CAIXAS LIMITADORAS E TEXTOS
+   =========================================================== */
+
+/* ===========================================================
+   59.1 FONTES (globais e por equipamento)
+   =========================================================== */
+
+const TXT_DEF={
+
+ meas:{size:11,color:null,bold:false},
+
+ name:{size:12,color:null,bold:false}
+
+};
+
+if(typeof CFG_DEFAULTS!=='undefined') CFG_DEFAULTS.txt=clone(TXT_DEF);
+
+if(!SETTINGS.txt) SETTINGS.txt=clone(TXT_DEF);
+
+/* só aceita #rrggbb (o valor vai para atributos SVG) */
+
+function fontSafe(c){
+
+ return (typeof c==='string' && /^#[0-9a-f]{6}$/i.test(c.trim()))
+
+  ? c.trim().toLowerCase()
+
+  : null;
+
+}
+
+function fontSizeN(v,def){
+
+ v=Number(v);
+
+ return (v>=6 && v<=96) ? v : def;
+
+}
+
+function cssHex(name,fb){
+
+ const v=getComputedStyle(document.body).getPropertyValue(name).trim();
+
+ return /^#[0-9a-f]{6}$/i.test(v) ? v : fb;
+
+}
+
+/* kind: 'meas' | 'name'. node.mfont (opcional) sobrepõe as medições */
+
+function fontStyle(kind,node){
+
+ const g=Object.assign({},TXT_DEF[kind],SETTINGS.txt && SETTINGS.txt[kind]);
+
+ const o=(kind==='meas' && node && node.mfont && typeof node.mfont==='object')
+
+  ? node.mfont : {};
+
+ const col=fontSafe(o.color) || fontSafe(g.color);
+
+ return {
+
+  size:fontSizeN(o.size,fontSizeN(g.size,TXT_DEF[kind].size)),
+
+  color:col || (kind==='meas' ? 'var(--diagramMeasure)' : 'var(--diagramText)'),
+
+  bold:o.bold!==undefined ? !!o.bold : !!g.bold,
+
+  hex:col || cssHex(kind==='meas' ? '--diagramMeasure' : '--diagramText','#9aa5ad')
+
+ };
+
+}
+
+function drawLabel(node){
+
+ if(!SETTINGS.showNames[node.type]) return '';
+
+ const pos=getLabelPosition(node);
+
+ if(!pos) return '';
+
+ const f=fontStyle('name',node);
+
+ return `
+ <text
+  class="t"
+  x="${pos.x}"
+  y="${pos.y}"
+  text-anchor="middle"
+  font-size="${f.size}"
+  font-weight="${f.bold ? 700 : 400}"
+  pointer-events="none"
+  fill="${f.color}"
+  stroke="var(--bg)"
+  stroke-width="3"
+  paint-order="stroke">
+  ${esc(node.name)}
+ </text>`;
+
+}
+
+function drawMeasurements(node){
+
+ if(!SETTINGS.showMeasures) return '';
+
+ const items=meas(node);
+
+ if(!items.length) return '';
+
+ const pos=getMeasurePosition(node);
+
+ if(!pos) return '';
+
+ const f=fontStyle('meas',node);
+
+ const step=Math.max(VISUAL.measureStep,Math.round(f.size*1.4));
+
+ const isT=node.type==='trafo';
+
+ const row=(text,live,x,y,a)=>{
+
+  if(!text) return '';
+
+  return `
+  <text
+   class="t"
+   x="${x}"
+   y="${y}"
+   text-anchor="${a}"
+   font-size="${f.size}"
+   font-weight="${f.bold ? 700 : 400}"
+   pointer-events="none"
+   fill="${live ? f.color : STATUS_COLORS.zero}"
+   stroke="var(--bg)"
+   stroke-width="2.5"
+   paint-order="stroke">
+   ${text}
+  </text>`;
+
+ };
+
+ let html='';
+
+ /* trafo abaixo/acima: AT ao lado da BT, com espaço entre elas */
+
+ if(isT && (node.measurePos==='below' || node.measurePos==='above')){
+
+  const k=(items.length-2)/2;
+
+  const half=Math.max(VISUAL.measureGap || 28,f.size*2.6)/2;
+
+  const y0=node.measurePos==='above' ? pos.y-(k-1)*step : pos.y;
+
+  items.slice(0,k).forEach(([t,l],i)=>{ html+=row(t,l,-half,y0+i*step,'end'); });
+
+  items.slice(k+2).forEach(([t,l],i)=>{ html+=row(t,l,half,y0+i*step,'start'); });
+
+  return html;
+
+ }
+
+ const y0=isT ? pos.y-(items.length*step)/2+12 : pos.y;
+
+ const anchorTxt=isT ? (pos.x>0 ? 'start' : pos.x<0 ? 'end' : 'middle') : 'middle';
+
+ items.forEach(([t,l],i)=>{ html+=row(t,l,pos.x,y0+i*step,anchorTxt); });
+
+ return html;
+
+}
+
+/* ---------- Configurações › Textos ---------- */
+
+function txSet(path,val){
+
+ const [k,p]=path.split('.');
+
+ SETTINGS.txt=SETTINGS.txt || clone(TXT_DEF);
+
+ SETTINGS.txt[k]=Object.assign({},TXT_DEF[k],SETTINGS.txt[k]);
+
+ SETTINGS.txt[k][p]=val;
+
+ cfgPersist();
+
+ redraw();
+
+}
+
+(function(){
+
+ const kinds=[['meas','Medições'],['name','Nomes dos equipamentos']];
+
+ const page={
+
+  id:'textos',icon:'🔤',title:'Textos',
+
+  sub:'Fonte das medições e dos nomes no diagrama.',
+
+  html:()=>
+
+   kinds.map(([k,title])=>{
+
+    const f=fontStyle(k,null);
+
+    return `<h3 style="margin:16px 0 8px;font-size:14px">${title}</h3>`+
+
+     cfgRow('Tamanho','Em pixels (6 a 48).',
+
+      `<input type="number" class="cfg-num" min="6" max="48" step="1" data-tx="$${k}.size" value="$${f.size}">`)+
+
+     cfgRow('Cor','Escolha uma cor ou volte ao padrão do tema.',
+
+      `<input type="color" class="vl-color" data-tx="$${k}.color" value="$${f.hex}"> `+
+
+      `<button type="button" class="cfg-btn" data-txdef="${k}.color">Padrão</button>`)+
+
+     cfgToggle('Negrito','','data-tx="'+k+'.bold"',f.bold);
+
+   }).join('')+
+
+   '<div class="cfg-note">Para mudar a fonte de um equipamento específico, use o painel de edição (duplo clique no modo Edição › Fonte das medições).</div>'
+
+ };
+
+ const i=CFG_PAGES.findIndex(p=>p.id==='exibicao');
+
+ CFG_PAGES.splice(i<0 ? CFG_PAGES.length : i+1,0,page);
+
+})();
+
+document.addEventListener('input',e=>{
+
+ const t=e.target;
+
+ if(!t.dataset || t.dataset.tx===undefined || !t.closest('#cfgModal')) return;
+
+ const path=t.dataset.tx;
+
+ if(t.type==='checkbox') txSet(path,t.checked);
+
+ else if(t.type==='color'){ const c=fontSafe(t.value); if(c) txSet(path,c); }
+
+ else{
+
+  const v=Number(t.value);
+
+  if(v>=6 && v<=48) txSet(path,v);
+
+ }
+
+});
+
+document.addEventListener('click',e=>{
+
+ const b=e.target.closest && e.target.closest('[data-txdef]');
+
+ if(!b || !b.closest('#cfgModal')) return;
+
+ txSet(b.dataset.txdef,null);
+
+ cfgRenderBody();
+
+});
+
+/* ---------- painel de edição do equipamento ---------- */
+
+function fontEditHTML(node){
+
+ if(node.type==='junction') return '';
+
+ const f=fontStyle('meas',node);
+
+ const lab='display:flex;flex-direction:row;align-items:center;gap:4px;margin:0;font-size:12px';
+
+ return `
+
+ <div style="margin-top:10px">
+
+  <b style="font-size:12px">Fonte das medições</b>
+
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px">
+
+   <label style="${lab}">Tamanho
+
+    <input type="number" data-f="size" min="6" max="48" style="width:60px" value="${f.size}">
+
+   </label>
+
+   <input type="color" data-f="color" value="${f.hex}" style="width:42px;height:28px;padding:1px" title="Cor">
+
+   <label style="$${lab}"><input type="checkbox" data-f="bold"$${f.bold ? ' checked' : ''}> Negrito</label>
+
+  </div>
+
+  <button type="button" data-act="fontreset" style="margin-top:6px;font-size:11px">Usar fonte padrão</button>
+
+ </div>`;
+
+}
+
+const _measEditBase=measEditHTML;
+
+measEditHTML=function(node){ return _measEditBase(node)+fontEditHTML(node); };
+
+let FONT_LAST=0;
+
+$('edit').addEventListener('input',e=>{
+
+ const k=e.target.dataset.f;
+
+ if(!k || !editId) return;
+
+ const node=byId(editId);
+
+ if(!node) return;
+
+ let v;
+
+ if(k==='bold') v=e.target.checked;
+
+ else if(k==='color') v=fontSafe(e.target.value);
+
+ else{ v=Number(e.target.value); if(!(v>=6 && v<=48)) return; }
+
+ if(v===null) return;
+
+ if(Date.now()-FONT_LAST>700) push();
+
+ FONT_LAST=Date.now();
+
+ node.mfont=node.mfont || {};
+
+ node.mfont[k]=v;
+
+ redraw();
+
+});
+
+$('edit').addEventListener('click',e=>{
+
+ if(e.target.dataset.act!=='fontreset' || !editId) return;
+
+ const node=byId(editId);
+
+ if(!node) return;
+
+ push();
+
+ delete node.mfont;
+
+ const f=fontStyle('meas',node);
+
+ const box=$('edit');
+
+ const set=(k,fn)=>{ const el=box.querySelector(`[data-f="${k}"]`); if(el) fn(el); };
+
+ set('size',el=>{ el.value=f.size; });
+
+ set('color',el=>{ el.value=f.hex; });
+
+ set('bold',el=>{ el.checked=f.bold; });
+
+ redraw();
+
+});
+
+/* ===========================================================
+   59.2 CAIXAS E TEXTOS: DADOS
+   S.notes = [{id,kind:'box'|'text',x,y,(w,h),text,size,color,bold,...}]
+   =========================================================== */
+
+const NOTE_STYLES={dash:'9 6',dot:'2 6',dashdot:'12 5 2 5',solid:''};
+
+const NOTE_STYLE_NAMES={dash:'Tracejada',dot:'Pontilhada',dashdot:'Traço e ponto',solid:'Contínua'};
+
+let NOTESEL=null;       /* anotação selecionada */
+
+let NOTEPANEL=null;     /* anotação aberta no painel */
+
+let NDRAG=null;         /* arraste em andamento */
+
+let NOTE_CLICK={id:null,t:0};
+
+let NOTE_LAST=0;
+
+function noteById(id){
+
+ return (S.notes || []).find(n=>n.id===id) || null;
+
+}
+
+function notesClean(arr){
+
+ if(!Array.isArray(arr)) return [];
+
+ const ids=new Set();
+
+ const out=[];
+
+ arr.slice(0,300).forEach(r=>{
+
+  if(!r || typeof r!=='object') return;
+
+  const kind=r.kind==='box' ? 'box' : r.kind==='text' ? 'text' : null;
+
+  if(!kind) return;
+
+  const x=Number(r.x);
+
+  const y=Number(r.y);
+
+  if(!Number.isFinite(x) || !Number.isFinite(y)) return;
+
+  const id=(impSafeId(r.id) && !ids.has(r.id)) ? r.id : uid();
+
+  ids.add(id);
+
+  const n={
+
+   id,kind,x,y,
+
+   text:String(r.text==null ? '' : r.text).slice(0,500),
+
+   size:fontSizeN(r.size,kind==='box' ? 12 : 14),
+
+   color:fontSafe(r.color),
+
+   bold:r.bold===true
+
+  };
+
+  if(kind==='box'){
+
+   n.w=Math.max(30,Number(r.w) || 240);
+
+   n.h=Math.max(30,Number(r.h) || 160);
+
+   n.style=Object.prototype.hasOwnProperty.call(NOTE_STYLES,r.style) ? r.style : 'dash';
+
+   n.lw=Math.min(8,Math.max(1,Number(r.lw) || 2));
+
+   n.fill=fontSafe(r.fill);
+
+  }
+  else{
+
+   n.align=['left','center','right'].includes(r.align) ? r.align : 'left';
+
+  }
+
+  out.push(n);
+
+ });
+
+ return out;
+
+}
+
+/* ===========================================================
+   59.3 PERSISTÊNCIA (as anotações viajam com o projeto)
+   =========================================================== */
+
+const _fixSubBase=fixSub;
+
+fixSub=function(s){
+
+ const o=_fixSubBase(s);
+
+ o.notes=notesClean(s && s.notes);
+
+ return o;
+
+};
+
+const _validateBase=validateProject;
+
+validateProject=function(raw){
+
+ const r=_validateBase(raw);
+
+ if(r.project){
+
+  let src=raw;
+
+  if(src && !Array.isArray(src.subs)){
+
+   if(src.project && Array.isArray(src.project.subs)) src=src.project;
+
+   else if(src.data && Array.isArray(src.data.subs)) src=src.data;
+
+  }
+
+  const rs=src && src.subs;
+
+  if(Array.isArray(rs)){
+
+   r.project.subs.forEach((s,i)=>{ s.notes=notesClean(rs[i] && rs[i].notes); });
+
+  }
+
+ }
+
+ return r;
+
+};
+
+/* mudar uma caixa/texto também conta como "alteração não salva" */
+
+libSig=function(subs){
+
+ return JSON.stringify((subs || []).map(s=>[s.nodes,s.links,s.notes || []]));
+
+};
+
+const _resetUIBase=resetUI;
+
+resetUI=function(){
+
+ NOTESEL=null;
+
+ NDRAG=null;
+
+ _resetUIBase();
+
+};
+
+const _closeEditBase=closeEdit;
+
+closeEdit=function(){
+
+ _closeEditBase();
+
+ noteClosePanel();
+
+};
+
+/* ===========================================================
+   59.4 DESENHO
+   =========================================================== */
+
+function noteBoxSVG(n,edit){
+
+ const c=fontSafe(n.color) || 'var(--diagramMeasure)';
+
+ const fill=fontSafe(n.fill);
+
+ const dash=NOTE_STYLES[n.style] || '';
+
+ const cap=(n.style==='dot' || n.style==='dashdot') ? 'round' : 'butt';
+
+ return `
+
+ <g data-nid="${n.id}"${edit ? '' : ' pointer-events="none"'}>
+
+  <rect
+   x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="4"
+   fill="${fill || 'none'}" fill-opacity="${fill ? 0.14 : 0}"
+   stroke="${c}" stroke-width="${n.lw}"
+   ${dash ? `stroke-dasharray="${dash}"` : ''}
+   stroke-linecap="${cap}"
+   pointer-events="none"/>
+
+  ${n.text ? `
+  <text
+   x="${n.x+8}" y="${n.y+n.size+4}"
+   font-size="${n.size}" font-weight="${n.bold ? 700 : 400}"
+   fill="${c}" stroke="var(--bg)" stroke-width="3" paint-order="stroke"
+   pointer-events="none">${esc(n.text)}</text>` : ''}
+
+  ${edit ? `
+  <rect
+   x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="4"
+   fill="none" stroke="transparent" stroke-width="14"
+   pointer-events="stroke" style="cursor:move"/>` : ''}
+
+ </g>`;
+
+}
+
+function noteHandlesSVG(n){
+
+ const pts={nw:[n.x,n.y],ne:[n.x+n.w,n.y],sw:[n.x,n.y+n.h],se:[n.x+n.w,n.y+n.h]};
+
+ const cur={nw:'nwse-resize',se:'nwse-resize',ne:'nesw-resize',sw:'nesw-resize'};
+
+ return `<g data-nid="${n.id}">`+Object.keys(pts).map(k=>`
+
+  <rect data-nh="${k}" x="${pts[k][0]-6}" y="${pts[k][1]-6}" width="12" height="12"
+   fill="#42a5f5" stroke="#ffffff" stroke-width="1.5" rx="2" style="cursor:${cur[k]}"/>`
+
+ ).join('')+'</g>';
+
+}
+
+function noteTextBox(n){
+
+ const lines=(n.text || '').split('\n');
+
+ const w=Math.max(24,Math.max(...lines.map(l=>l.length))*n.size*0.58+8);
+
+ const h=lines.length*n.size*1.25+4;
+
+ const bx=n.align==='center' ? n.x-w/2 : n.align==='right' ? n.x-w+4 : n.x-4;
+
+ return {lines,w,h,bx,by:n.y-2};
+
+}
+
+function noteTextSVG(n,edit,sel){
+
+ const b=noteTextBox(n);
+
+ const c=fontSafe(n.color) || 'var(--diagramText)';
+
+ const a=n.align==='center' ? 'middle' : n.align==='right' ? 'end' : 'start';
+
+ const empty=!(n.text || '').trim();
+
+ const lines=empty ? (edit ? ['(texto vazio)'] : []) : b.lines;
+
+ const tsp=lines.map((l,i)=>
+
+  `<tspan x="${n.x}" dy="${i ? n.size*1.25 : 0}">${esc(l) || ' '}</tspan>`
+
+ ).join('');
+
+ return `
+
+ <g data-nid="${n.id}"${edit ? '' : ' pointer-events="none"'}>
+
+  ${edit ? `
+  <rect x="${b.bx}" y="${b.by}" width="${b.w}" height="${b.h}"
+   fill="rgba(0,0,0,0.001)" pointer-events="all" style="cursor:move"/>` : ''}
+
+  ${sel ? `
+  <rect x="${b.bx}" y="${b.by}" width="${b.w}" height="${b.h}"
+   fill="none" stroke="#42a5f5" stroke-dasharray="4" pointer-events="none"/>` : ''}
+
+  <text
+   x="${n.x}" y="${n.y+n.size*0.95}" text-anchor="${a}"
+   font-size="${n.size}" font-weight="${n.bold ? 700 : 400}"
+   fill="${empty ? 'var(--zero)' : c}"
+   stroke="var(--bg)" stroke-width="3" paint-order="stroke"
+   pointer-events="none">${tsp}</text>
+
+ </g>`;
+
+}
+
+/* caixas ficam por baixo do diagrama; textos e alças por cima */
+
+function notesRender(){
+
+ if(!viewport) return;
+
+ const list=S.notes || [];
+
+ if(!list.length) return;
+
+ if(NOTESEL && !list.some(n=>n.id===NOTESEL)) NOTESEL=null;
+
+ const edit=mode==='edit';
+
+ let below='';
+
+ let above='';
+
+ list.forEach(n=>{
+
+  const s=edit && n.id===NOTESEL;
+
+  if(n.kind==='box'){
+
+   below+=noteBoxSVG(n,edit);
+
+   if(s) above+=noteHandlesSVG(n);
+
+  }
+  else{
+
+   above+=noteTextSVG(n,edit,s);
+
+  }
+
+ });
+
+ viewport.insertAdjacentHTML('afterbegin',below);
+
+ viewport.insertAdjacentHTML('beforeend',above);
+
+}
+
+const _drawBase=draw;
+
+draw=function(){
+
+ _drawBase();
+
+ notesRender();
+
+};
+
+/* ===========================================================
+   59.5 CRIAR, DUPLICAR, EXCLUIR
+   =========================================================== */
+
+function noteAdd(kind,x,y,cx,cy){
+
+ const r=svg.getBoundingClientRect();
+
+ if(x===undefined){
+
+  x=snap((r.width/2-panX)/zoom);
+
+  y=snap((r.height/2-panY)/zoom);
+
+  if(kind==='box'){ x-=130; y-=80; }
+
+  cx=r.left+r.width/2;
+
+  cy=r.top+r.height/2;
+
+ }
+
+ push();
+
+ S.notes=S.notes || [];
+
+ const n=kind==='box'
+
+  ? {id:uid(),kind:'box',x,y,w:260,h:160,text:'',size:12,color:null,bold:false,style:'dash',lw:2,fill:null}
+
+  : {id:uid(),kind:'text',x,y,text:'Texto',size:14,color:null,bold:false,align:'left'};
+
+ S.notes.push(n);
+
+ clearSelection();
+
+ NOTESEL=n.id;
+
+ draw();
+
+ noteOpenPanel(n.id,cx,cy);
+
+}
+
+function noteDup(id){
+
+ const n=noteById(id);
+
+ if(!n) return;
+
+ push();
+
+ const c=clone(n);
+
+ c.id=uid();
+
+ c.x+=30;
+
+ c.y+=30;
+
+ S.notes.push(c);
+
+ NOTESEL=c.id;
+
+ draw();
+
+}
+
+function noteDelete(id){
+
+ if(!noteById(id)) return;
+
+ push();
+
+ S.notes=S.notes.filter(n=>n.id!==id);
+
+ if(NOTESEL===id) NOTESEL=null;
+
+ closeEdit();
+
+ draw();
+
+}
+
+/* ===========================================================
+   59.6 PAINEL DE PROPRIEDADES
+   =========================================================== */
+
+function notePanelEl(){
+
+ let p=$('notePanel');
+
+ if(p) return p;
+
+ p=document.createElement('div');
+
+ p.id='notePanel';
+
+ document.body.appendChild(p);
+
+ p.addEventListener('input',noteInput);
+
+ p.addEventListener('click',e=>{
+
+  const d=e.target.closest('[data-npdef]');
+
+  if(d && NOTEPANEL){
+
+   const n=noteById(NOTEPANEL);
+
+   if(n){ noteSet(n,d.dataset.npdef,null); p.innerHTML=noteFormHTML(n); }
+
+   return;
+
+  }
+
+  const a=e.target.closest('[data-na]');
+
+  if(!a || !NOTEPANEL) return;
+
+  const id=NOTEPANEL;
+
+  if(a.dataset.na==='del') noteDelete(id);
+
+  else if(a.dataset.na==='dup'){ noteDup(id); noteClosePanel(); }
+
+  else noteClosePanel();
+
+ });
+
+ return p;
+
+}
+
+function noteClosePanel(){
+
+ NOTEPANEL=null;
+
+ const p=$('notePanel');
+
+ if(p) p.style.display='none';
+
+}
+
+function noteColorRow(label,key,val,defVar){
+
+ const hex=fontSafe(val) || cssHex(defVar,'#9aa5ad');
+
+ return `<label>${label}
+
+  <div class="ncol">
+
+   <input type="color" data-np="${key}" value="${hex}">
+
+   <button type="button" data-npdef="${key}">Padrão</button>
+
+  </div></label>`;
+
+}
+
+function noteFormHTML(n){
+
+ const num=(label,key,val,min,max)=>
+
+  `<label>${label}<input type="number" data-np="${key}" min="${min}" max="${max}" value="${val}"></label>`;
+
+ const bold=`<label class="row"><input type="checkbox" data-np="bold"${n.bold ? ' checked' : ''}> Negrito</label>`;
+
+ let h;
+
+ if(n.kind==='box'){
+
+  const hasFill=!!fontSafe(n.fill);
+
+  h=`<b>Caixa limitadora</b>
+
+  <label>Título (opcional)<input type="text" data-np="text" maxlength="120" value="${esc(n.text)}"></label>
+
+  <label>Estilo da linha<select data-np="style">${
+
+   Object.keys(NOTE_STYLE_NAMES).map(k=>
+
+    `<option value="${k}"${n.style===k ? ' selected' : ''}>${NOTE_STYLE_NAMES[k]}</option>`).join('')
+
+  }</select></label>
+
+  ${num('Espessura da linha','lw',n.lw,1,8)}
+
+  ${noteColorRow('Cor da linha','color',n.color,'--diagramMeasure')}
+
+  <label class="row"><input type="checkbox" data-np="fillon"${hasFill ? ' checked' : ''}> Preencher</label>
+
+  <label>Cor do preenchimento
+
+   <input type="color" data-np="fill" value="${fontSafe(n.fill) || '#42a5f5'}"></label>
+
+  ${num('Tamanho da fonte do título','size',n.size,6,96)}
+
+  ${bold}`;
+
+ }
+ else{
+
+  h=`<b>Texto</b>
+
+  <label>Conteúdo<textarea data-np="text" maxlength="500">${esc(n.text)}</textarea></label>
+
+  ${num('Tamanho da fonte','size',n.size,6,96)}
+
+  ${noteColorRow('Cor','color',n.color,'--diagramText')}
+
+  ${bold}
+
+  <label>Alinhamento<select data-np="align">${
+
+   [['left','Esquerda'],['center','Centro'],['right','Direita']].map(([k,t])=>
+
+    `<option value="${k}"${n.align===k ? ' selected' : ''}>${t}</option>`).join('')
+
+  }</select></label>`;
+
+ }
+
+ return h+`<div class="btns">
+
+  <button type="button" data-na="dup">Duplicar</button>
+
+  <button type="button" class="dng" data-na="del">Excluir</button>
+
+  <button type="button" data-na="close">Fechar</button>
+
+ </div>`;
+
+}
+
+function noteOpenPanel(id,x,y){
+
+ const n=noteById(id);
+
+ if(!n) return;
+
+ closeEdit();
+
+ closeCtx();
+
+ hideTip();
+
+ const p=notePanelEl();
+
+ NOTEPANEL=id;
+
+ NOTE_LAST=0;
+
+ p.innerHTML=noteFormHTML(n);
+
+ p.style.display='block';
+
+ p.style.left=Math.max(4,Math.min(x+10,innerWidth-p.offsetWidth-8))+'px';
+
+ p.style.top=Math.max(4,Math.min(y+10,innerHeight-p.offsetHeight-8))+'px';
+
+ if(n.kind==='text'){
+
+  const t=p.querySelector('textarea');
+
+  if(t) setTimeout(()=>{ t.focus(); t.select(); },30);
+
+ }
+
+}
+
+/* alterações seguidas viram um único "desfazer" */
+
+function noteSet(n,k,v){
+
+ if(Date.now()-NOTE_LAST>1500) push();
+
+ NOTE_LAST=Date.now();
+
+ n[k]=v;
+
+ redraw();
+
+}
+
+function noteInput(e){
+
+ const t=e.target;
+
+ const k=t.dataset && t.dataset.np;
+
+ if(!k || !NOTEPANEL) return;
+
+ const n=noteById(NOTEPANEL);
+
+ if(!n) return;
+
+ let field=k;
+
+ let v;
+
+ switch(k){
+
+  case 'text':   v=t.value.slice(0,n.kind==='box' ? 120 : 500); break;
+
+  case 'style':  v=Object.prototype.hasOwnProperty.call(NOTE_STYLES,t.value) ? t.value : 'dash'; break;
+
+  case 'align':  v=['left','center','right'].includes(t.value) ? t.value : 'left'; break;
+
+  case 'lw':     v=Number(t.value); if(!(v>=1 && v<=8)) return; break;
+
+  case 'size':   v=Number(t.value); if(!(v>=6 && v<=96)) return; break;
+
+  case 'bold':   v=t.checked; break;
+
+  case 'color':  v=fontSafe(t.value); if(!v) return; break;
+
+  case 'fill':
+
+   v=fontSafe(t.value);
+
+   if(!v) return;
+
+   {
+
+    const on=$('notePanel').querySelector('[data-np="fillon"]');
+
+    if(on) on.checked=true;
+
+   }
+
+   break;
+
+  case 'fillon':
+
+   field='fill';
+
+   v=t.checked ? (fontSafe(n.fill) || fontSafe($('notePanel').querySelector('[data-np="fill"]').value) || '#42a5f5') : null;
+
+   break;
+
+  default: return;
+
+ }
+
+ noteSet(n,field,v);
+
+}
+
+/* ===========================================================
+   59.7 INTERAÇÃO (mouse, toque e teclado; só no modo Edição)
+   =========================================================== */
+
+document.addEventListener('mousedown',e=>{
+
+ if(mode!=='edit' || e.button!==0) return;
+
+ const t=e.target;
+
+ if(!t.closest || !t.closest('#svg')) return;
+
+ if(typeof NAVK!=='undefined' && NAVK.space) return;
+
+ if(tool==='link' && linkFrom) return;
+
+ const hd=t.closest('[data-nh]');
+
+ const g=t.closest('[data-nid]');
+
+ if(!g){ NOTESEL=null; return; }
+
+ e.preventDefault();
+
+ e.stopPropagation();
+
+ hideTip();
+
+ clearTimeout(tipTimer);
+
+ const id=g.dataset.nid;
+
+ const n=noteById(id);
+
+ if(!n) return;
+
+ clearSelection();
+
+ _closeEditBase();                       /* fecha só o painel do equipamento */
+
+ if(NOTEPANEL && NOTEPANEL!==id) noteClosePanel();
+
+ NOTESEL=id;
+
+ const now=Date.now();
+
+ const dbl=NOTE_CLICK.id===id && now-NOTE_CLICK.t<DOUBLE_CLICK_DELAY;
+
+ NOTE_CLICK={id,t:dbl ? 0 : now};
+
+ if(dbl){
+
+  NDRAG=null;
+
+  draw();
+
+  noteOpenPanel(id,e.clientX,e.clientY);
+
+  return;
+
+ }
+
+ const w=wpt(e);
+
+ NDRAG={id,corner:hd ? hd.dataset.nh : null,sx:w.x,sy:w.y,o:{x:n.x,y:n.y,w:n.w,h:n.h},moved:false};
+
+ draw();
+
+},true);
+
+window.addEventListener('mousemove',e=>{
+
+ if(!NDRAG) return;
+
+ const n=noteById(NDRAG.id);
+
+ if(!n){ NDRAG=null; return; }
+
+ const w=wpt(e);
+
+ const dx=w.x-NDRAG.sx;
+
+ const dy=w.y-NDRAG.sy;
+
+ const o=NDRAG.o;
+
+ let nx=n.x;
+
+ let ny=n.y;
+
+ let nw=n.w;
+
+ let nh=n.h;
+
+ if(!NDRAG.corner){
+
+  nx=snap(o.x+dx);
+
+  ny=snap(o.y+dy);
+
+ }
+ else{
+
+  const c=NDRAG.corner;
+
+  const MIN=40;
+
+  let x1=o.x;
+
+  let y1=o.y;
+
+  let x2=o.x+o.w;
+
+  let y2=o.y+o.h;
+
+  if(c.includes('w')) x1=Math.min(snap(o.x+dx),x2-MIN);
+
+  if(c.includes('e')) x2=Math.max(snap(o.x+o.w+dx),x1+MIN);
+
+  if(c.includes('n')) y1=Math.min(snap(o.y+dy),y2-MIN);
+
+  if(c.includes('s')) y2=Math.max(snap(o.y+o.h+dy),y1+MIN);
+
+  nx=x1; ny=y1; nw=x2-x1; nh=y2-y1;
+
+ }
+
+ if(nx===n.x && ny===n.y && nw===n.w && nh===n.h) return;
+
+ if(!NDRAG.moved){ push(); NDRAG.moved=true; }
+
+ n.x=nx;
+
+ n.y=ny;
+
+ if(n.kind==='box'){ n.w=nw; n.h=nh; }
+
+ redraw();
+
+});
+
+window.addEventListener('mouseup',()=>{ NDRAG=null; });
+
+/* botão direito sobre a borda da caixa ou sobre um texto */
+
+document.addEventListener('contextmenu',e=>{
+
+ if(mode!=='edit') return;
+
+ const g=e.target.closest && e.target.closest('[data-nid]');
+
+ if(!g) return;
+
+ const n=noteById(g.dataset.nid);
+
+ if(!n) return;
+
+ e.preventDefault();
+
+ e.stopPropagation();
+
+ clearSelection();
+
+ NOTESEL=n.id;
+
+ redraw();
+
+ showCtx(e.clientX,e.clientY,n.kind==='box' ? 'Caixa limitadora' : 'Texto',[
+
+  ['✏ Editar',()=>noteOpenPanel(n.id,e.clientX,e.clientY)],
+
+  null,
+
+  ['📌 Duplicar',()=>noteDup(n.id)],
+
+  ['🗑 Excluir',()=>noteDelete(n.id),true]
+
+ ]);
+
+},true);
+
+/* menu de espaço vazio, com as novas opções */
+
+emptySpaceMenu=function(clientX,clientY){
+
+ const p=pt({clientX,clientY});
+
+ const x=p.x;
+
+ const y=p.y;
+
+ showCtx(clientX,clientY,'Menu',[
+
+  ['➕ Equipamentos',()=>showEquipmentMenu(x,y,clientX,clientY)],
+
+  ['🏗 Bays',()=>showBayMenu(x,y,clientX,clientY)],
+
+  ['🏢 Arranjos',()=>showArrangementMenu(x,y,clientX,clientY)],
+
+  null,
+
+  ['🔤 Inserir texto',()=>noteAdd('text',x,y,clientX,clientY)],
+
+  ['▭ Inserir caixa limitadora',()=>noteAdd('box',x,y,clientX,clientY)],
+
+  null,
+
+  ['⤢ Ajustar Vista',()=>{ fit(); draw(); }]
+
+ ]);
+
+};
+
+/* teclado: setas movem, Delete exclui, Enter/F2 edita */
+
+window.addEventListener('keydown',e=>{
+
+ if(mode!=='edit' || !NOTESEL) return;
+
+ if(e.ctrlKey || e.metaKey || e.altKey) return;
+
+ const a=document.activeElement;
+
+ if(a && (['INPUT','TEXTAREA','SELECT'].includes(a.tagName) || a.isContentEditable)) return;
+
+ if(typeof navModalOpen==='function' && navModalOpen()) return;
+
+ const n=noteById(NOTESEL);
+
+ if(!n){ NOTESEL=null; return; }
+
+ if(e.key.startsWith('Arrow')){
+
+  e.preventDefault();
+
+  e.stopPropagation();
+
+  const s=e.shiftKey ? 50 : 10;
+
+  if(Date.now()-NOTE_LAST>700) push();
+
+  NOTE_LAST=Date.now();
+
+  n.x+=e.key==='ArrowLeft' ? -s : e.key==='ArrowRight' ? s : 0;
+
+  n.y+=e.key==='ArrowUp' ? -s : e.key==='ArrowDown' ? s : 0;
+
+  redraw();
+
+ }
+ else if(e.key==='Delete'){
+
+  e.preventDefault();
+
+  e.stopPropagation();
+
+  noteDelete(n.id);
+
+ }
+ else if(e.key==='Enter' || e.key==='F2'){
+
+  e.preventDefault();
+
+  e.stopPropagation();
+
+  const r=svg.getBoundingClientRect();
+
+  noteOpenPanel(n.id,r.left+panX+n.x*zoom+20,r.top+panY+n.y*zoom+20);
+
+ }
+
+},true);
+
+window.addEventListener('keydown',e=>{
+
+ if(e.key==='Escape'){ NOTESEL=null; noteClosePanel(); }
+
+});
+
+/* ===========================================================
+   59.8 FERRAMENTAS, AJUDA E ATUALIZAÇÕES
+   =========================================================== */
+
+BAR_ACTIONS.addText={
+
+ icon:'🔤',label:'Inserir texto',
+
+ desc:'Adiciona um texto livre no centro da vista. Também no botão direito em área vazia.',
+
+ enabled:()=>mode==='edit' || 'Disponível apenas no modo Edição.',
+
+ run:()=>noteAdd('text')
+
+};
+
+BAR_ACTIONS.addBox={
+
+ icon:'▭',label:'Inserir caixa limitadora',
+
+ desc:'Adiciona uma caixa tracejada para delimitar uma área do diagrama.',
+
+ enabled:()=>mode==='edit' || 'Disponível apenas no modo Edição.',
+
+ run:()=>noteAdd('box')
+
+};
+
+if(!BAR_MENUS.tools.items.includes('addText')) BAR_MENUS.tools.items.push(null,'addText','addBox');
+
+(function(){
+
+ const i=HELP_PAGES.findIndex(p=>p.id==='edicao');
+
+ HELP_PAGES.splice(i<0 ? HELP_PAGES.length : i+1,0,{
+
+  id:'textos',grp:'Manual',icon:'🔤',title:'Textos, caixas e fontes',html:()=>`
+
+  <h3>Caixa limitadora e texto</h3>
+  <p>No modo Edição, clique com o botão direito em área vazia e escolha <b>Inserir texto</b> ou
+  <b>Inserir caixa limitadora</b>. Em <b>Ferramentas</b> estão os mesmos comandos.</p>
+  <ul>
+   <li><b>Mover:</b> arraste a borda da caixa ou o texto (ou use as setas do teclado).</li>
+   <li><b>Redimensionar a caixa:</b> arraste os quadradinhos azuis dos cantos.</li>
+   <li><b>Editar:</b> duplo clique, ou botão direito › Editar, ou ${hk('Enter')}. Dá para mudar estilo e espessura da linha (tracejada, pontilhada, traço e ponto, contínua), cores, preenchimento, tamanho, negrito e alinhamento.</li>
+   <li><b>Excluir:</b> ${hk('Delete')} ou botão <i>Excluir</i> do painel.</li>
+  </ul>
+  <p>As caixas ficam atrás do diagrama e os textos na frente. Tudo é salvo com o projeto, vai nos cenários publicados e aparece na imagem PNG.</p>
+
+  <h3>Fonte das medições e dos nomes</h3>
+  <ul>
+   <li><b>Todo o diagrama:</b> Configurações › Textos (tamanho, cor e negrito).</li>
+   <li><b>Um equipamento:</b> painel de edição (duplo clique) › <i>Fonte das medições</i>. <i>Usar fonte padrão</i> remove o ajuste.</li>
+  </ul>
+  <p>Valores zerados continuam em cinza para diferenciar equipamento desenergizado.</p>`
+
+ });
+
+})();
+
+CHANGELOG[0].items.push(['novo','Textos livres e caixas limitadoras no diagrama, e configuração de fonte (tamanho, cor e negrito) das medições e dos nomes.']);
+
+
 
 </script>
 
