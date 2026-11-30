@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "C003-lt-500-kv-circuito-duplo",
-    "versao": 5,
+    "versao": 6,
     "nome": "LT 500 kV Circuito Duplo",
     "autor": "Gustavo Silva",
     "descricao": "Isolar e Aterra LT",
@@ -22,7 +22,7 @@
     "subs": [
       {
         "id": "s1",
-        "name": "SE GVAL",
+        "name": "SE 1",
         "nodes": [
           {
             "kv": 500,
@@ -900,7 +900,7 @@
             "measurePos": "auto",
             "id": "n484qzz",
             "type": "line",
-            "name": "SUBESTAÇÃO 2",
+            "name": "LT-01",
             "x": -240,
             "y": -140
           },
@@ -1418,7 +1418,7 @@
             "measurePos": "auto",
             "id": "nwq0nei",
             "type": "line",
-            "name": "SUBESTAÇÃO 1",
+            "name": "LT-05",
             "x": 280,
             "y": -140
           }
@@ -2111,9 +2111,9 @@
           }
         ],
         "view": {
-          "zoom": 0.5225898264557981,
-          "panX": 876.7983673936697,
-          "panY": 465.9685300420407
+          "zoom": 0.9400203078580042,
+          "panX": 989.2341135285199,
+          "panY": 389.37706362864054
         },
         "notes": [
           {
@@ -2169,18 +2169,6 @@
             "align": "left"
           }
         ]
-      },
-      {
-        "id": "n5qey25",
-        "name": "Subestação 2",
-        "nodes": [],
-        "links": [],
-        "view": {
-          "zoom": 1,
-          "panX": 0,
-          "panY": 0
-        },
-        "notes": []
       }
     ],
     "cur": 0
