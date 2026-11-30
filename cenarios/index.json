@@ -1,8 +1,8 @@
 {
   "versao": 1,
-  "atualizado": "2026-11-28",
-  "total": 11,
-  "publicos": 11,
+  "atualizado": "2026-11-30",
+  "total": 10,
+  "publicos": 10,
   "cenarios": [
     {
       "id": "C002-linha-desligar-manutencao",
@@ -62,25 +62,6 @@
       "dificuldade": 3,
       "tensao": 138,
       "equipamentos": 10,
-      "versao": 1,
-      "treinamento": true,
-      "rascunho": false
-    },
-    {
-      "id": "C005-barra-simples-2-linhas",
-      "arquivo": "barra/C005-barra-simples-2-linhas.json",
-      "nome": "Barra simples: energizar 2 linhas",
-      "categoria": "Barramento",
-      "descricao": "Energize a barra B1 e as duas linhas LT-01 e LT-02. Treine paralelismo básico e coordenação de dois bays.",
-      "autor": "",
-      "tags": [
-        "barra simples",
-        "paralelismo",
-        "dois bays"
-      ],
-      "dificuldade": 2,
-      "tensao": 138,
-      "equipamentos": 9,
       "versao": 1,
       "treinamento": true,
       "rascunho": false
