@@ -1,29 +1,9 @@
 {
   "versao": 1,
   "atualizado": "2026-11-30",
-  "total": 6,
-  "publicos": 6,
+  "total": 5,
+  "publicos": 5,
   "cenarios": [
-    {
-      "id": "C002-linha-desligar-manutencao",
-      "arquivo": "linha/C002-linha-desligar-manutencao.json",
-      "nome": "Linha: desligar para manutenção",
-      "categoria": "Linha",
-      "descricao": "Desligue a LT-02 (já energizada) para manutenção. Treine a sequência correta: DJ primeiro, depois as seccionadoras.",
-      "autor": "",
-      "tags": [
-        "linha",
-        "desligar",
-        "manutencao",
-        "sequencia"
-      ],
-      "dificuldade": 2,
-      "tensao": 138,
-      "equipamentos": 7,
-      "versao": 1,
-      "treinamento": true,
-      "rascunho": false
-    },
     {
       "id": "C003-trafo-at-anel-bt-simples",
       "arquivo": "trafo/C003-trafo-at-anel-bt-simples.json",
