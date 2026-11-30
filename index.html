@@ -29091,6 +29091,759 @@ function drawMeasurements(node){
 
 CHANGELOG[0].items.push(['novo','Setas de sentido do fluxo ao lado das medições de potência ativa e reativa.']);
 
+/* ===========================================================
+   BLOCO 63
+   SELEÇÃO MÚLTIPLA DE CAIXAS E TEXTOS
+   Área de seleção, arrastar em grupo, excluir, copiar e colar.
+   =========================================================== */
+
+let NMULTI=[];                 /* anotações da seleção múltipla */
+
+let NCLIP=[];                  /* anotações copiadas */
+
+let NPASTE={n:0,t:0};
+
+/* ===========================================================
+   63.1 AUXILIARES
+   =========================================================== */
+
+function noteSelIds(){
+
+ const s=new Set(NMULTI);
+
+ if(NOTESEL) s.add(NOTESEL);
+
+ return [...s].filter(id=>noteById(id));
+
+}
+
+function nodesSelected(){
+
+ return multiSel.length ? [...multiSel] : (sel ? [sel] : []);
+
+}
+
+function noteIsSel(id){
+
+ return id===NOTESEL || NMULTI.includes(id);
+
+}
+
+/* retângulo ocupado por uma anotação */
+
+function noteRect(n){
+
+ if(n.kind==='box') return {x:n.x,y:n.y,w:n.w,h:n.h};
+
+ const b=noteTextBox(n);
+
+ return {x:b.bx,y:b.by,w:b.w,h:b.h};
+
+}
+
+function noteMoveGroup(dx,dy){
+
+ noteSelIds().forEach(id=>{
+
+  const n=noteById(id);
+
+  if(n){ n.x+=dx; n.y+=dy; }
+
+ });
+
+ nodesSelected().forEach(id=>{
+
+  const n=byId(id);
+
+  if(n){ n.x+=dx; n.y+=dy; }
+
+ });
+
+ selPts.forEach(sp=>{ sp.point.x+=dx; sp.point.y+=dy; });
+
+}
+
+/* limpar a seleção também limpa as anotações */
+
+const _csBase=clearSelection;
+
+clearSelection=function(){
+
+ _csBase();
+
+ NOTESEL=null;
+
+ NMULTI=[];
+
+};
+
+const _resetUIBase2=resetUI;
+
+resetUI=function(){
+
+ NMULTI=[];
+
+ _resetUIBase2();
+
+};
+
+/* ===========================================================
+   63.2 DESENHO (substitui a notesRender do Bloco 59)
+   =========================================================== */
+
+function notesRender(){
+
+ if(!viewport) return;
+
+ const list=S.notes || [];
+
+ if(!list.length) return;
+
+ if(NOTESEL && !list.some(n=>n.id===NOTESEL)) NOTESEL=null;
+
+ NMULTI=NMULTI.filter(id=>list.some(n=>n.id===id));
+
+ const edit=mode==='edit';
+
+ let below='';
+
+ let above='';
+
+ list.forEach(n=>{
+
+  const s=edit && noteIsSel(n.id);
+
+  const single=edit && n.id===NOTESEL;
+
+  if(n.kind==='box'){
+
+   below+=noteBoxSVG(n,edit);
+
+   if(single){
+
+    above+=noteHandlesSVG(n);
+
+   }
+   else if(s){
+
+    above+=`<rect x="${n.x-3}" y="${n.y-3}" width="${n.w+6}" height="${n.h+6}" rx="5"
+     fill="none" stroke="#42a5f5" stroke-width="1.5" stroke-dasharray="4"
+     pointer-events="none"/>`;
+
+   }
+
+  }
+  else{
+
+   above+=noteTextSVG(n,edit,s);
+
+  }
+
+ });
+
+ viewport.insertAdjacentHTML('afterbegin',below);
+
+ viewport.insertAdjacentHTML('beforeend',above);
+
+}
+
+/* ===========================================================
+   63.3 SELEÇÃO POR ÁREA
+   =========================================================== */
+
+const _fbsBase=finishBoxSelection;
+
+finishBoxSelection=function(){
+
+ const b=boxSelect;
+
+ _fbsBase();
+
+ if(!b) return;
+
+ const x1=Math.min(b.x1,b.x2);
+
+ const x2=Math.max(b.x1,b.x2);
+
+ const y1=Math.min(b.y1,b.y2);
+
+ const y2=Math.max(b.y1,b.y2);
+
+ NOTESEL=null;
+
+ NMULTI=(S.notes || []).filter(n=>{
+
+  const r=noteRect(n);
+
+  return r.x>=x1 && r.x+r.w<=x2 && r.y>=y1 && r.y+r.h<=y2;
+
+ }).map(n=>n.id);
+
+ draw();
+
+};
+
+/* ===========================================================
+   63.4 MOUSE: CLICAR, ARRASTAR E REDIMENSIONAR
+   =========================================================== */
+
+document.addEventListener('mousedown',e=>{
+
+ if(mode!=='edit' || e.button!==0) return;
+
+ const t=e.target;
+
+ if(!t.closest || !t.closest('#svg')) return;
+
+ if(typeof NAVK!=='undefined' && NAVK.space) return;
+
+ if(tool==='link' && linkFrom) return;
+
+ const g=t.closest('[data-nid]');
+
+ const mod=e.ctrlKey || e.shiftKey;
+
+ /* clique fora das anotações: só mantém a seleção se for continuar um grupo */
+
+ if(!g){
+
+  const grp=t.closest('[data-id]');
+
+  const keep=grp && (mod || multiSel.includes(grp.dataset.id));
+
+  if(!keep){ NOTESEL=null; NMULTI=[]; }
+
+  return;
+
+ }
+
+ e.preventDefault();
+
+ e.stopPropagation();
+
+ hideTip();
+
+ clearTimeout(tipTimer);
+
+ const id=g.dataset.nid;
+
+ const n=noteById(id);
+
+ if(!n) return;
+
+ const hd=t.closest('[data-nh]');
+
+ _closeEditBase();                       /* fecha só o painel do equipamento */
+
+ if(NOTEPANEL && NOTEPANEL!==id) noteClosePanel();
+
+ const now=Date.now();
+
+ const dbl=!mod && NOTE_CLICK.id===id && now-NOTE_CLICK.t<DOUBLE_CLICK_DELAY;
+
+ NOTE_CLICK={id,t:dbl ? 0 : now};
+
+ /* Ctrl/Shift: adiciona ou retira da seleção */
+
+ if(mod){
+
+  const cur=noteSelIds();
+
+  const i=cur.indexOf(id);
+
+  if(i>=0) cur.splice(i,1); else cur.push(id);
+
+  NOTESEL=null;
+
+  NMULTI=cur;
+
+  NDRAG=null;
+
+  draw();
+
+  return;
+
+ }
+
+ /* duplo clique: abre o painel */
+
+ if(dbl){
+
+  NDRAG=null;
+
+  clearSelection();
+
+  NOTESEL=id;
+
+  draw();
+
+  noteOpenPanel(id,e.clientX,e.clientY);
+
+  return;
+
+ }
+
+ const w=wpt(e);
+
+ /* item de um grupo: arrasta tudo junto */
+
+ const inGroup=!hd && noteSelIds().includes(id) &&
+
+  (noteSelIds().length+nodesSelected().length>1);
+
+ if(inGroup){
+
+  NDRAG={group:true,collapse:id,lx:w.x,ly:w.y,moved:false};
+
+  return;
+
+ }
+
+ /* seleção simples */
+
+ clearSelection();
+
+ NOTESEL=id;
+
+ NDRAG={
+
+  id,corner:hd ? hd.dataset.nh : null,
+
+  sx:w.x,sy:w.y,
+
+  o:{x:n.x,y:n.y,w:n.w,h:n.h},
+
+  moved:false
+
+ };
+
+ draw();
+
+},true);
+
+window.addEventListener('mousemove',e=>{
+
+ if(!NDRAG) return;
+
+ const w=wpt(e);
+
+ /* ----- grupo ----- */
+
+ if(NDRAG.group){
+
+  const dx=snap(w.x-NDRAG.lx);
+
+  const dy=snap(w.y-NDRAG.ly);
+
+  if(!dx && !dy) return;
+
+  if(!NDRAG.moved){ push(); NDRAG.moved=true; }
+
+  NDRAG.lx+=dx;
+
+  NDRAG.ly+=dy;
+
+  noteMoveGroup(dx,dy);
+
+  redraw();
+
+  return;
+
+ }
+
+ /* ----- uma anotação (mover ou redimensionar) ----- */
+
+ const n=noteById(NDRAG.id);
+
+ if(!n){ NDRAG=null; return; }
+
+ const dx=w.x-NDRAG.sx;
+
+ const dy=w.y-NDRAG.sy;
+
+ const o=NDRAG.o;
+
+ let nx=n.x;
+
+ let ny=n.y;
+
+ let nw=n.w;
+
+ let nh=n.h;
+
+ if(!NDRAG.corner){
+
+  nx=snap(o.x+dx);
+
+  ny=snap(o.y+dy);
+
+ }
+ else{
+
+  const c=NDRAG.corner;
+
+  const MIN=40;
+
+  let x1=o.x;
+
+  let y1=o.y;
+
+  let x2=o.x+o.w;
+
+  let y2=o.y+o.h;
+
+  if(c.includes('w')) x1=Math.min(snap(o.x+dx),x2-MIN);
+
+  if(c.includes('e')) x2=Math.max(snap(o.x+o.w+dx),x1+MIN);
+
+  if(c.includes('n')) y1=Math.min(snap(o.y+dy),y2-MIN);
+
+  if(c.includes('s')) y2=Math.max(snap(o.y+o.h+dy),y1+MIN);
+
+  nx=x1; ny=y1; nw=x2-x1; nh=y2-y1;
+
+ }
+
+ if(nx===n.x && ny===n.y && nw===n.w && nh===n.h) return;
+
+ if(!NDRAG.moved){ push(); NDRAG.moved=true; }
+
+ n.x=nx;
+
+ n.y=ny;
+
+ if(n.kind==='box'){ n.w=nw; n.h=nh; }
+
+ redraw();
+
+});
+
+window.addEventListener('mouseup',()=>{
+
+ const d=NDRAG;
+
+ NDRAG=null;
+
+ /* clicou num item do grupo sem arrastar: fica só ele selecionado */
+
+ if(d && d.group && !d.moved && d.collapse){
+
+  clearSelection();
+
+  NOTESEL=d.collapse;
+
+  draw();
+
+ }
+
+});
+
+/* quando o grupo é arrastado por um equipamento, as anotações vão junto */
+
+const _mgBase=moveGroup;
+
+moveGroup=function(x,y){
+
+ const g=groupDrag;
+
+ if(!g) return;
+
+ const dx=snap(x-g.startX);
+
+ const dy=snap(y-g.startY);
+
+ _mgBase(x,y);
+
+ if(dx || dy){
+
+  noteSelIds().forEach(id=>{
+
+   const n=noteById(id);
+
+   if(n){ n.x+=dx; n.y+=dy; }
+
+  });
+
+ }
+
+};
+
+/* ===========================================================
+   63.5 TECLADO: SETAS, DELETE E ENTER
+   =========================================================== */
+
+window.addEventListener('keydown',e=>{
+
+ if(mode!=='edit') return;
+
+ if(e.ctrlKey || e.metaKey || e.altKey) return;
+
+ const ids=noteSelIds();
+
+ if(!ids.length) return;
+
+ const a=document.activeElement;
+
+ if(a && (['INPUT','TEXTAREA','SELECT'].includes(a.tagName) || a.isContentEditable)) return;
+
+ if(typeof navModalOpen==='function' && navModalOpen()) return;
+
+ if(e.key.startsWith('Arrow')){
+
+  e.preventDefault();
+
+  e.stopPropagation();
+
+  const s=e.shiftKey ? 50 : 10;
+
+  const dx=e.key==='ArrowLeft' ? -s : e.key==='ArrowRight' ? s : 0;
+
+  const dy=e.key==='ArrowUp' ? -s : e.key==='ArrowDown' ? s : 0;
+
+  /* equipamentos selecionados juntos andam pelo mesmo caminho do Bloco 55 */
+
+  if(nodesSelected().length || selPts.length){
+
+   if(typeof navNudge==='function') navNudge(dx,dy);
+
+  }
+  else if(Date.now()-NOTE_LAST>700){
+
+   push();
+
+  }
+
+  NOTE_LAST=Date.now();
+
+  ids.forEach(id=>{
+
+   const n=noteById(id);
+
+   if(n){ n.x+=dx; n.y+=dy; }
+
+  });
+
+  redraw();
+
+ }
+ else if(e.key==='Delete'){
+
+  e.preventDefault();
+
+  e.stopPropagation();
+
+  deleteSelection();
+
+ }
+ else if((e.key==='Enter' || e.key==='F2') && ids.length===1){
+
+  e.preventDefault();
+
+  e.stopPropagation();
+
+  const n=noteById(ids[0]);
+
+  const r=svg.getBoundingClientRect();
+
+  noteOpenPanel(n.id,r.left+panX+n.x*zoom+20,r.top+panY+n.y*zoom+20);
+
+ }
+
+},true);
+
+/* ===========================================================
+   63.6 SELECIONAR TUDO, EXCLUIR, COPIAR E COLAR
+   (usadas por Ctrl+A, Delete, Ctrl+C e Ctrl+V do Bloco 26)
+   =========================================================== */
+
+const _selAllBase=selectAll;
+
+selectAll=function(){
+
+ _selAllBase();
+
+ NOTESEL=null;
+
+ NMULTI=(S.notes || []).map(n=>n.id);
+
+ draw();
+
+};
+
+const _delBase=deleteSelection;
+
+deleteSelection=function(){
+
+ const nids=noteSelIds();
+
+ if(!nids.length){ _delBase(); return; }
+
+ const other=!!(multiSel.length || sel || selPts.length);
+
+ if(SETTINGS.confirmDelete && !confirm(SYSTEM_MESSAGES.deleteConfirm)) return;
+
+ const cd=SETTINGS.confirmDelete;
+
+ SETTINGS.confirmDelete=false;              /* já confirmou acima */
+
+ try{
+
+  if(other) _delBase();
+
+  else push();
+
+ }
+ finally{
+
+  SETTINGS.confirmDelete=cd;
+
+ }
+
+ S.notes=(S.notes || []).filter(n=>!nids.includes(n.id));
+
+ NOTESEL=null;
+
+ NMULTI=[];
+
+ noteClosePanel();
+
+ draw();
+
+};
+
+const _copyBase=copySelection;
+
+copySelection=function(){
+
+ const ids=noteSelIds();
+
+ _copyBase();
+
+ NCLIP=ids.map(id=>clone(noteById(id)));
+
+ if(NCLIP.length){
+
+  toast(copiedNodes.length
+
+   ? `${copiedNodes.length} equipamento(s) + ${NCLIP.length} anotação(ões) copiados`
+
+   : `${NCLIP.length} anotação(ões) copiada(s)`);
+
+ }
+
+};
+
+const _pasteBase=pasteSelection;
+
+pasteSelection=function(){
+
+ if(!NCLIP.length){ _pasteBase(); return; }
+
+ let dx;
+
+ let dy;
+
+ if(copiedNodes.length){
+
+  _pasteBase();                              /* cola os equipamentos e já faz o push */
+
+  const f=byId(multiSel[0]);
+
+  const o=copiedNodes[0];
+
+  dx=f ? f.x-o.x : 60;
+
+  dy=f ? f.y-o.y : 60;
+
+ }
+ else{
+
+  const now=Date.now();
+
+  if(now-NPASTE.t>2000) NPASTE.n=0;
+
+  NPASTE.t=now;
+
+  NPASTE.n++;
+
+  dx=dy=60*NPASTE.n;
+
+  push();
+
+ }
+
+ S.notes=S.notes || [];
+
+ const ids=[];
+
+ NCLIP.forEach(c=>{
+
+  const n=clone(c);
+
+  n.id=uid();
+
+  n.x+=dx;
+
+  n.y+=dy;
+
+  S.notes.push(n);
+
+  ids.push(n.id);
+
+ });
+
+ if(copiedNodes.length){
+
+  NOTESEL=null;
+
+  NMULTI=ids;
+
+ }
+ else{
+
+  clearSelection();
+
+  if(ids.length===1){ NOTESEL=ids[0]; NMULTI=[]; }
+  else{ NOTESEL=null; NMULTI=ids; }
+
+ }
+
+ draw();
+
+ toast(copiedNodes.length
+
+  ? `${copiedNodes.length} equipamento(s) + ${ids.length} anotação(ões) colados`
+
+  : `${ids.length} anotação(ões) colada(s)`);
+
+};
+
+/* ===========================================================
+   63.7 AJUDA E ATUALIZAÇÕES
+   =========================================================== */
+
+(function(){
+
+ const h=HELP_PAGES.find(p=>p.id==='textos');
+
+ if(!h) return;
+
+ const base=h.html;
+
+ h.html=()=>base()+`
+
+  <h3>Selecionar vários</h3>
+  <ul>
+   <li>Arraste uma área em espaço vazio: equipamentos, caixas e textos que ficarem <b>totalmente dentro</b> dela são selecionados.</li>
+   <li>${hk('Ctrl')} ou ${hk('Shift')} + clique adiciona ou retira uma caixa ou texto da seleção.</li>
+   <li>Arraste qualquer item selecionado para mover o grupo; as setas também movem tudo.</li>
+   <li>${hk('Delete')} exclui, ${hk('Ctrl','C')} copia e ${hk('Ctrl','V')} cola (as posições relativas são mantidas).</li>
+  </ul>`;
+
+})();
+
+CHANGELOG[0].items.push(['melhoria','Seleção por área, mover, excluir, copiar e colar também para caixas limitadoras e textos.']);
+
 </script>
 
 </body>
