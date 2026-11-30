@@ -1,8 +1,8 @@
 {
   "versao": 1,
   "atualizado": "2026-11-30",
-  "total": 10,
-  "publicos": 10,
+  "total": 9,
+  "publicos": 9,
   "cenarios": [
     {
       "id": "C002-linha-desligar-manutencao",
@@ -42,26 +42,6 @@
       "dificuldade": 3,
       "tensao": 345,
       "equipamentos": 7,
-      "versao": 1,
-      "treinamento": true,
-      "rascunho": false
-    },
-    {
-      "id": "C004-barra-dupla-transferir",
-      "arquivo": "barra/C004-barra-dupla-transferir.json",
-      "nome": "Barra dupla: transferir linha da B1 para B2",
-      "categoria": "Barramento",
-      "descricao": "Transfira a LT-01 da B1 para a B2 sem desenergizá-la. Treine manobras de seletoras e uso do disjuntor de acoplamento.",
-      "autor": "",
-      "tags": [
-        "barra dupla",
-        "transferencia",
-        "seletoras",
-        "acoplamento"
-      ],
-      "dificuldade": 3,
-      "tensao": 138,
-      "equipamentos": 10,
       "versao": 1,
       "treinamento": true,
       "rascunho": false
