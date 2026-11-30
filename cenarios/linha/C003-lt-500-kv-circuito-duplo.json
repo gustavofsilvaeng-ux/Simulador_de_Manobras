@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "C003-lt-500-kv-circuito-duplo",
-    "versao": 3,
+    "versao": 4,
     "nome": "LT 500 kV Circuito Duplo",
     "autor": "Gustavo Silva",
     "descricao": "Isolar e Aterra LT",
@@ -13,7 +13,7 @@
     ],
     "dificuldade": 1,
     "tensao": 500,
-    "equipamentos": 119,
+    "equipamentos": 121,
     "treinamento": false,
     "rascunho": false,
     "criadoEm": "2026-11-30T19:21:54.846Z"
@@ -340,8 +340,8 @@
             "measurePos": "auto",
             "id": "naq053i",
             "type": "line",
-            "name": "LT1 500 kV SUBESTAÇÃO 1/SUBESTAÇÃO 2",
-            "x": 0,
+            "name": "SUBESTAÇÃO 2",
+            "x": -240,
             "y": 240
           },
           {
@@ -900,8 +900,8 @@
             "measurePos": "auto",
             "id": "n484qzz",
             "type": "line",
-            "name": "LT2 500 kV SUBESTAÇÃO 1/SUBESTAÇÃO 2",
-            "x": 0,
+            "name": "SUBESTAÇÃO 2",
+            "x": -240,
             "y": -140
           },
           {
@@ -1397,6 +1397,30 @@
             "x": 450,
             "y": -90,
             "last": 1796066308660
+          },
+          {
+            "kv": 500,
+            "live": false,
+            "rot": 0,
+            "labelPos": "above",
+            "measurePos": "auto",
+            "id": "nnth9db",
+            "type": "line",
+            "name": "SUBESTAÇÃO 1",
+            "x": 280,
+            "y": 240
+          },
+          {
+            "kv": 500,
+            "live": false,
+            "rot": 180,
+            "labelPos": "above",
+            "measurePos": "auto",
+            "id": "nwq0nei",
+            "type": "line",
+            "name": "SUBESTAÇÃO 1",
+            "x": 280,
+            "y": -140
           }
         ],
         "links": [
@@ -1518,11 +1542,6 @@
           {
             "a": "nvxnndt",
             "b": "n0i50l2",
-            "points": []
-          },
-          {
-            "a": "naq053i",
-            "b": "nban5sn",
             "points": []
           },
           {
@@ -2071,15 +2090,30 @@
             "points": []
           },
           {
-            "a": "n484qzz",
+            "a": "nnth9db",
+            "b": "nban5sn",
+            "points": []
+          },
+          {
+            "a": "nnth9db",
+            "b": "naq053i",
+            "points": []
+          },
+          {
+            "a": "nwq0nei",
             "b": "n3e5kdh",
+            "points": []
+          },
+          {
+            "a": "n484qzz",
+            "b": "nwq0nei",
             "points": []
           }
         ],
         "view": {
-          "zoom": 0.7926500229425095,
-          "panX": 899.8934609528296,
-          "panY": 419.46842864957773
+          "zoom": 0.9400203078580042,
+          "panX": 989.2341135285199,
+          "panY": 389.37706362864054
         },
         "notes": [
           {
