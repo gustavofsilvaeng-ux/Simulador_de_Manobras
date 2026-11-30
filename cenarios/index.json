@@ -1,8 +1,8 @@
 {
   "versao": 1,
   "atualizado": "2026-11-30",
-  "total": 4,
-  "publicos": 4,
+  "total": 3,
+  "publicos": 3,
   "cenarios": [
     {
       "id": "C003-trafo-at-anel-bt-simples",
@@ -22,25 +22,6 @@
       "dificuldade": 3,
       "tensao": 345,
       "equipamentos": 7,
-      "versao": 1,
-      "treinamento": true,
-      "rascunho": false
-    },
-    {
-      "id": "C007-reator-conectar",
-      "arquivo": "reator/C007-reator-conectar.json",
-      "nome": "Reator: conectar à barra",
-      "categoria": "Reator",
-      "descricao": "Conecte o reator RT-1 (50 Mvar) à barra B1 já energizada. Treine a sequência correta: fechar seccionadoras desenergizadas, depois o disjuntor.",
-      "autor": "",
-      "tags": [
-        "reator",
-        "shunt",
-        "conectar"
-      ],
-      "dificuldade": 2,
-      "tensao": 138,
-      "equipamentos": 6,
       "versao": 1,
       "treinamento": true,
       "rascunho": false
