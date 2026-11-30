@@ -1,8 +1,8 @@
 {
   "versao": 1,
   "atualizado": "2026-11-30",
-  "total": 3,
-  "publicos": 3,
+  "total": 2,
+  "publicos": 2,
   "cenarios": [
     {
       "id": "C003-trafo-at-anel-bt-simples",
@@ -46,25 +46,6 @@
       "equipamentos": 10,
       "versao": 1,
       "treinamento": true,
-      "rascunho": false
-    },
-    {
-      "id": "C011-se-simples",
-      "arquivo": "trafo/C011-se-simples.json",
-      "nome": "SE Simples",
-      "categoria": "Transformador",
-      "descricao": "Bypassar disjuntor de alta de transformador",
-      "autor": "Gustavo Silva",
-      "tags": [
-        "trafo",
-        "barra dupla",
-        "linha"
-      ],
-      "dificuldade": 1,
-      "tensao": 138,
-      "equipamentos": 49,
-      "versao": 3,
-      "treinamento": false,
       "rascunho": false
     }
   ]
