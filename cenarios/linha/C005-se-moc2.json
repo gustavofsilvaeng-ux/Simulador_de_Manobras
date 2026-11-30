@@ -1,11 +1,11 @@
 {
   "meta": {
     "id": "C005-se-moc2",
-    "versao": 1,
+    "versao": 2,
     "nome": "SE MOC2",
     "autor": "Gustavo Silva",
     "descricao": "SE Montes Claros 2",
-    "categoria": "Linha",
+    "categoria": "Transformador",
     "tags": [
       "Barra em Anel",
       "Barra Dupla",
