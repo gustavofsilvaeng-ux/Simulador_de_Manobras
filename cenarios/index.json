@@ -1,8 +1,8 @@
 {
   "versao": 1,
   "atualizado": "2026-12-01",
-  "total": 8,
-  "publicos": 8,
+  "total": 9,
+  "publicos": 9,
   "cenarios": [
     {
       "id": "C001-atr5-e-atr6-se-governador-valadares-2",
@@ -150,6 +150,25 @@
       "tensao": 230,
       "equipamentos": 108,
       "versao": 3,
+      "treinamento": false,
+      "rascunho": false
+    },
+    {
+      "id": "C009-se-lafa-1",
+      "arquivo": "barra/C009-se-lafa-1.json",
+      "nome": "SE LAFA 1",
+      "categoria": "Barramento",
+      "descricao": "SE Lafaiete 1 Resumida",
+      "autor": "Gustavo Silva",
+      "tags": [
+        "Transformadores",
+        "Barra em Anel",
+        "Barra Dupla a 4 Chaves"
+      ],
+      "dificuldade": 2,
+      "tensao": 138,
+      "equipamentos": 134,
+      "versao": 1,
       "treinamento": false,
       "rascunho": false
     }
