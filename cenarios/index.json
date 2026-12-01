@@ -1,8 +1,8 @@
 {
   "versao": 1,
   "atualizado": "2026-12-01",
-  "total": 7,
-  "publicos": 7,
+  "total": 8,
+  "publicos": 8,
   "cenarios": [
     {
       "id": "C001-atr5-e-atr6-se-governador-valadares-2",
@@ -131,6 +131,24 @@
       "dificuldade": 2,
       "tensao": 500,
       "equipamentos": 127,
+      "versao": 1,
+      "treinamento": false,
+      "rascunho": false
+    },
+    {
+      "id": "C008-se-itab2",
+      "arquivo": "linha/C008-se-itab2.json",
+      "nome": "SE ITAB2",
+      "categoria": "Linha",
+      "descricao": "SE Itabira 2 Resumida",
+      "autor": "Gustavo Silva",
+      "tags": [
+        "Transformadores",
+        "Alta Compartilhada"
+      ],
+      "dificuldade": 2,
+      "tensao": 230,
+      "equipamentos": 108,
       "versao": 1,
       "treinamento": false,
       "rascunho": false
