@@ -1,11 +1,11 @@
 {
   "meta": {
     "id": "C008-se-itab2",
-    "versao": 2,
+    "versao": 3,
     "nome": "SE ITAB2",
     "autor": "Gustavo Silva",
     "descricao": "SE Itabira 2 Resumida",
-    "categoria": "Linha",
+    "categoria": "Barramento",
     "tags": [
       "Transformadores",
       "Alta Compartilhada"
