@@ -139,7 +139,7 @@
       "id": "C008-se-itab2",
       "arquivo": "linha/C008-se-itab2.json",
       "nome": "SE ITAB2",
-      "categoria": "Linha",
+      "categoria": "Barramento",
       "descricao": "SE Itabira 2 Resumida",
       "autor": "Gustavo Silva",
       "tags": [
@@ -149,7 +149,7 @@
       "dificuldade": 2,
       "tensao": 230,
       "equipamentos": 108,
-      "versao": 2,
+      "versao": 3,
       "treinamento": false,
       "rascunho": false
     }
