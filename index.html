@@ -58290,6 +58290,1366 @@ if (
   initializeSageSymbolCatalog();
 }
 
+/* ===========================================================
+   BLOCO 74A.1P
+   PROTEÇÃO DA IA LOCAL EM PRODUÇÃO
+
+   FUNÇÕES:
+   - Registra falhas da IA sem interromper o simulador.
+   - Desativa apenas os controles da IA quando necessário.
+   - Mantém importador, editor e simulação funcionando.
+   =========================================================== */
+
+window.addEventListener(
+  'error',
+  function (event) {
+    const source =
+      String(
+        event.filename || ''
+      );
+
+    const message =
+      String(
+        event.message || ''
+      );
+
+    const isLocalAIError =
+      /sage-ai|onnx|ort\.|webgpu|webassembly/i
+        .test(
+          source + ' ' + message
+        );
+
+    if (!isLocalAIError) {
+      return;
+    }
+
+    console.error(
+      '[IA LOCAL SAGE] Erro isolado:',
+      {
+        message,
+        source,
+        line: event.lineno,
+        column: event.colno,
+        error: event.error
+      }
+    );
+
+    if (
+      typeof SAGE_LOCAL_AI !==
+      'undefined'
+    ) {
+      SAGE_LOCAL_AI.status =
+        'limited';
+
+      addSageLocalAIDiagnostic?.(
+        'error',
+        'Falha isolada na IA local',
+        message ||
+        'Erro não identificado.'
+      );
+
+      updateSageLocalAIStatusInterface?.();
+      renderSageLocalAIDiagnostics?.();
+    }
+  }
+);
+
+
+window.addEventListener(
+  'unhandledrejection',
+  function (event) {
+    const reason =
+      event.reason;
+
+    const message =
+      String(
+        reason?.message ||
+        reason ||
+        ''
+      );
+
+    const isLocalAIError =
+      /sage-ai|onnx|ort\.|webgpu|webassembly/i
+        .test(message);
+
+    if (!isLocalAIError) {
+      return;
+    }
+
+    console.error(
+      '[IA LOCAL SAGE] Promessa rejeitada:',
+      reason
+    );
+
+    if (
+      typeof SAGE_LOCAL_AI !==
+      'undefined'
+    ) {
+      SAGE_LOCAL_AI.status =
+        'limited';
+
+      addSageLocalAIDiagnostic?.(
+        'error',
+        'Falha assíncrona na IA local',
+        message ||
+        'Erro não identificado.'
+      );
+
+      updateSageLocalAIStatusInterface?.();
+      renderSageLocalAIDiagnostics?.();
+    }
+  }
+);
+
+
+function disableSageLocalAIControls(
+  reason
+) {
+  const panelButton =
+    document.getElementById(
+      'sageLocalAIRunDiagnosticsButton'
+    );
+
+  const analyzerButton =
+    document.getElementById(
+      'sageLocalAIAnalyzerButton'
+    );
+
+  if (panelButton) {
+    panelButton.disabled = true;
+
+    panelButton.title =
+      reason ||
+      'IA local indisponível.';
+  }
+
+  if (analyzerButton) {
+    analyzerButton.disabled = true;
+
+    analyzerButton.title =
+      reason ||
+      'IA local indisponível.';
+  }
+
+  if (
+    typeof SAGE_LOCAL_AI !==
+    'undefined'
+  ) {
+    SAGE_LOCAL_AI.status =
+      'incompatible';
+
+    addSageLocalAIDiagnostic?.(
+      'error',
+      'IA local desativada',
+      reason ||
+      'Os recursos mínimos não estão disponíveis.'
+    );
+  }
+
+  updateSageLocalAIStatusInterface?.();
+  renderSageLocalAIDiagnostics?.();
+}
+
+/* ===========================================================
+   BLOCO 75
+   MOVER O ANALISADOR HTML PARA O MENU CENÁRIOS
+
+   RESULTADO:
+   - Remove o botão "Analisar HTML" da barra superior.
+   - Impede que o MutationObserver recrie esse botão.
+   - Adiciona "Analisar HTML/SVG…" ao menu Cenários.
+   - Mantém todas as funções do analisador existentes.
+   - Não altera o analisador, a IA ou o SVG fiel.
+   =========================================================== */
+
+
+/* ===========================================================
+   75.1 REMOVER O BOTÃO ANTIGO DA BARRA
+   =========================================================== */
+
+function removeSageAnalyzerTopBarButton() {
+  const button =
+    document.getElementById(
+      'sageAnalyzerBarButton'
+    );
+
+  if (button) {
+    button.remove();
+  }
+}
+
+
+/* ===========================================================
+   75.2 IMPEDIR QUE O BOTÃO SEJA RECRIADO
+
+   O Bloco 64 possui um MutationObserver que chama
+   installSageHTMLAnalyzerButton() quando o botão não existe.
+
+   Substituímos essa função por uma rotina que somente garante
+   que o botão permaneça removido.
+   =========================================================== */
+
+installSageHTMLAnalyzerButton =
+function () {
+  removeSageAnalyzerTopBarButton();
+};
+
+
+/* ===========================================================
+   75.3 REGISTRAR A AÇÃO NO SISTEMA DA BARRA
+   =========================================================== */
+
+BAR_ACTIONS.sageHTMLAnalyzer = {
+  icon: '🔎',
+
+  label:
+    'Analisar HTML/SVG…',
+
+  desc:
+    'Abre o analisador para importar, inspecionar e interpretar um diagrama HTML ou SVG do SAGE/Visbase.',
+
+  enabled: function () {
+    return (
+      typeof openSageHTMLAnalyzer ===
+      'function'
+    )
+      ? true
+      : 'O analisador HTML ainda não está disponível.';
+  },
+
+  run: function () {
+    closeBarMenu();
+
+    if (
+      typeof openSageHTMLAnalyzer !==
+      'function'
+    ) {
+      toast?.(
+        'O analisador HTML não está disponível.'
+      );
+
+      return;
+    }
+
+    openSageHTMLAnalyzer();
+  }
+};
+
+
+/* ===========================================================
+   75.4 ADICIONAR AO MENU CENÁRIOS
+   =========================================================== */
+
+function installSageAnalyzerScenarioMenuItem() {
+  const scenarioMenu =
+    BAR_MENUS?.scen;
+
+  if (
+    !scenarioMenu ||
+    !Array.isArray(
+      scenarioMenu.items
+    )
+  ) {
+    console.warn(
+      '[ANALISADOR SAGE] O menu Cenários não foi localizado.'
+    );
+
+    return false;
+  }
+
+  /*
+   * Remove duplicidades caso o bloco seja executado novamente.
+   */
+  scenarioMenu.items =
+    scenarioMenu.items.filter(
+      item =>
+        item !==
+        'sageHTMLAnalyzer'
+    );
+
+  /*
+   * Coloca o analisador depois da Biblioteca de cenários.
+   */
+  const libraryIndex =
+    scenarioMenu.items.indexOf(
+      'library'
+    );
+
+  const insertionIndex =
+    libraryIndex >= 0
+      ? libraryIndex + 1
+      : 0;
+
+  scenarioMenu.items.splice(
+    insertionIndex,
+    0,
+    'sageHTMLAnalyzer'
+  );
+
+  return true;
+}
+
+
+/* ===========================================================
+   75.5 ATUALIZAR A BARRA SUPERIOR
+   =========================================================== */
+
+function refreshSageAnalyzerScenarioMenu() {
+  removeSageAnalyzerTopBarButton();
+
+  const installed =
+    installSageAnalyzerScenarioMenuItem();
+
+  if (
+    installed &&
+    typeof bar === 'function'
+  ) {
+    bar();
+  }
+
+  /*
+   * bar() redesenha toda a barra. Reforça que o botão antigo
+   * não deve permanecer.
+   */
+  removeSageAnalyzerTopBarButton();
+}
+
+
+/* ===========================================================
+   75.6 GARANTIR A REMOÇÃO APÓS REDESENHAR A BARRA
+
+   Outras funções do aplicativo podem chamar bar() novamente.
+   Esta extensão mantém o analisador somente em Cenários.
+   =========================================================== */
+
+const barBlock74 =
+  bar;
+
+bar = function () {
+  installSageAnalyzerScenarioMenuItem();
+
+  barBlock74();
+
+  removeSageAnalyzerTopBarButton();
+};
+
+
+/* ===========================================================
+   75.7 LIMPAR OBSERVAÇÃO ANTIGA DA BARRA
+
+   O antigo observer pode continuar ativo, mas a função que ele
+   chama já foi neutralizada. Também removemos a marca de
+   instalação antiga para evitar confusão.
+   =========================================================== */
+
+function neutralizeSageAnalyzerTopBarObserver() {
+  const topBar =
+    document.getElementById('bar');
+
+  if (topBar) {
+    delete topBar.dataset
+      .sageAnalyzerObserved;
+  }
+
+  removeSageAnalyzerTopBarButton();
+}
+
+
+/* ===========================================================
+   75.8 INICIALIZAÇÃO
+   =========================================================== */
+
+function initializeSageAnalyzerScenarioMenu() {
+  neutralizeSageAnalyzerTopBarObserver();
+
+  refreshSageAnalyzerScenarioMenu();
+
+  /*
+   * Segunda verificação porque alguns blocos redesenham a barra
+   * depois da inicialização.
+   */
+  setTimeout(
+    function () {
+      refreshSageAnalyzerScenarioMenu();
+    },
+    900
+  );
+
+  setTimeout(
+    function () {
+      removeSageAnalyzerTopBarButton();
+    },
+    1800
+  );
+}
+
+
+if (
+  document.readyState ===
+  'loading'
+) {
+  document.addEventListener(
+    'DOMContentLoaded',
+    initializeSageAnalyzerScenarioMenu,
+    {
+      once: true
+    }
+  );
+} else {
+  initializeSageAnalyzerScenarioMenu();
+}
+
+/* ===========================================================
+   BLOCO 74A.2
+   TESTE FUNCIONAL DO WORKER DA IA LOCAL
+
+   DEPENDÊNCIA:
+   - Bloco 74A.1
+   - Arquivo ./workers/sage-ai-worker.js
+
+   FUNÇÕES:
+   - Cria o Worker local.
+   - Aguarda a mensagem "ready".
+   - Envia o comando "ping".
+   - Aguarda a resposta "pong".
+   - Mede o tempo de inicialização e resposta.
+   - Verifica recursos disponíveis dentro do Worker.
+   - Apresenta diagnóstico sem afetar o simulador.
+   - Encerra o Worker de teste ao final.
+
+   IMPORTANTE:
+   - Ainda não carrega ONNX Runtime.
+   - Ainda não carrega modelo.
+   - Não executa inferência.
+   - Não altera o diagrama.
+   =========================================================== */
+
+
+/* ===========================================================
+   74A.2.1 CONFIGURAÇÕES DO TESTE
+   =========================================================== */
+
+const SAGE_LOCAL_AI_WORKER_TEST = {
+  version: '0.1.0',
+
+  /*
+   * Tempo máximo para o Worker responder.
+   */
+  timeoutMs: 8000,
+
+  status: 'not-tested',
+
+  result: null,
+
+  runningWorker: null
+};
+
+
+/* ===========================================================
+   74A.2.2 CRIAR ERRO COM CÓDIGO
+   =========================================================== */
+
+function createSageAIWorkerError(
+  code,
+  message,
+  detail = null
+) {
+  const error =
+    new Error(message);
+
+  error.code = code;
+  error.detail = detail;
+
+  return error;
+}
+
+
+/* ===========================================================
+   74A.2.3 ENCERRAR WORKER DE TESTE
+   =========================================================== */
+
+function terminateSageAIWorkerTest() {
+  const worker =
+    SAGE_LOCAL_AI_WORKER_TEST
+      .runningWorker;
+
+  if (worker) {
+    try {
+      worker.terminate();
+    } catch (error) {
+      console.warn(
+        '[IA LOCAL] Não foi possível encerrar o Worker:',
+        error
+      );
+    }
+  }
+
+  SAGE_LOCAL_AI_WORKER_TEST
+    .runningWorker = null;
+}
+
+
+/* ===========================================================
+   74A.2.4 TESTAR O WORKER
+
+   Fluxo esperado:
+
+   1. Criar Worker.
+   2. Receber "ready".
+   3. Enviar "ping".
+   4. Receber "pong".
+   5. Encerrar Worker.
+   =========================================================== */
+
+async function testSageLocalAIWorker() {
+  if (
+    typeof SAGE_LOCAL_AI ===
+    'undefined'
+  ) {
+    throw createSageAIWorkerError(
+      'INFRASTRUCTURE_MISSING',
+      'A infraestrutura SAGE_LOCAL_AI não foi encontrada.'
+    );
+  }
+
+  if (
+    typeof Worker ===
+    'undefined'
+  ) {
+    throw createSageAIWorkerError(
+      'WORKER_UNSUPPORTED',
+      'Este navegador não oferece suporte a Web Worker.'
+    );
+  }
+
+  /*
+   * Encerra uma tentativa anterior que eventualmente tenha
+   * ficado ativa.
+   */
+  terminateSageAIWorkerTest();
+
+  SAGE_LOCAL_AI_WORKER_TEST.status =
+    'testing';
+
+  SAGE_LOCAL_AI_WORKER_TEST.result =
+    null;
+
+  updateSageAIWorkerTestInterface();
+
+  const workerUrl =
+    SAGE_LOCAL_AI.files.worker;
+
+  const startedAt =
+    performance.now();
+
+  return new Promise(
+    function (resolve, reject) {
+      let worker;
+      let readyReceived = false;
+      let pingSentAt = null;
+      let finished = false;
+
+      const timeout =
+        setTimeout(
+          function () {
+            if (finished) {
+              return;
+            }
+
+            finished = true;
+
+            terminateSageAIWorkerTest();
+
+            reject(
+              createSageAIWorkerError(
+                'WORKER_TIMEOUT',
+                'O Worker não respondeu dentro de ' +
+                SAGE_LOCAL_AI_WORKER_TEST
+                  .timeoutMs +
+                ' ms.',
+                {
+                  readyReceived
+                }
+              )
+            );
+          },
+          SAGE_LOCAL_AI_WORKER_TEST
+            .timeoutMs
+        );
+
+      function finishSuccess(message) {
+        if (finished) {
+          return;
+        }
+
+        finished = true;
+
+        clearTimeout(timeout);
+
+        const finishedAt =
+          performance.now();
+
+        const result = {
+          ok: true,
+
+          workerUrl,
+
+          workerVersion:
+            message.version ||
+            'não informada',
+
+          startupTimeMs:
+            Math.round(
+              (
+                pingSentAt ||
+                finishedAt
+              ) -
+              startedAt
+            ),
+
+          pingTimeMs:
+            pingSentAt
+              ? Math.round(
+                  finishedAt -
+                  pingSentAt
+                )
+              : null,
+
+          totalTimeMs:
+            Math.round(
+              finishedAt -
+              startedAt
+            ),
+
+          capabilities: {
+            worker: true,
+
+            offscreenCanvas:
+              message.capabilities
+                ?.offscreenCanvas ===
+              true,
+
+            createImageBitmap:
+              message.capabilities
+                ?.createImageBitmap ===
+              true
+          },
+
+          testedAt:
+            new Date().toISOString()
+        };
+
+        SAGE_LOCAL_AI_WORKER_TEST
+          .status = 'ready';
+
+        SAGE_LOCAL_AI_WORKER_TEST
+          .result = result;
+
+        terminateSageAIWorkerTest();
+
+        resolve(result);
+      }
+
+
+      function finishError(error) {
+        if (finished) {
+          return;
+        }
+
+        finished = true;
+
+        clearTimeout(timeout);
+
+        terminateSageAIWorkerTest();
+
+        reject(error);
+      }
+
+
+      try {
+        /*
+         * O Worker é clássico nesta etapa.
+         *
+         * Posteriormente poderemos mudar para:
+         * new Worker(url, { type: 'module' })
+         *
+         * se o runtime escolhido exigir módulos.
+         */
+        worker =
+          new Worker(workerUrl);
+
+        SAGE_LOCAL_AI_WORKER_TEST
+          .runningWorker = worker;
+      } catch (error) {
+        finishError(
+          createSageAIWorkerError(
+            'WORKER_CREATION_FAILED',
+            'Não foi possível criar o Worker.',
+            error?.message ||
+            String(error)
+          )
+        );
+
+        return;
+      }
+
+
+      worker.addEventListener(
+        'message',
+        function (event) {
+          const message =
+            event.data || {};
+
+          if (
+            message.type === 'ready'
+          ) {
+            readyReceived = true;
+
+            pingSentAt =
+              performance.now();
+
+            worker.postMessage({
+              type: 'ping',
+
+              sentAt:
+                Date.now(),
+
+              source:
+                'sage-local-ai-diagnostic'
+            });
+
+            return;
+          }
+
+          if (
+            message.type === 'pong'
+          ) {
+            finishSuccess(message);
+
+            return;
+          }
+
+          if (
+            message.type === 'error'
+          ) {
+            finishError(
+              createSageAIWorkerError(
+                'WORKER_REPORTED_ERROR',
+                message.message ||
+                'O Worker informou uma falha.',
+                message
+              )
+            );
+          }
+        }
+      );
+
+
+      worker.addEventListener(
+        'error',
+        function (event) {
+          finishError(
+            createSageAIWorkerError(
+              'WORKER_SCRIPT_ERROR',
+              'O arquivo do Worker apresentou erro de execução.',
+              {
+                message:
+                  event.message || '',
+
+                filename:
+                  event.filename || '',
+
+                lineno:
+                  event.lineno || 0,
+
+                colno:
+                  event.colno || 0
+              }
+            )
+          );
+        }
+      );
+
+
+      worker.addEventListener(
+        'messageerror',
+        function (event) {
+          finishError(
+            createSageAIWorkerError(
+              'WORKER_MESSAGE_ERROR',
+              'O navegador não conseguiu interpretar uma mensagem do Worker.',
+              event
+            )
+          );
+        }
+      );
+    }
+  );
+}
+
+
+/* ===========================================================
+   74A.2.5 EXECUTAR TESTE COM TRATAMENTO DE INTERFACE
+   =========================================================== */
+
+async function runSageLocalAIWorkerTest() {
+  const button =
+    document.getElementById(
+      'sageLocalAITestWorkerButton'
+    );
+
+  if (button) {
+    button.disabled = true;
+    button.textContent =
+      'Testando Worker...';
+  }
+
+  addSageLocalAIDiagnostic(
+    'information',
+    'Teste do Worker iniciado',
+    'Tentando executar ' +
+    SAGE_LOCAL_AI.files.worker +
+    '.'
+  );
+
+  renderSageLocalAIDiagnostics();
+
+  try {
+    const result =
+      await testSageLocalAIWorker();
+
+    SAGE_LOCAL_AI.fileStatus.worker =
+      'available';
+
+    SAGE_LOCAL_AI.capabilities
+      .workerFunctional = true;
+
+    SAGE_LOCAL_AI.capabilities
+      .workerOffscreenCanvas =
+        result.capabilities
+          .offscreenCanvas;
+
+    SAGE_LOCAL_AI.capabilities
+      .workerCreateImageBitmap =
+        result.capabilities
+          .createImageBitmap;
+
+    SAGE_LOCAL_AI.capabilities
+      .workerStartupTimeMs =
+        result.startupTimeMs;
+
+    SAGE_LOCAL_AI.capabilities
+      .workerPingTimeMs =
+        result.pingTimeMs;
+
+    addSageLocalAIDiagnostic(
+      'success',
+      'Worker executado corretamente',
+      [
+        'Versão: ' +
+          result.workerVersion,
+
+        'Inicialização: ' +
+          result.startupTimeMs +
+          ' ms',
+
+        'Resposta: ' +
+          result.pingTimeMs +
+          ' ms',
+
+        'OffscreenCanvas: ' +
+          (
+            result.capabilities
+              .offscreenCanvas
+              ? 'disponível'
+              : 'indisponível'
+          )
+      ].join(' • ')
+    );
+
+    toast?.(
+      'Worker da IA local funcionando.'
+    );
+
+    return result;
+  } catch (error) {
+    SAGE_LOCAL_AI_WORKER_TEST.status =
+      'failed';
+
+    SAGE_LOCAL_AI_WORKER_TEST.result = {
+      ok: false,
+
+      code:
+        error.code ||
+        'UNKNOWN_ERROR',
+
+      message:
+        error.message ||
+        String(error),
+
+      detail:
+        error.detail || null,
+
+      testedAt:
+        new Date().toISOString()
+    };
+
+    SAGE_LOCAL_AI.capabilities
+      .workerFunctional = false;
+
+    addSageLocalAIDiagnostic(
+      'error',
+      'Falha no teste do Worker',
+      getSageAIWorkerFriendlyError(
+        error
+      )
+    );
+
+    console.error(
+      '[IA LOCAL] Falha no Worker:',
+      error
+    );
+
+    toast?.(
+      'O Worker da IA não respondeu corretamente.'
+    );
+
+    return null;
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent =
+        'Testar Worker';
+    }
+
+    updateSageAIWorkerTestInterface();
+    updateSageLocalAIStatusInterface();
+    renderSageLocalAIDiagnostics();
+  }
+}
+
+
+/* ===========================================================
+   74A.2.6 TRADUZIR ERROS DO WORKER
+   =========================================================== */
+
+function getSageAIWorkerFriendlyError(
+  error
+) {
+  const code =
+    error?.code || '';
+
+  const messages = {
+    INFRASTRUCTURE_MISSING:
+      'O Bloco 74A.1 não foi encontrado.',
+
+    WORKER_UNSUPPORTED:
+      'O navegador não oferece suporte a Web Worker.',
+
+    WORKER_TIMEOUT:
+      'O arquivo foi iniciado, mas não respondeu ao comando ping dentro do limite.',
+
+    WORKER_CREATION_FAILED:
+      'O navegador não conseguiu criar o Worker. Verifique o caminho e a política de segurança.',
+
+    WORKER_SCRIPT_ERROR:
+      'O arquivo existe, mas contém erro de JavaScript ou foi entregue com conteúdo incorreto.',
+
+    WORKER_MESSAGE_ERROR:
+      'O Worker enviou uma mensagem que não pôde ser processada.',
+
+    WORKER_REPORTED_ERROR:
+      'O próprio Worker informou uma falha.'
+  };
+
+  const base =
+    messages[code] ||
+    error?.message ||
+    'Falha não identificada.';
+
+  const detail =
+    typeof error?.detail ===
+      'string'
+      ? error.detail
+      : error?.detail
+        ? JSON.stringify(
+            error.detail
+          )
+        : '';
+
+  return detail
+    ? base + ' Detalhes: ' + detail
+    : base;
+}
+
+
+/* ===========================================================
+   74A.2.7 INTERFACE DO TESTE
+   =========================================================== */
+
+function installSageAIWorkerTestControls() {
+  const actions =
+    document.querySelector(
+      '#sageLocalAIPanel .sage-ai-actions'
+    );
+
+  if (
+    !actions ||
+    document.getElementById(
+      'sageLocalAITestWorkerButton'
+    )
+  ) {
+    return;
+  }
+
+  const button =
+    document.createElement('button');
+
+  button.id =
+    'sageLocalAITestWorkerButton';
+
+  button.type = 'button';
+
+  button.textContent =
+    'Testar Worker';
+
+  button.title =
+    'Executar o arquivo workers/sage-ai-worker.js e validar sua resposta';
+
+  button.addEventListener(
+    'click',
+    runSageLocalAIWorkerTest
+  );
+
+  /*
+   * Coloca depois do botão de diagnóstico.
+   */
+  const diagnosticButton =
+    document.getElementById(
+      'sageLocalAIRunDiagnosticsButton'
+    );
+
+  if (diagnosticButton) {
+    diagnosticButton.insertAdjacentElement(
+      'afterend',
+      button
+    );
+  } else {
+    actions.prepend(button);
+  }
+
+  const resultBox =
+    document.createElement('div');
+
+  resultBox.id =
+    'sageLocalAIWorkerResult';
+
+  resultBox.className =
+    'sage-ai-note';
+
+  resultBox.style.marginTop =
+    '13px';
+
+  resultBox.textContent =
+    'Worker ainda não testado.';
+
+  actions.insertAdjacentElement(
+    'beforebegin',
+    resultBox
+  );
+
+  updateSageAIWorkerTestInterface();
+}
+
+
+/* ===========================================================
+   74A.2.8 ATUALIZAR RESULTADO DO TESTE
+   =========================================================== */
+
+function updateSageAIWorkerTestInterface() {
+  const resultBox =
+    document.getElementById(
+      'sageLocalAIWorkerResult'
+    );
+
+  const button =
+    document.getElementById(
+      'sageLocalAITestWorkerButton'
+    );
+
+  if (!resultBox) {
+    return;
+  }
+
+  const status =
+    SAGE_LOCAL_AI_WORKER_TEST
+      .status;
+
+  resultBox.style.borderLeftColor =
+    status === 'ready'
+      ? '#4caf50'
+      : status === 'failed'
+        ? '#f44336'
+        : status === 'testing'
+          ? '#ff9800'
+          : '#1976d2';
+
+  if (status === 'not-tested') {
+    resultBox.textContent =
+      'Worker ainda não testado.';
+
+    return;
+  }
+
+  if (status === 'testing') {
+    resultBox.textContent =
+      'Executando o Worker e aguardando resposta...';
+
+    return;
+  }
+
+  const result =
+    SAGE_LOCAL_AI_WORKER_TEST
+      .result;
+
+  if (
+    status === 'ready' &&
+    result
+  ) {
+    resultBox.textContent = [
+      'Worker funcionando.',
+
+      'Versão: ' +
+        result.workerVersion + '.',
+
+      'Inicialização: ' +
+        result.startupTimeMs +
+        ' ms.',
+
+      'Ping: ' +
+        result.pingTimeMs +
+        ' ms.',
+
+      'OffscreenCanvas: ' +
+        (
+          result.capabilities
+            .offscreenCanvas
+            ? 'sim'
+            : 'não'
+        ) +
+        '.',
+
+      'createImageBitmap: ' +
+        (
+          result.capabilities
+            .createImageBitmap
+            ? 'sim'
+            : 'não'
+        ) +
+        '.'
+    ].join(' ');
+
+    return;
+  }
+
+  if (
+    status === 'failed' &&
+    result
+  ) {
+    resultBox.textContent =
+      'Falha no Worker: ' +
+      result.message;
+  }
+
+  if (button) {
+    button.disabled =
+      status === 'testing';
+  }
+}
+
+
+/* ===========================================================
+   74A.2.9 COMPLETAR RELATÓRIO EXPORTADO
+
+   Substitui apenas a função de exportação do Bloco 74A.1 para
+   acrescentar o teste funcional do Worker.
+   =========================================================== */
+
+const exportSageLocalAIDiagnosticsBlock74A1 =
+  exportSageLocalAIDiagnostics;
+
+exportSageLocalAIDiagnostics =
+function () {
+  if (
+    !SAGE_LOCAL_AI
+      .diagnostics
+      .length
+  ) {
+    toast?.(
+      'Execute o diagnóstico primeiro.'
+    );
+
+    return;
+  }
+
+  const result = {
+    feature:
+      'sage-local-ai',
+
+    infrastructureVersion:
+      SAGE_LOCAL_AI.version,
+
+    workerTestVersion:
+      SAGE_LOCAL_AI_WORKER_TEST
+        .version,
+
+    exportedAt:
+      new Date().toISOString(),
+
+    userAgent:
+      navigator.userAgent,
+
+    location: {
+      protocol:
+        window.location.protocol,
+
+      host:
+        window.location.host,
+
+      pathname:
+        window.location.pathname
+    },
+
+    status:
+      SAGE_LOCAL_AI.status,
+
+    capabilities:
+      SAGE_LOCAL_AI.capabilities,
+
+    files:
+      SAGE_LOCAL_AI.files,
+
+    fileStatus:
+      SAGE_LOCAL_AI.fileStatus,
+
+    workerTest: {
+      status:
+        SAGE_LOCAL_AI_WORKER_TEST
+          .status,
+
+      result:
+        SAGE_LOCAL_AI_WORKER_TEST
+          .result
+    },
+
+    diagnostics:
+      SAGE_LOCAL_AI.diagnostics
+  };
+
+  const content =
+    JSON.stringify(
+      result,
+      null,
+      2
+    );
+
+  const fileName =
+    'diagnostico_ia_local_sage.json';
+
+  if (
+    typeof downloadText ===
+    'function'
+  ) {
+    downloadText(
+      content,
+      fileName,
+      'application/json;charset=utf-8'
+    );
+  } else {
+    const blob =
+      new Blob(
+        [content],
+        {
+          type:
+            'application/json;charset=utf-8'
+        }
+      );
+
+    const url =
+      URL.createObjectURL(blob);
+
+    const anchor =
+      document.createElement('a');
+
+    anchor.href = url;
+    anchor.download = fileName;
+
+    document.body.appendChild(
+      anchor
+    );
+
+    anchor.click();
+    anchor.remove();
+
+    setTimeout(
+      function () {
+        URL.revokeObjectURL(url);
+      },
+      1000
+    );
+  }
+
+  toast?.(
+    'Diagnóstico da IA local exportado.'
+  );
+};
+
+
+/* ===========================================================
+   74A.2.10 COMPLETAR ABERTURA DO PAINEL
+   =========================================================== */
+
+const openSageLocalAIPanelBlock74A1 =
+  openSageLocalAIPanel;
+
+openSageLocalAIPanel =
+function () {
+  openSageLocalAIPanelBlock74A1();
+
+  installSageAIWorkerTestControls();
+
+  updateSageAIWorkerTestInterface();
+};
+
+
+/* ===========================================================
+   74A.2.11 INICIALIZAÇÃO
+   =========================================================== */
+
+function initializeSageAIWorkerTest() {
+  setTimeout(
+    function () {
+      installSageAIWorkerTestControls();
+    },
+    1900
+  );
+}
+
+
+if (
+  document.readyState ===
+  'loading'
+) {
+  document.addEventListener(
+    'DOMContentLoaded',
+    initializeSageAIWorkerTest,
+    {
+      once: true
+    }
+  );
+} else {
+  initializeSageAIWorkerTest();
+}
 </script>
 
 </body>
