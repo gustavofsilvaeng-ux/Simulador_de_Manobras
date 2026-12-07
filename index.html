@@ -9880,9 +9880,23 @@ function pasteSelection() {
   const copy = clone(node);
   const oldId = copy.id;
   
-  // Novo ID e nome
-  copy.id = uid();
-  copy.name = nextName(copy.type, copy.kv);
+  // Novo ID, preservando o nome original
+copy.id = uid();
+
+/*
+ * O nome copiado é mantido.
+ * Apenas gera um nome quando o equipamento original não possui nome.
+ */
+if (
+  !copy.name ||
+  !String(copy.name).trim()
+) {
+  copy.name =
+    nextName(
+      copy.type,
+      copy.kv
+    );
+}
   
   // Deslocar posição
   copy.x += offsetX;
