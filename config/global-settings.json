@@ -1,0 +1,3671 @@
+{
+  "schemaVersion": 1,
+  "revision": 1796670381688,
+  "publishedAt": "2026-12-07T19:06:23.661Z",
+  "publishedBy": {
+    "login": "gustavofsilvaeng-ux",
+    "name": "gustavofsilvaeng-ux"
+  },
+  "settings": {
+    "bypass": false,
+    "autoSave": false,
+    "showMeasures": true,
+    "showGrid": true,
+    "confirmDelete": false,
+    "showNames": {
+      "source": true,
+      "junction": false,
+      "line": true,
+      "bus": true,
+      "breaker": true,
+      "disc": false,
+      "earth": false,
+      "trafo": true,
+      "load": true,
+      "reactor": true,
+      "capacitor": true,
+      "synccomp": true
+    },
+    "nav": "auto",
+    "loadInterlock": true,
+    "interlockBreakers": false,
+    "txt": {
+      "meas": {
+        "size": 11,
+        "color": "#eeff00",
+        "bold": false
+      },
+      "name": {
+        "size": 12,
+        "color": null,
+        "bold": true
+      },
+      "$meas": {
+        "color": "#ff0000",
+        "size": 21
+      },
+      "$name": {
+        "size": 33,
+        "color": "#ff0000"
+      }
+    },
+    "txtTheme": {},
+    "showArrows": true
+  },
+  "voltageLevels": [
+    {
+      "kv": 13.8,
+      "color": "#9e7d00"
+    },
+    {
+      "kv": 69,
+      "color": "#616161"
+    },
+    {
+      "kv": 138,
+      "color": "#c62828"
+    },
+    {
+      "kv": 230,
+      "color": "#1565c0"
+    },
+    {
+      "kv": 345,
+      "color": "#ef6c00"
+    },
+    {
+      "kv": 500,
+      "color": "#2e7d32"
+    }
+  ],
+  "operationTags": {
+    "unavailable": {
+      "text": "Equipamento Indisponível",
+      "color": "#ff2d2d"
+    },
+    "inService": {
+      "text": "Equipamento \"Em Serviço\"",
+      "color": "#00e83f"
+    },
+    "delegated": {
+      "text": "Delegado",
+      "color": "#ffd600"
+    },
+    "restriction": {
+      "text": "Limitação/Restrição Operativa",
+      "color": "#ffffff"
+    },
+    "abnormal": {
+      "text": "Temporariamente Fora do Estado Normal de Operação",
+      "color": "#2196f3"
+    },
+    "temporaryGround": {
+      "text": "Existência de Aterramento Temporário",
+      "color": "#ff8c00"
+    }
+  },
+  "equipmentScales": {},
+  "templates": {
+    "settings": {
+      "bays": [
+        {
+          "id": "bay-line",
+          "category": "bay",
+          "originalName": "Bay de Linha",
+          "name": "Bay de Linha",
+          "builderId": "createBayLine",
+          "enabled": true,
+          "order": 10
+        },
+        {
+          "id": "bay-transformer",
+          "category": "bay",
+          "originalName": "Bay de Transformador",
+          "name": "Bay de Transformador",
+          "builderId": "createBayTransformer",
+          "enabled": true,
+          "order": 20
+        },
+        {
+          "id": "bay-reactor",
+          "category": "bay",
+          "originalName": "Bay de Reator",
+          "name": "Bay de Reator",
+          "builderId": "createBayReactor",
+          "enabled": true,
+          "order": 30
+        },
+        {
+          "id": "bay-capacitor",
+          "category": "bay",
+          "originalName": "Bay Capacitivo",
+          "name": "Bay Capacitivo",
+          "builderId": "createBayCapacitor",
+          "enabled": true,
+          "order": 40
+        },
+        {
+          "id": "bay-synccomp",
+          "category": "bay",
+          "originalName": "Bay Compensador",
+          "name": "Bay Compensador",
+          "builderId": "createBaySyncComp",
+          "enabled": true,
+          "order": 50
+        }
+      ],
+      "arrangements": [
+        {
+          "id": "arr-single-bus",
+          "category": "arrangement",
+          "originalName": "Barra Simples",
+          "name": "Barra Simples",
+          "builderId": "createSingleBus",
+          "enabled": true,
+          "order": 10
+        },
+        {
+          "id": "arr-double-bus",
+          "category": "arrangement",
+          "originalName": "Barra Dupla",
+          "name": "Barra Dupla a 5 Chaves",
+          "builderId": "createDoubleBus",
+          "enabled": true,
+          "order": 20
+        },
+        {
+          "id": "arr-ring",
+          "category": "arrangement",
+          "originalName": "Anel",
+          "name": "Anel",
+          "builderId": "createRing",
+          "enabled": true,
+          "order": 30
+        },
+        {
+          "id": "arr-breaker-half",
+          "category": "arrangement",
+          "originalName": "Disjuntor e Meio",
+          "name": "Disjuntor e Meio",
+          "builderId": "createBreakerAndHalf",
+          "enabled": true,
+          "order": 40
+        },
+        {
+          "id": "arr-main-transfer",
+          "category": "arrangement",
+          "originalName": "Principal e Transferencia",
+          "name": "Principal e Transferencia",
+          "builderId": "createMainTransferBus",
+          "enabled": true,
+          "order": 50
+        },
+        {
+          "id": "custom-arrangement-mxdlnh1q-pb62wp",
+          "category": "arrangement",
+          "originalName": "Barra Dupla a 4 Chaves",
+          "name": "Barra Dupla a 4 Chaves",
+          "builderId": "createDoubleBus",
+          "sourceTemplateId": "arr-double-bus",
+          "enabled": true,
+          "order": 20,
+          "custom": true,
+          "createdAt": "2026-12-07T18:24:14.606Z"
+        },
+        {
+          "id": "custom-arrangement-mxdm03at-i5zwqr",
+          "category": "arrangement",
+          "originalName": "Disjuntor e um terço",
+          "name": "Disjuntor e um terço",
+          "builderId": "",
+          "sourceTemplateId": "",
+          "enabled": true,
+          "order": 70,
+          "custom": true,
+          "createdAt": "2026-12-07T18:34:03.318Z"
+        }
+      ]
+    },
+    "customMeta": {
+      "version": 1,
+      "items": [
+        {
+          "id": "custom-arrangement-mxdlnh1q-pb62wp",
+          "category": "arrangement",
+          "originalName": "Barra Dupla a 4 Chaves",
+          "name": "Barra Dupla a 4 Chaves",
+          "builderId": "createDoubleBus",
+          "sourceTemplateId": "arr-double-bus",
+          "enabled": true,
+          "order": 20,
+          "custom": true,
+          "createdAt": "2026-12-07T18:24:14.606Z"
+        },
+        {
+          "id": "custom-arrangement-mxdm03at-i5zwqr",
+          "category": "arrangement",
+          "originalName": "Disjuntor e um terço",
+          "name": "Disjuntor e um terço",
+          "builderId": "",
+          "sourceTemplateId": "",
+          "enabled": true,
+          "order": 70,
+          "custom": true,
+          "createdAt": "2026-12-07T18:34:03.318Z"
+        }
+      ]
+    },
+    "visualLibrary": {
+      "version": 1,
+      "templates": {
+        "arr-ring": {
+          "version": 1,
+          "id": "arr-ring",
+          "category": "arrangement",
+          "name": "Anel",
+          "custom": true,
+          "savedAt": "2026-12-07T18:17:16.379Z",
+          "bounds": {
+            "width": 820,
+            "height": 210
+          },
+          "nodes": [
+            {
+              "type": "breaker",
+              "name": "DJ-01",
+              "x": 150,
+              "y": 0,
+              "rot": 0,
+              "closed": false,
+              "labelPos": "above",
+              "measurePos": "auto",
+              "ref": "n1"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-02",
+              "x": 680,
+              "y": 0,
+              "rot": 0,
+              "closed": false,
+              "labelPos": "above",
+              "measurePos": "auto",
+              "ref": "n2"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-03",
+              "x": 680,
+              "y": 210,
+              "rot": 0,
+              "closed": false,
+              "labelPos": "above",
+              "measurePos": "auto",
+              "ref": "n3"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-04",
+              "x": 150,
+              "y": 210,
+              "rot": 0,
+              "closed": false,
+              "labelPos": "above",
+              "measurePos": "auto",
+              "ref": "n4"
+            },
+            {
+              "type": "disc",
+              "name": "SC-01",
+              "x": 110,
+              "y": 210,
+              "rot": 0,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n5"
+            },
+            {
+              "type": "disc",
+              "name": "SC-02",
+              "x": 200,
+              "y": 210,
+              "rot": 0,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n6"
+            },
+            {
+              "type": "disc",
+              "name": "SC-03",
+              "x": 720,
+              "y": 210,
+              "rot": 0,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n7"
+            },
+            {
+              "type": "disc",
+              "name": "SC-04",
+              "x": 640,
+              "y": 210,
+              "rot": 0,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n8"
+            },
+            {
+              "type": "disc",
+              "name": "SC-05",
+              "x": 720,
+              "y": 0,
+              "rot": 0,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n9"
+            },
+            {
+              "type": "disc",
+              "name": "SC-06",
+              "x": 640,
+              "y": 0,
+              "rot": 0,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n10"
+            },
+            {
+              "type": "disc",
+              "name": "SC-07",
+              "x": 110,
+              "y": 0,
+              "rot": 0,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n11"
+            },
+            {
+              "type": "disc",
+              "name": "SC-08",
+              "x": 190,
+              "y": 0,
+              "rot": 0,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n12"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-05",
+              "x": 430,
+              "y": 0,
+              "rot": 0,
+              "closed": false,
+              "labelPos": "above",
+              "measurePos": "auto",
+              "ref": "n13"
+            },
+            {
+              "type": "disc",
+              "name": "SC-09",
+              "x": 470,
+              "y": 0,
+              "rot": 0,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n14"
+            },
+            {
+              "type": "disc",
+              "name": "SC-10",
+              "x": 390,
+              "y": 0,
+              "rot": 0,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n15"
+            },
+            {
+              "type": "junction",
+              "name": "PC-01",
+              "x": 550,
+              "y": 0,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n16"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-06",
+              "x": 430,
+              "y": 210,
+              "rot": 0,
+              "closed": false,
+              "labelPos": "above",
+              "measurePos": "auto",
+              "ref": "n17"
+            },
+            {
+              "type": "disc",
+              "name": "SC-11",
+              "x": 470,
+              "y": 210,
+              "rot": 0,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n18"
+            },
+            {
+              "type": "disc",
+              "name": "SC-12",
+              "x": 390,
+              "y": 210,
+              "rot": 0,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n19"
+            },
+            {
+              "type": "junction",
+              "name": "PC-02",
+              "x": 560,
+              "y": 210,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n20"
+            },
+            {
+              "type": "junction",
+              "name": "PC-03",
+              "x": 290,
+              "y": 210,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n21"
+            },
+            {
+              "type": "junction",
+              "name": "PC-04",
+              "x": 290,
+              "y": 0,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n22"
+            },
+            {
+              "type": "junction",
+              "name": "PC-05",
+              "x": 820,
+              "y": 100,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n23"
+            },
+            {
+              "type": "junction",
+              "name": "PC-06",
+              "x": 0,
+              "y": 110,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n24"
+            }
+          ],
+          "links": [
+            {
+              "a": "n1",
+              "b": "n12",
+              "points": [],
+              "color": "#ff9800"
+            },
+            {
+              "color": "#ff9800",
+              "a": "n12",
+              "b": "n22",
+              "points": []
+            },
+            {
+              "color": "#ff9800",
+              "a": "n22",
+              "b": "n15",
+              "points": []
+            },
+            {
+              "a": "n15",
+              "b": "n13",
+              "points": [],
+              "color": "#ff9800"
+            },
+            {
+              "a": "n13",
+              "b": "n14",
+              "points": [],
+              "color": "#ff9800"
+            },
+            {
+              "a": "n14",
+              "b": "n16",
+              "points": [],
+              "color": "#ff9800"
+            },
+            {
+              "a": "n16",
+              "b": "n10",
+              "points": [],
+              "color": "#ff9800"
+            },
+            {
+              "a": "n10",
+              "b": "n2",
+              "points": [],
+              "color": "#ff9800"
+            },
+            {
+              "a": "n2",
+              "b": "n9",
+              "points": [],
+              "color": "#ff9800"
+            },
+            {
+              "color": "#ff9800",
+              "a": "n9",
+              "b": "n23",
+              "points": [
+                {
+                  "x": 820,
+                  "y": 0
+                }
+              ]
+            },
+            {
+              "color": "#ff9800",
+              "a": "n23",
+              "b": "n7",
+              "points": [
+                {
+                  "x": 820,
+                  "y": 210
+                }
+              ]
+            },
+            {
+              "a": "n7",
+              "b": "n3",
+              "points": [],
+              "color": "#ff9800"
+            },
+            {
+              "a": "n3",
+              "b": "n8",
+              "points": [],
+              "color": "#ff9800"
+            },
+            {
+              "color": "#ff9800",
+              "a": "n8",
+              "b": "n20",
+              "points": []
+            },
+            {
+              "color": "#ff9800",
+              "a": "n20",
+              "b": "n18",
+              "points": []
+            },
+            {
+              "color": "#ff9800",
+              "a": "n18",
+              "b": "n17",
+              "points": []
+            },
+            {
+              "color": "#ff9800",
+              "a": "n17",
+              "b": "n19",
+              "points": []
+            },
+            {
+              "color": "#ff9800",
+              "a": "n19",
+              "b": "n21",
+              "points": []
+            },
+            {
+              "color": "#ff9800",
+              "a": "n21",
+              "b": "n6",
+              "points": []
+            },
+            {
+              "a": "n6",
+              "b": "n4",
+              "points": [],
+              "color": "#ff9800"
+            },
+            {
+              "a": "n4",
+              "b": "n5",
+              "points": []
+            },
+            {
+              "color": "#ff9800",
+              "a": "n5",
+              "b": "n24",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 210
+                }
+              ]
+            },
+            {
+              "color": "#ff9800",
+              "a": "n24",
+              "b": "n11",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0
+                }
+              ]
+            },
+            {
+              "a": "n11",
+              "b": "n1",
+              "points": [],
+              "color": "#ff9800"
+            }
+          ]
+        },
+        "arr-double-bus": {
+          "version": 1,
+          "id": "arr-double-bus",
+          "category": "arrangement",
+          "name": "Barra Dupla",
+          "custom": true,
+          "savedAt": "2026-12-07T18:23:31.752Z",
+          "bounds": {
+            "width": 420,
+            "height": 720
+          },
+          "nodes": [
+            {
+              "type": "bus",
+              "name": "B1",
+              "x": 140,
+              "y": 290,
+              "rot": 0,
+              "kv": 138,
+              "len": 720,
+              "hor": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n1"
+            },
+            {
+              "type": "bus",
+              "name": "B2",
+              "x": 150,
+              "y": 470,
+              "rot": 0,
+              "kv": 138,
+              "len": 720,
+              "hor": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n2"
+            },
+            {
+              "type": "disc",
+              "name": "1K1",
+              "x": 420,
+              "y": 330,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n3"
+            },
+            {
+              "type": "disc",
+              "name": "1K2",
+              "x": 420,
+              "y": 430,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n4"
+            },
+            {
+              "type": "breaker",
+              "name": "1K4",
+              "x": 420,
+              "y": 380,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n5"
+            },
+            {
+              "type": "junction",
+              "name": "PC-01",
+              "x": 280,
+              "y": 380,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n6"
+            },
+            {
+              "type": "disc",
+              "name": "2K1",
+              "x": 280,
+              "y": 330,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n7"
+            },
+            {
+              "type": "disc",
+              "name": "2K2",
+              "x": 280,
+              "y": 420,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n8"
+            },
+            {
+              "type": "junction",
+              "name": "PC-02",
+              "x": 220,
+              "y": 0,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n9"
+            },
+            {
+              "type": "breaker",
+              "name": "2K4",
+              "x": 220,
+              "y": 150,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n10"
+            },
+            {
+              "type": "disc",
+              "name": "2K3",
+              "x": 220,
+              "y": 190,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n11"
+            },
+            {
+              "type": "disc",
+              "name": "2K5",
+              "x": 220,
+              "y": 110,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n12"
+            },
+            {
+              "type": "junction",
+              "name": "PC-03",
+              "x": 220,
+              "y": 80,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n13"
+            },
+            {
+              "type": "junction",
+              "name": "PC-04",
+              "x": 220,
+              "y": 220,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n14"
+            },
+            {
+              "type": "disc",
+              "name": "2K6",
+              "x": 300,
+              "y": 150,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n15"
+            },
+            {
+              "type": "junction",
+              "name": "PC-05",
+              "x": 60,
+              "y": 380,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n16"
+            },
+            {
+              "type": "disc",
+              "name": "3K1",
+              "x": 60,
+              "y": 340,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n17"
+            },
+            {
+              "type": "disc",
+              "name": "3K2",
+              "x": 60,
+              "y": 420,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n18"
+            },
+            {
+              "type": "junction",
+              "name": "PC-06",
+              "x": 0,
+              "y": 720,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n19"
+            },
+            {
+              "type": "disc",
+              "name": "3K5",
+              "x": 0,
+              "y": 650,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n20"
+            },
+            {
+              "type": "breaker",
+              "name": "3K4",
+              "x": 0,
+              "y": 610,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n21"
+            },
+            {
+              "type": "disc",
+              "name": "3K3",
+              "x": 0,
+              "y": 570,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n22"
+            },
+            {
+              "type": "junction",
+              "name": "PC-07",
+              "x": 0,
+              "y": 680,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n23"
+            },
+            {
+              "type": "junction",
+              "name": "PC-08",
+              "x": 0,
+              "y": 540,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n24"
+            },
+            {
+              "type": "disc",
+              "name": "3K6",
+              "x": 80,
+              "y": 610,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n25"
+            }
+          ],
+          "links": [
+            {
+              "a": "n1",
+              "b": "n3",
+              "points": []
+            },
+            {
+              "a": "n3",
+              "b": "n5",
+              "points": []
+            },
+            {
+              "a": "n5",
+              "b": "n4",
+              "points": []
+            },
+            {
+              "a": "n4",
+              "b": "n2",
+              "points": []
+            },
+            {
+              "a": "n1",
+              "b": "n7",
+              "points": []
+            },
+            {
+              "a": "n7",
+              "b": "n6",
+              "points": []
+            },
+            {
+              "a": "n6",
+              "b": "n8",
+              "points": []
+            },
+            {
+              "a": "n8",
+              "b": "n2",
+              "points": []
+            },
+            {
+              "a": "n9",
+              "b": "n13",
+              "points": []
+            },
+            {
+              "a": "n13",
+              "b": "n12",
+              "points": []
+            },
+            {
+              "a": "n12",
+              "b": "n10",
+              "points": []
+            },
+            {
+              "a": "n10",
+              "b": "n11",
+              "points": []
+            },
+            {
+              "a": "n11",
+              "b": "n14",
+              "points": []
+            },
+            {
+              "a": "n14",
+              "b": "n6",
+              "points": [
+                {
+                  "x": 220,
+                  "y": 380
+                }
+              ]
+            },
+            {
+              "a": "n13",
+              "b": "n15",
+              "points": [
+                {
+                  "x": 300,
+                  "y": 80
+                }
+              ]
+            },
+            {
+              "a": "n15",
+              "b": "n14",
+              "points": [
+                {
+                  "x": 300,
+                  "y": 220
+                }
+              ]
+            },
+            {
+              "a": "n1",
+              "b": "n17",
+              "points": []
+            },
+            {
+              "a": "n17",
+              "b": "n16",
+              "points": []
+            },
+            {
+              "a": "n16",
+              "b": "n18",
+              "points": []
+            },
+            {
+              "a": "n18",
+              "b": "n2",
+              "points": []
+            },
+            {
+              "a": "n19",
+              "b": "n23",
+              "points": []
+            },
+            {
+              "a": "n23",
+              "b": "n20",
+              "points": []
+            },
+            {
+              "a": "n20",
+              "b": "n21",
+              "points": []
+            },
+            {
+              "a": "n21",
+              "b": "n22",
+              "points": []
+            },
+            {
+              "a": "n22",
+              "b": "n24",
+              "points": []
+            },
+            {
+              "a": "n24",
+              "b": "n16",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 380
+                }
+              ]
+            },
+            {
+              "a": "n23",
+              "b": "n25",
+              "points": [
+                {
+                  "x": 80,
+                  "y": 680
+                }
+              ]
+            },
+            {
+              "a": "n25",
+              "b": "n24",
+              "points": [
+                {
+                  "x": 80,
+                  "y": 540
+                }
+              ]
+            }
+          ]
+        },
+        "custom-arrangement-mxdlnh1q-pb62wp": {
+          "version": 1,
+          "id": "custom-arrangement-mxdlnh1q-pb62wp",
+          "category": "arrangement",
+          "name": "Barra Dupla a 4 Chaves",
+          "custom": true,
+          "savedAt": "2026-12-07T18:26:43.764Z",
+          "bounds": {
+            "width": 420,
+            "height": 730
+          },
+          "nodes": [
+            {
+              "type": "bus",
+              "name": "B1",
+              "x": 140,
+              "y": 290,
+              "rot": 0,
+              "kv": 138,
+              "len": 720,
+              "hor": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n1"
+            },
+            {
+              "type": "bus",
+              "name": "B2",
+              "x": 150,
+              "y": 470,
+              "rot": 0,
+              "kv": 138,
+              "len": 720,
+              "hor": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n2"
+            },
+            {
+              "type": "disc",
+              "name": "1K1",
+              "x": 420,
+              "y": 330,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n3"
+            },
+            {
+              "type": "disc",
+              "name": "1K2",
+              "x": 420,
+              "y": 430,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n4"
+            },
+            {
+              "type": "breaker",
+              "name": "1K4",
+              "x": 420,
+              "y": 380,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n5"
+            },
+            {
+              "type": "junction",
+              "name": "PC-01",
+              "x": 280,
+              "y": 380,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n6"
+            },
+            {
+              "type": "disc",
+              "name": "2K1",
+              "x": 280,
+              "y": 330,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n7"
+            },
+            {
+              "type": "disc",
+              "name": "2K2",
+              "x": 280,
+              "y": 420,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n8"
+            },
+            {
+              "type": "junction",
+              "name": "PC-02",
+              "x": 220,
+              "y": 0,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n9"
+            },
+            {
+              "type": "breaker",
+              "name": "2K4",
+              "x": 220,
+              "y": 190,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n10"
+            },
+            {
+              "type": "disc",
+              "name": "2K5",
+              "x": 220,
+              "y": 150,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n11"
+            },
+            {
+              "type": "junction",
+              "name": "PC-03",
+              "x": 220,
+              "y": 80,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n12"
+            },
+            {
+              "type": "disc",
+              "name": "2K6",
+              "x": 280,
+              "y": 190,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n13"
+            },
+            {
+              "type": "junction",
+              "name": "PC-05",
+              "x": 60,
+              "y": 380,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n14"
+            },
+            {
+              "type": "disc",
+              "name": "3K1",
+              "x": 60,
+              "y": 340,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n15"
+            },
+            {
+              "type": "disc",
+              "name": "3K2",
+              "x": 60,
+              "y": 420,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n16"
+            },
+            {
+              "type": "junction",
+              "name": "PC-06",
+              "x": 0,
+              "y": 730,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n17"
+            },
+            {
+              "type": "disc",
+              "name": "3K5",
+              "x": 0,
+              "y": 630,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n18"
+            },
+            {
+              "type": "breaker",
+              "name": "3K4",
+              "x": 0,
+              "y": 590,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n19"
+            },
+            {
+              "type": "junction",
+              "name": "PC-07",
+              "x": 0,
+              "y": 690,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n20"
+            },
+            {
+              "type": "disc",
+              "name": "3K6",
+              "x": 60,
+              "y": 590,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n21"
+            }
+          ],
+          "links": [
+            {
+              "a": "n1",
+              "b": "n3",
+              "points": []
+            },
+            {
+              "a": "n3",
+              "b": "n5",
+              "points": []
+            },
+            {
+              "a": "n5",
+              "b": "n4",
+              "points": []
+            },
+            {
+              "a": "n4",
+              "b": "n2",
+              "points": []
+            },
+            {
+              "a": "n1",
+              "b": "n7",
+              "points": []
+            },
+            {
+              "a": "n7",
+              "b": "n6",
+              "points": []
+            },
+            {
+              "a": "n6",
+              "b": "n8",
+              "points": []
+            },
+            {
+              "a": "n8",
+              "b": "n2",
+              "points": []
+            },
+            {
+              "a": "n9",
+              "b": "n12",
+              "points": []
+            },
+            {
+              "a": "n12",
+              "b": "n11",
+              "points": []
+            },
+            {
+              "a": "n11",
+              "b": "n10",
+              "points": []
+            },
+            {
+              "a": "n12",
+              "b": "n13",
+              "points": [
+                {
+                  "x": 280,
+                  "y": 80
+                }
+              ]
+            },
+            {
+              "a": "n1",
+              "b": "n15",
+              "points": []
+            },
+            {
+              "a": "n15",
+              "b": "n14",
+              "points": []
+            },
+            {
+              "a": "n14",
+              "b": "n16",
+              "points": []
+            },
+            {
+              "a": "n16",
+              "b": "n2",
+              "points": []
+            },
+            {
+              "a": "n17",
+              "b": "n20",
+              "points": []
+            },
+            {
+              "a": "n20",
+              "b": "n18",
+              "points": []
+            },
+            {
+              "a": "n18",
+              "b": "n19",
+              "points": []
+            },
+            {
+              "a": "n20",
+              "b": "n21",
+              "points": [
+                {
+                  "x": 60,
+                  "y": 690
+                }
+              ]
+            },
+            {
+              "a": "n10",
+              "b": "n6",
+              "points": [
+                {
+                  "x": 220,
+                  "y": 380
+                }
+              ]
+            },
+            {
+              "a": "n13",
+              "b": "n1",
+              "points": []
+            },
+            {
+              "a": "n14",
+              "b": "n19",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 380
+                }
+              ]
+            },
+            {
+              "a": "n21",
+              "b": "n2",
+              "points": []
+            }
+          ]
+        },
+        "arr-breaker-half": {
+          "version": 1,
+          "id": "arr-breaker-half",
+          "category": "arrangement",
+          "name": "Disjuntor e Meio",
+          "custom": true,
+          "savedAt": "2026-12-07T18:30:39.416Z",
+          "bounds": {
+            "width": 660,
+            "height": 480
+          },
+          "nodes": [
+            {
+              "type": "bus",
+              "name": "B1",
+              "x": 330,
+              "y": 0,
+              "rot": 0,
+              "kv": "230",
+              "len": 715,
+              "hor": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n1"
+            },
+            {
+              "type": "bus",
+              "name": "B2",
+              "x": 330,
+              "y": 480,
+              "rot": 0,
+              "kv": "230",
+              "len": 710,
+              "hor": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n2"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-01",
+              "x": 660,
+              "y": 240,
+              "rot": 0,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n3"
+            },
+            {
+              "type": "disc",
+              "name": "SC-01",
+              "x": 660,
+              "y": 280,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n4"
+            },
+            {
+              "type": "disc",
+              "name": "SC-02",
+              "x": 660,
+              "y": 200,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n5"
+            },
+            {
+              "type": "junction",
+              "name": "PC-01",
+              "x": 660,
+              "y": 160,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n6"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-02",
+              "x": 660,
+              "y": 80,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n7"
+            },
+            {
+              "type": "disc",
+              "name": "SC-03",
+              "x": 660,
+              "y": 120,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n8"
+            },
+            {
+              "type": "disc",
+              "name": "SC-04",
+              "x": 660,
+              "y": 40,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n9"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-03",
+              "x": 660,
+              "y": 400,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n10"
+            },
+            {
+              "type": "disc",
+              "name": "SC-05",
+              "x": 660,
+              "y": 440,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n11"
+            },
+            {
+              "type": "disc",
+              "name": "SC-06",
+              "x": 660,
+              "y": 360,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n12"
+            },
+            {
+              "type": "junction",
+              "name": "PC-02",
+              "x": 660,
+              "y": 320,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n13"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-04",
+              "x": 440,
+              "y": 240,
+              "rot": 0,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n14"
+            },
+            {
+              "type": "disc",
+              "name": "SC-07",
+              "x": 440,
+              "y": 280,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n15"
+            },
+            {
+              "type": "disc",
+              "name": "SC-08",
+              "x": 440,
+              "y": 200,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n16"
+            },
+            {
+              "type": "junction",
+              "name": "PC-03",
+              "x": 440,
+              "y": 160,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n17"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-05",
+              "x": 440,
+              "y": 80,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n18"
+            },
+            {
+              "type": "disc",
+              "name": "SC-09",
+              "x": 440,
+              "y": 120,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n19"
+            },
+            {
+              "type": "disc",
+              "name": "SC-10",
+              "x": 440,
+              "y": 40,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n20"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-06",
+              "x": 440,
+              "y": 400,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n21"
+            },
+            {
+              "type": "disc",
+              "name": "SC-11",
+              "x": 440,
+              "y": 440,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n22"
+            },
+            {
+              "type": "disc",
+              "name": "SC-12",
+              "x": 440,
+              "y": 360,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n23"
+            },
+            {
+              "type": "junction",
+              "name": "PC-04",
+              "x": 440,
+              "y": 320,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n24"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-07",
+              "x": 210,
+              "y": 240,
+              "rot": 0,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n25"
+            },
+            {
+              "type": "disc",
+              "name": "SC-13",
+              "x": 210,
+              "y": 280,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n26"
+            },
+            {
+              "type": "disc",
+              "name": "SC-14",
+              "x": 210,
+              "y": 200,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n27"
+            },
+            {
+              "type": "junction",
+              "name": "PC-05",
+              "x": 210,
+              "y": 160,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n28"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-08",
+              "x": 210,
+              "y": 80,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n29"
+            },
+            {
+              "type": "disc",
+              "name": "SC-15",
+              "x": 210,
+              "y": 120,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n30"
+            },
+            {
+              "type": "disc",
+              "name": "SC-16",
+              "x": 210,
+              "y": 40,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n31"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-09",
+              "x": 210,
+              "y": 400,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n32"
+            },
+            {
+              "type": "disc",
+              "name": "SC-17",
+              "x": 210,
+              "y": 440,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n33"
+            },
+            {
+              "type": "disc",
+              "name": "SC-18",
+              "x": 210,
+              "y": 360,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n34"
+            },
+            {
+              "type": "junction",
+              "name": "PC-06",
+              "x": 210,
+              "y": 320,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n35"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-10",
+              "x": 0,
+              "y": 240,
+              "rot": 0,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n36"
+            },
+            {
+              "type": "disc",
+              "name": "SC-19",
+              "x": 0,
+              "y": 280,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n37"
+            },
+            {
+              "type": "disc",
+              "name": "SC-20",
+              "x": 0,
+              "y": 200,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n38"
+            },
+            {
+              "type": "junction",
+              "name": "PC-07",
+              "x": 0,
+              "y": 160,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n39"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-11",
+              "x": 0,
+              "y": 80,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n40"
+            },
+            {
+              "type": "disc",
+              "name": "SC-21",
+              "x": 0,
+              "y": 120,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n41"
+            },
+            {
+              "type": "disc",
+              "name": "SC-22",
+              "x": 0,
+              "y": 40,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n42"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-12",
+              "x": 0,
+              "y": 400,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n43"
+            },
+            {
+              "type": "disc",
+              "name": "SC-23",
+              "x": 0,
+              "y": 440,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n44"
+            },
+            {
+              "type": "disc",
+              "name": "SC-24",
+              "x": 0,
+              "y": 360,
+              "rot": 90,
+              "closed": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n45"
+            },
+            {
+              "type": "junction",
+              "name": "PC-08",
+              "x": 0,
+              "y": 320,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n46"
+            }
+          ],
+          "links": [
+            {
+              "a": "n1",
+              "b": "n9",
+              "points": []
+            },
+            {
+              "a": "n9",
+              "b": "n7",
+              "points": []
+            },
+            {
+              "a": "n7",
+              "b": "n8",
+              "points": []
+            },
+            {
+              "a": "n8",
+              "b": "n6",
+              "points": []
+            },
+            {
+              "a": "n6",
+              "b": "n5",
+              "points": []
+            },
+            {
+              "a": "n5",
+              "b": "n3",
+              "points": []
+            },
+            {
+              "a": "n3",
+              "b": "n4",
+              "points": []
+            },
+            {
+              "a": "n4",
+              "b": "n13",
+              "points": []
+            },
+            {
+              "a": "n13",
+              "b": "n12",
+              "points": []
+            },
+            {
+              "a": "n12",
+              "b": "n10",
+              "points": []
+            },
+            {
+              "a": "n10",
+              "b": "n11",
+              "points": []
+            },
+            {
+              "a": "n11",
+              "b": "n2",
+              "points": []
+            },
+            {
+              "a": "n20",
+              "b": "n18",
+              "points": []
+            },
+            {
+              "a": "n18",
+              "b": "n19",
+              "points": []
+            },
+            {
+              "a": "n19",
+              "b": "n17",
+              "points": []
+            },
+            {
+              "a": "n17",
+              "b": "n16",
+              "points": []
+            },
+            {
+              "a": "n16",
+              "b": "n14",
+              "points": []
+            },
+            {
+              "a": "n14",
+              "b": "n15",
+              "points": []
+            },
+            {
+              "a": "n15",
+              "b": "n24",
+              "points": []
+            },
+            {
+              "a": "n24",
+              "b": "n23",
+              "points": []
+            },
+            {
+              "a": "n23",
+              "b": "n21",
+              "points": []
+            },
+            {
+              "a": "n21",
+              "b": "n22",
+              "points": []
+            },
+            {
+              "a": "n1",
+              "b": "n20",
+              "points": []
+            },
+            {
+              "a": "n22",
+              "b": "n2",
+              "points": []
+            },
+            {
+              "a": "n31",
+              "b": "n29",
+              "points": []
+            },
+            {
+              "a": "n29",
+              "b": "n30",
+              "points": []
+            },
+            {
+              "a": "n30",
+              "b": "n28",
+              "points": []
+            },
+            {
+              "a": "n28",
+              "b": "n27",
+              "points": []
+            },
+            {
+              "a": "n27",
+              "b": "n25",
+              "points": []
+            },
+            {
+              "a": "n25",
+              "b": "n26",
+              "points": []
+            },
+            {
+              "a": "n26",
+              "b": "n35",
+              "points": []
+            },
+            {
+              "a": "n35",
+              "b": "n34",
+              "points": []
+            },
+            {
+              "a": "n34",
+              "b": "n32",
+              "points": []
+            },
+            {
+              "a": "n32",
+              "b": "n33",
+              "points": []
+            },
+            {
+              "a": "n1",
+              "b": "n31",
+              "points": []
+            },
+            {
+              "a": "n33",
+              "b": "n2",
+              "points": []
+            },
+            {
+              "a": "n42",
+              "b": "n40",
+              "points": []
+            },
+            {
+              "a": "n40",
+              "b": "n41",
+              "points": []
+            },
+            {
+              "a": "n41",
+              "b": "n39",
+              "points": []
+            },
+            {
+              "a": "n39",
+              "b": "n38",
+              "points": []
+            },
+            {
+              "a": "n38",
+              "b": "n36",
+              "points": []
+            },
+            {
+              "a": "n36",
+              "b": "n37",
+              "points": []
+            },
+            {
+              "a": "n37",
+              "b": "n46",
+              "points": []
+            },
+            {
+              "a": "n46",
+              "b": "n45",
+              "points": []
+            },
+            {
+              "a": "n45",
+              "b": "n43",
+              "points": []
+            },
+            {
+              "a": "n43",
+              "b": "n44",
+              "points": []
+            },
+            {
+              "a": "n1",
+              "b": "n42",
+              "points": []
+            },
+            {
+              "a": "n44",
+              "b": "n2",
+              "points": []
+            }
+          ]
+        },
+        "arr-main-transfer": {
+          "version": 1,
+          "id": "arr-main-transfer",
+          "category": "arrangement",
+          "name": "Principal e Transferencia",
+          "custom": true,
+          "savedAt": "2026-12-07T18:33:31.728Z",
+          "bounds": {
+            "width": 690,
+            "height": 500
+          },
+          "nodes": [
+            {
+              "type": "bus",
+              "name": "B1",
+              "x": 350,
+              "y": 130,
+              "rot": 0,
+              "kv": 138,
+              "len": 760,
+              "hor": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n1"
+            },
+            {
+              "type": "bus",
+              "name": "B2",
+              "x": 350,
+              "y": 370,
+              "rot": 0,
+              "kv": 138,
+              "len": 760,
+              "hor": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n2"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-01",
+              "x": 690,
+              "y": 290,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n3"
+            },
+            {
+              "type": "disc",
+              "name": "SC-01",
+              "x": 690,
+              "y": 330,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n4"
+            },
+            {
+              "type": "disc",
+              "name": "SC-02",
+              "x": 690,
+              "y": 250,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n5"
+            },
+            {
+              "type": "disc",
+              "name": "SC-03",
+              "x": 640,
+              "y": 170,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n6"
+            },
+            {
+              "type": "junction",
+              "name": "PC-01",
+              "x": 690,
+              "y": 210,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n7"
+            },
+            {
+              "type": "junction",
+              "name": "PC-02",
+              "x": 690,
+              "y": 0,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n8"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-02",
+              "x": 540,
+              "y": 290,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n9"
+            },
+            {
+              "type": "disc",
+              "name": "SC-04",
+              "x": 540,
+              "y": 330,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n10"
+            },
+            {
+              "type": "disc",
+              "name": "SC-05",
+              "x": 540,
+              "y": 250,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n11"
+            },
+            {
+              "type": "disc",
+              "name": "SC-06",
+              "x": 540,
+              "y": 170,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n12"
+            },
+            {
+              "type": "junction",
+              "name": "PC-03",
+              "x": 540,
+              "y": 210,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n13"
+            },
+            {
+              "type": "junction",
+              "name": "PC-04",
+              "x": 480,
+              "y": 500,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n14"
+            },
+            {
+              "type": "earth",
+              "name": "AT-01",
+              "x": 400,
+              "y": 250,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n15"
+            },
+            {
+              "type": "junction",
+              "name": "PC-05",
+              "x": 480,
+              "y": 210,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n16"
+            },
+            {
+              "type": "disc",
+              "name": "SC-07",
+              "x": 440,
+              "y": 210,
+              "rot": 0,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n17"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-03",
+              "x": 0,
+              "y": 250,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n18"
+            },
+            {
+              "type": "disc",
+              "name": "SC-08",
+              "x": 0,
+              "y": 310,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n19"
+            },
+            {
+              "type": "disc",
+              "name": "SC-09",
+              "x": 0,
+              "y": 190,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n20"
+            }
+          ],
+          "links": [
+            {
+              "a": "n1",
+              "b": "n6",
+              "points": []
+            },
+            {
+              "a": "n6",
+              "b": "n7",
+              "points": [
+                {
+                  "x": 640,
+                  "y": 210
+                }
+              ]
+            },
+            {
+              "a": "n7",
+              "b": "n5",
+              "points": []
+            },
+            {
+              "a": "n5",
+              "b": "n3",
+              "points": []
+            },
+            {
+              "a": "n3",
+              "b": "n4",
+              "points": []
+            },
+            {
+              "a": "n4",
+              "b": "n2",
+              "points": []
+            },
+            {
+              "a": "n8",
+              "b": "n7",
+              "points": []
+            },
+            {
+              "a": "n12",
+              "b": "n13",
+              "points": []
+            },
+            {
+              "a": "n13",
+              "b": "n11",
+              "points": []
+            },
+            {
+              "a": "n11",
+              "b": "n9",
+              "points": []
+            },
+            {
+              "a": "n9",
+              "b": "n10",
+              "points": []
+            },
+            {
+              "a": "n1",
+              "b": "n12",
+              "points": []
+            },
+            {
+              "a": "n10",
+              "b": "n2",
+              "points": []
+            },
+            {
+              "a": "n14",
+              "b": "n16",
+              "points": []
+            },
+            {
+              "a": "n16",
+              "b": "n13",
+              "points": []
+            },
+            {
+              "a": "n15",
+              "b": "n17",
+              "points": [
+                {
+                  "x": 400,
+                  "y": 210
+                }
+              ]
+            },
+            {
+              "a": "n17",
+              "b": "n16",
+              "points": []
+            },
+            {
+              "a": "n18",
+              "b": "n20",
+              "points": []
+            },
+            {
+              "a": "n20",
+              "b": "n1",
+              "points": []
+            },
+            {
+              "a": "n18",
+              "b": "n19",
+              "points": []
+            },
+            {
+              "a": "n19",
+              "b": "n2",
+              "points": []
+            }
+          ]
+        },
+        "custom-arrangement-mxdm03at-i5zwqr": {
+          "version": 1,
+          "id": "custom-arrangement-mxdm03at-i5zwqr",
+          "category": "arrangement",
+          "name": "Disjuntor e um terço",
+          "custom": true,
+          "savedAt": "2026-12-07T18:36:28.471Z",
+          "bounds": {
+            "width": 1080,
+            "height": 640
+          },
+          "nodes": [
+            {
+              "type": "bus",
+              "name": "B1",
+              "x": 537.5,
+              "y": 0,
+              "rot": 0,
+              "kv": 138,
+              "len": 1145,
+              "hor": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n1"
+            },
+            {
+              "type": "bus",
+              "name": "B2",
+              "x": 537.5,
+              "y": 640,
+              "rot": 0,
+              "kv": 138,
+              "len": 1125,
+              "hor": true,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n2"
+            },
+            {
+              "type": "junction",
+              "name": "PC-01",
+              "x": 0,
+              "y": 160,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n3"
+            },
+            {
+              "type": "disc",
+              "name": "SC-01",
+              "x": 0,
+              "y": 40,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n4"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-01",
+              "x": 0,
+              "y": 80,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n5"
+            },
+            {
+              "type": "disc",
+              "name": "SC-02",
+              "x": 0,
+              "y": 120,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n6"
+            },
+            {
+              "type": "disc",
+              "name": "SC-03",
+              "x": 0,
+              "y": 200,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n7"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-02",
+              "x": 0,
+              "y": 240,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n8"
+            },
+            {
+              "type": "disc",
+              "name": "SC-04",
+              "x": 0,
+              "y": 280,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n9"
+            },
+            {
+              "type": "junction",
+              "name": "PC-02",
+              "x": 0,
+              "y": 320,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n10"
+            },
+            {
+              "type": "disc",
+              "name": "SC-05",
+              "x": 0,
+              "y": 360,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n11"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-03",
+              "x": 0,
+              "y": 400,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n12"
+            },
+            {
+              "type": "disc",
+              "name": "SC-06",
+              "x": 0,
+              "y": 440,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n13"
+            },
+            {
+              "type": "junction",
+              "name": "PC-03",
+              "x": 0,
+              "y": 480,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n14"
+            },
+            {
+              "type": "disc",
+              "name": "SC-07",
+              "x": 0,
+              "y": 520,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n15"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-04",
+              "x": 0,
+              "y": 560,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n16"
+            },
+            {
+              "type": "disc",
+              "name": "SC-08",
+              "x": 0,
+              "y": 600,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n17"
+            },
+            {
+              "type": "junction",
+              "name": "PC-04",
+              "x": 370,
+              "y": 160,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n18"
+            },
+            {
+              "type": "disc",
+              "name": "SC-09",
+              "x": 370,
+              "y": 40,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n19"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-05",
+              "x": 370,
+              "y": 80,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n20"
+            },
+            {
+              "type": "disc",
+              "name": "SC-10",
+              "x": 370,
+              "y": 120,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n21"
+            },
+            {
+              "type": "disc",
+              "name": "SC-11",
+              "x": 370,
+              "y": 200,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n22"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-06",
+              "x": 370,
+              "y": 240,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n23"
+            },
+            {
+              "type": "disc",
+              "name": "SC-12",
+              "x": 370,
+              "y": 280,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n24"
+            },
+            {
+              "type": "junction",
+              "name": "PC-05",
+              "x": 370,
+              "y": 320,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n25"
+            },
+            {
+              "type": "disc",
+              "name": "SC-13",
+              "x": 370,
+              "y": 360,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n26"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-07",
+              "x": 370,
+              "y": 400,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n27"
+            },
+            {
+              "type": "disc",
+              "name": "SC-14",
+              "x": 370,
+              "y": 440,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n28"
+            },
+            {
+              "type": "junction",
+              "name": "PC-06",
+              "x": 370,
+              "y": 480,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n29"
+            },
+            {
+              "type": "disc",
+              "name": "SC-15",
+              "x": 370,
+              "y": 520,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n30"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-08",
+              "x": 370,
+              "y": 560,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n31"
+            },
+            {
+              "type": "disc",
+              "name": "SC-16",
+              "x": 370,
+              "y": 600,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n32"
+            },
+            {
+              "type": "junction",
+              "name": "PC-07",
+              "x": 710,
+              "y": 160,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n33"
+            },
+            {
+              "type": "disc",
+              "name": "SC-17",
+              "x": 710,
+              "y": 40,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n34"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-09",
+              "x": 710,
+              "y": 80,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n35"
+            },
+            {
+              "type": "disc",
+              "name": "SC-18",
+              "x": 710,
+              "y": 120,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n36"
+            },
+            {
+              "type": "disc",
+              "name": "SC-19",
+              "x": 710,
+              "y": 200,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n37"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-10",
+              "x": 710,
+              "y": 240,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n38"
+            },
+            {
+              "type": "disc",
+              "name": "SC-20",
+              "x": 710,
+              "y": 280,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n39"
+            },
+            {
+              "type": "junction",
+              "name": "PC-08",
+              "x": 710,
+              "y": 320,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n40"
+            },
+            {
+              "type": "disc",
+              "name": "SC-21",
+              "x": 710,
+              "y": 360,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n41"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-11",
+              "x": 710,
+              "y": 400,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n42"
+            },
+            {
+              "type": "disc",
+              "name": "SC-22",
+              "x": 710,
+              "y": 440,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n43"
+            },
+            {
+              "type": "junction",
+              "name": "PC-09",
+              "x": 710,
+              "y": 480,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n44"
+            },
+            {
+              "type": "disc",
+              "name": "SC-23",
+              "x": 710,
+              "y": 520,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n45"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-12",
+              "x": 710,
+              "y": 560,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n46"
+            },
+            {
+              "type": "disc",
+              "name": "SC-24",
+              "x": 710,
+              "y": 600,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n47"
+            },
+            {
+              "type": "junction",
+              "name": "PC-10",
+              "x": 1080,
+              "y": 160,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n48"
+            },
+            {
+              "type": "disc",
+              "name": "SC-25",
+              "x": 1080,
+              "y": 40,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n49"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-13",
+              "x": 1080,
+              "y": 80,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n50"
+            },
+            {
+              "type": "disc",
+              "name": "SC-26",
+              "x": 1080,
+              "y": 120,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n51"
+            },
+            {
+              "type": "disc",
+              "name": "SC-27",
+              "x": 1080,
+              "y": 200,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n52"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-14",
+              "x": 1080,
+              "y": 240,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n53"
+            },
+            {
+              "type": "disc",
+              "name": "SC-28",
+              "x": 1080,
+              "y": 280,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n54"
+            },
+            {
+              "type": "junction",
+              "name": "PC-11",
+              "x": 1080,
+              "y": 320,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n55"
+            },
+            {
+              "type": "disc",
+              "name": "SC-29",
+              "x": 1080,
+              "y": 360,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n56"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-15",
+              "x": 1080,
+              "y": 400,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n57"
+            },
+            {
+              "type": "disc",
+              "name": "SC-30",
+              "x": 1080,
+              "y": 440,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n58"
+            },
+            {
+              "type": "junction",
+              "name": "PC-12",
+              "x": 1080,
+              "y": 480,
+              "rot": 0,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n59"
+            },
+            {
+              "type": "disc",
+              "name": "SC-31",
+              "x": 1080,
+              "y": 520,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n60"
+            },
+            {
+              "type": "breaker",
+              "name": "DJ-16",
+              "x": 1080,
+              "y": 560,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n61"
+            },
+            {
+              "type": "disc",
+              "name": "SC-32",
+              "x": 1080,
+              "y": 600,
+              "rot": 90,
+              "closed": false,
+              "labelPos": "auto",
+              "measurePos": "auto",
+              "ref": "n62"
+            }
+          ],
+          "links": [
+            {
+              "a": "n1",
+              "b": "n4",
+              "points": []
+            },
+            {
+              "a": "n4",
+              "b": "n5",
+              "points": []
+            },
+            {
+              "a": "n5",
+              "b": "n6",
+              "points": []
+            },
+            {
+              "a": "n6",
+              "b": "n3",
+              "points": []
+            },
+            {
+              "a": "n3",
+              "b": "n7",
+              "points": []
+            },
+            {
+              "a": "n7",
+              "b": "n8",
+              "points": []
+            },
+            {
+              "a": "n8",
+              "b": "n9",
+              "points": []
+            },
+            {
+              "a": "n9",
+              "b": "n10",
+              "points": []
+            },
+            {
+              "a": "n10",
+              "b": "n11",
+              "points": []
+            },
+            {
+              "a": "n11",
+              "b": "n12",
+              "points": []
+            },
+            {
+              "a": "n12",
+              "b": "n13",
+              "points": []
+            },
+            {
+              "a": "n13",
+              "b": "n14",
+              "points": []
+            },
+            {
+              "a": "n14",
+              "b": "n15",
+              "points": []
+            },
+            {
+              "a": "n15",
+              "b": "n16",
+              "points": []
+            },
+            {
+              "a": "n16",
+              "b": "n17",
+              "points": []
+            },
+            {
+              "a": "n17",
+              "b": "n2",
+              "points": []
+            },
+            {
+              "a": "n19",
+              "b": "n20",
+              "points": []
+            },
+            {
+              "a": "n20",
+              "b": "n21",
+              "points": []
+            },
+            {
+              "a": "n21",
+              "b": "n18",
+              "points": []
+            },
+            {
+              "a": "n18",
+              "b": "n22",
+              "points": []
+            },
+            {
+              "a": "n22",
+              "b": "n23",
+              "points": []
+            },
+            {
+              "a": "n23",
+              "b": "n24",
+              "points": []
+            },
+            {
+              "a": "n24",
+              "b": "n25",
+              "points": []
+            },
+            {
+              "a": "n25",
+              "b": "n26",
+              "points": []
+            },
+            {
+              "a": "n26",
+              "b": "n27",
+              "points": []
+            },
+            {
+              "a": "n27",
+              "b": "n28",
+              "points": []
+            },
+            {
+              "a": "n28",
+              "b": "n29",
+              "points": []
+            },
+            {
+              "a": "n29",
+              "b": "n30",
+              "points": []
+            },
+            {
+              "a": "n30",
+              "b": "n31",
+              "points": []
+            },
+            {
+              "a": "n31",
+              "b": "n32",
+              "points": []
+            },
+            {
+              "a": "n1",
+              "b": "n19",
+              "points": []
+            },
+            {
+              "a": "n32",
+              "b": "n2",
+              "points": []
+            },
+            {
+              "a": "n34",
+              "b": "n35",
+              "points": []
+            },
+            {
+              "a": "n35",
+              "b": "n36",
+              "points": []
+            },
+            {
+              "a": "n36",
+              "b": "n33",
+              "points": []
+            },
+            {
+              "a": "n33",
+              "b": "n37",
+              "points": []
+            },
+            {
+              "a": "n37",
+              "b": "n38",
+              "points": []
+            },
+            {
+              "a": "n38",
+              "b": "n39",
+              "points": []
+            },
+            {
+              "a": "n39",
+              "b": "n40",
+              "points": []
+            },
+            {
+              "a": "n40",
+              "b": "n41",
+              "points": []
+            },
+            {
+              "a": "n41",
+              "b": "n42",
+              "points": []
+            },
+            {
+              "a": "n42",
+              "b": "n43",
+              "points": []
+            },
+            {
+              "a": "n43",
+              "b": "n44",
+              "points": []
+            },
+            {
+              "a": "n44",
+              "b": "n45",
+              "points": []
+            },
+            {
+              "a": "n45",
+              "b": "n46",
+              "points": []
+            },
+            {
+              "a": "n46",
+              "b": "n47",
+              "points": []
+            },
+            {
+              "a": "n1",
+              "b": "n34",
+              "points": []
+            },
+            {
+              "a": "n47",
+              "b": "n2",
+              "points": []
+            },
+            {
+              "a": "n49",
+              "b": "n50",
+              "points": []
+            },
+            {
+              "a": "n50",
+              "b": "n51",
+              "points": []
+            },
+            {
+              "a": "n51",
+              "b": "n48",
+              "points": []
+            },
+            {
+              "a": "n48",
+              "b": "n52",
+              "points": []
+            },
+            {
+              "a": "n52",
+              "b": "n53",
+              "points": []
+            },
+            {
+              "a": "n53",
+              "b": "n54",
+              "points": []
+            },
+            {
+              "a": "n54",
+              "b": "n55",
+              "points": []
+            },
+            {
+              "a": "n55",
+              "b": "n56",
+              "points": []
+            },
+            {
+              "a": "n56",
+              "b": "n57",
+              "points": []
+            },
+            {
+              "a": "n57",
+              "b": "n58",
+              "points": []
+            },
+            {
+              "a": "n58",
+              "b": "n59",
+              "points": []
+            },
+            {
+              "a": "n59",
+              "b": "n60",
+              "points": []
+            },
+            {
+              "a": "n60",
+              "b": "n61",
+              "points": []
+            },
+            {
+              "a": "n61",
+              "b": "n62",
+              "points": []
+            },
+            {
+              "a": "n1",
+              "b": "n49",
+              "points": []
+            },
+            {
+              "a": "n62",
+              "b": "n2",
+              "points": []
+            }
+          ]
+        }
+      }
+    }
+  },
+  "interfacePreferences": {
+    "editSections": {
+      "general": true,
+      "measurements": false,
+      "measurementFont": false,
+      "positions": true
+    },
+    "editAccordion": {},
+    "globalAccordion": {}
+  }
+}
