@@ -79638,6 +79638,969 @@ function blankFileSelfTest() {
   return result;
 }
 
+/* ===========================================================
+   CONEXOES
+   PRESERVAR COR AO DIVIDIR UMA LINHA
+
+   CORRIGE:
+   - Inserir seccionadora mantém a cor nos dois lados.
+   - Inserir disjuntor mantém a cor nos dois lados.
+   - Inserir ponto de conexão mantém a cor nos dois lados.
+   - Converter ponto azul em ponto de conexão mantém a cor.
+   - Preserva também outros metadados visuais do link.
+   - Preserva portas externas aPort e bPort.
+   - Não altera a cor do equipamento inserido.
+   - Não altera os pontos de curva.
+
+   CAUSA DO PROBLEMA:
+   A função original splitLinkAt() criava:
+
+   {a: link.a, b: node.id, points: ...}
+   {a: node.id, b: link.b, points: ...}
+
+   sem copiar:
+
+   color: link.color
+
+   IMPORTANTE:
+   - Cole depois de todos os blocos atuais.
+   - Cole somente uma vez.
+   =========================================================== */
+
+
+/* ===========================================================
+   1. CAMPOS DO LINK QUE DEVEM SER PRESERVADOS
+
+   A lista inclui propriedades visuais atuais e futuras.
+   Campos estruturais são tratados separadamente.
+   =========================================================== */
+
+const SPLIT_LINK_PRESERVED_FIELDS = [
+  'color',
+
+  'stroke',
+
+  'strokeWidth',
+
+  'lineWidth',
+
+  'dash',
+
+  'dashArray',
+
+  'opacity',
+
+  'live',
+
+  'enabled',
+
+  'hidden',
+
+  'locked',
+
+  'layer',
+
+  'className',
+
+  'style',
+
+  'voltageColor',
+
+  'customColor',
+
+  'sourceData',
+
+  'importedData',
+
+  'metadata'
+];
+
+
+/* ===========================================================
+   2. CLONAR VALOR SEGURO
+
+   Objetos e arrays não devem ser compartilhados entre os dois
+   novos links.
+   =========================================================== */
+
+function splitLinkCloneValue(value) {
+  if (
+    value === null ||
+    value === undefined
+  ) {
+    return value;
+  }
+
+  if (
+    typeof value !== 'object'
+  ) {
+    return value;
+  }
+
+  if (
+    typeof clone === 'function'
+  ) {
+    try {
+      return clone(value);
+    } catch (error) {
+      /*
+       * Usa JSON como fallback.
+       */
+    }
+  }
+
+  try {
+    return JSON.parse(
+      JSON.stringify(value)
+    );
+  } catch (error) {
+    return value;
+  }
+}
+
+
+/* ===========================================================
+   3. EXTRAIR METADADOS DO LINK ORIGINAL
+   =========================================================== */
+
+function splitLinkPreservedData(link) {
+  const result = {};
+
+  if (!link) {
+    return result;
+  }
+
+  SPLIT_LINK_PRESERVED_FIELDS
+    .forEach(
+      function (field) {
+        if (
+          Object.prototype
+            .hasOwnProperty
+            .call(
+              link,
+              field
+            )
+        ) {
+          result[field] =
+            splitLinkCloneValue(
+              link[field]
+            );
+        }
+      }
+    );
+
+  return result;
+}
+
+
+/* ===========================================================
+   4. CRIAR O PRIMEIRO TRECHO
+
+   Mantém:
+   - extremidade A original;
+   - aPort original;
+   - cor e metadados;
+   - pontos anteriores ao local de divisão.
+
+   A extremidade do novo equipamento não recebe porta genérica.
+   =========================================================== */
+
+function splitLinkCreateFirstSegment(
+  originalLink,
+  node,
+  points
+) {
+  const segment = {
+    ...splitLinkPreservedData(
+      originalLink
+    ),
+
+    a:
+      originalLink.a,
+
+    b:
+      node.id,
+
+    points:
+      splitLinkCloneValue(
+        points
+      )
+  };
+
+  /*
+   * Preserva a porta da extremidade externa A.
+   */
+  if (
+    Object.prototype
+      .hasOwnProperty
+      .call(
+        originalLink,
+        'aPort'
+      )
+  ) {
+    segment.aPort =
+      originalLink.aPort;
+  }
+
+  return segment;
+}
+
+
+/* ===========================================================
+   5. CRIAR O SEGUNDO TRECHO
+
+   Mantém:
+   - extremidade B original;
+   - bPort original;
+   - cor e metadados;
+   - pontos posteriores ao local de divisão.
+   =========================================================== */
+
+function splitLinkCreateSecondSegment(
+  originalLink,
+  node,
+  points
+) {
+  const segment = {
+    ...splitLinkPreservedData(
+      originalLink
+    ),
+
+    a:
+      node.id,
+
+    b:
+      originalLink.b,
+
+    points:
+      splitLinkCloneValue(
+        points
+      )
+  };
+
+  /*
+   * Preserva a porta da extremidade externa B.
+   */
+  if (
+    Object.prototype
+      .hasOwnProperty
+      .call(
+        originalLink,
+        'bPort'
+      )
+  ) {
+    segment.bPort =
+      originalLink.bPort;
+  }
+
+  return segment;
+}
+
+
+/* ===========================================================
+   6. SUBSTITUIR splitLinkAt()
+
+   Esta é a função central utilizada por:
+   - insertOnLinkAt();
+   - branchOnLinkAt();
+   - criação de junction;
+   - inserção de disjuntor;
+   - inserção de seccionadora;
+   - divisão de conexão.
+
+   A assinatura permanece igual.
+   =========================================================== */
+
+splitLinkAt =
+function (
+  linkIndex,
+  segIndex,
+  q,
+  type
+) {
+  const link =
+    S.links[
+      linkIndex
+    ];
+
+  if (!link) {
+    return null;
+  }
+
+  const points =
+    Array.isArray(link.points)
+      ? link.points
+      : [];
+
+  const node =
+    createNodeObject(
+      type,
+      q.x,
+      q.y
+    );
+
+  S.nodes.push(node);
+
+  /*
+   * Mantém os dois lados com a mesma cor e os mesmos atributos
+   * do link original.
+   */
+  const firstSegment =
+    splitLinkCreateFirstSegment(
+      link,
+      node,
+      points.slice(
+        0,
+        segIndex
+      )
+    );
+
+  const secondSegment =
+    splitLinkCreateSecondSegment(
+      link,
+      node,
+      points.slice(
+        segIndex
+      )
+    );
+
+  S.links.splice(
+    linkIndex,
+    1,
+    firstSegment,
+    secondSegment
+  );
+
+  return node;
+};
+
+
+/* ===========================================================
+   7. CORRIGIR convertPointToJunction()
+
+   A função original também divide a conexão diretamente.
+   Este wrapper verifica os dois novos segmentos e reaplica os
+   metadados caso outra versão interna não use splitLinkAt().
+   =========================================================== */
+
+if (
+  typeof convertPointToJunction ===
+    'function'
+) {
+  const convertPointToJunctionBeforeColorPreserve =
+    convertPointToJunction;
+
+  convertPointToJunction =
+  function (
+    linkIndex,
+    pointIndex,
+    silent = false
+  ) {
+    const originalLink =
+      S.links[
+        linkIndex
+      ];
+
+    const originalData =
+      originalLink
+        ? splitLinkPreservedData(
+            originalLink
+          )
+        : {};
+
+    const originalAPort =
+      originalLink?.aPort;
+
+    const originalBPort =
+      originalLink?.bPort;
+
+    const originalA =
+      originalLink?.a;
+
+    const originalB =
+      originalLink?.b;
+
+    const result =
+      convertPointToJunctionBeforeColorPreserve(
+        linkIndex,
+        pointIndex,
+        silent
+      );
+
+    if (
+      !result ||
+      !originalLink
+    ) {
+      return result;
+    }
+
+    /*
+     * Localiza os dois links recém-criados pelo ID da junction.
+     */
+    const connectedLinks =
+      S.links.filter(
+        function (candidate) {
+          return (
+            candidate.a === result.id ||
+            candidate.b === result.id
+          );
+        }
+      );
+
+    connectedLinks.forEach(
+      function (candidate) {
+        Object.keys(
+          originalData
+        ).forEach(
+          function (field) {
+            candidate[field] =
+              splitLinkCloneValue(
+                originalData[field]
+              );
+          }
+        );
+
+        /*
+         * Porta externa A.
+         */
+        if (
+          candidate.a === originalA ||
+          candidate.b === originalA
+        ) {
+          if (
+            candidate.a === originalA &&
+            originalAPort !== undefined
+          ) {
+            candidate.aPort =
+              originalAPort;
+          }
+
+          if (
+            candidate.b === originalA &&
+            originalAPort !== undefined
+          ) {
+            candidate.bPort =
+              originalAPort;
+          }
+        }
+
+        /*
+         * Porta externa B.
+         */
+        if (
+          candidate.a === originalB ||
+          candidate.b === originalB
+        ) {
+          if (
+            candidate.a === originalB &&
+            originalBPort !== undefined
+          ) {
+            candidate.aPort =
+              originalBPort;
+          }
+
+          if (
+            candidate.b === originalB &&
+            originalBPort !== undefined
+          ) {
+            candidate.bPort =
+              originalBPort;
+          }
+        }
+      }
+    );
+
+    return result;
+  };
+}
+
+
+/* ===========================================================
+   8. PROPAGAR COR PARA DERIVACOES NOVAS
+
+   Uma derivação cria um terceiro link entre a junction e o
+   equipamento novo.
+
+   Regra adotada:
+   - os dois lados da linha principal mantêm a cor original;
+   - a derivação nova também recebe a mesma cor.
+
+   Isso atende ao comportamento de continuidade visual.
+   =========================================================== */
+
+if (
+  typeof branchOnLinkAt ===
+    'function'
+) {
+  const branchOnLinkAtBeforeColorPreserve =
+    branchOnLinkAt;
+
+  branchOnLinkAt =
+  function (
+    linkIndex,
+    type,
+    worldPoint
+  ) {
+    const originalLink =
+      S.links[
+        linkIndex
+      ];
+
+    const originalColor =
+      originalLink?.color ??
+      null;
+
+    const originalLinkCount =
+      S.links.length;
+
+    const result =
+      branchOnLinkAtBeforeColorPreserve(
+        linkIndex,
+        type,
+        worldPoint
+      );
+
+    /*
+     * Aplica a cor aos links criados durante a operação.
+     */
+    if (
+      originalColor !== null &&
+      originalColor !== undefined
+    ) {
+      S.links
+        .slice(
+          Math.max(
+            0,
+            originalLinkCount - 1
+          )
+        )
+        .forEach(
+          function (link) {
+            link.color =
+              originalColor;
+          }
+        );
+
+      draw();
+    }
+
+    return result;
+  };
+}
+
+
+/* ===========================================================
+   9. PROPAGAR COR AO CRIAR EQUIPAMENTO EM PONTO AZUL
+
+   O link principal e o novo ramal devem usar a cor original.
+   =========================================================== */
+
+if (
+  typeof createTapEquipment ===
+    'function'
+) {
+  const createTapEquipmentBeforeColorPreserve =
+    createTapEquipment;
+
+  createTapEquipment =
+  function (
+    linkIndex,
+    pointIndex,
+    type
+  ) {
+    const originalLink =
+      S.links[
+        linkIndex
+      ];
+
+    const originalColor =
+      originalLink?.color ??
+      null;
+
+    const originalData =
+      originalLink
+        ? splitLinkPreservedData(
+            originalLink
+          )
+        : {};
+
+    const beforeNodeIds =
+      new Set(
+        S.nodes.map(
+          function (node) {
+            return node.id;
+          }
+        )
+      );
+
+    const result =
+      createTapEquipmentBeforeColorPreserve(
+        linkIndex,
+        pointIndex,
+        type
+      );
+
+    const newNodes =
+      S.nodes.filter(
+        function (node) {
+          return (
+            !beforeNodeIds.has(
+              node.id
+            )
+          );
+        }
+      );
+
+    const newIds =
+      new Set(
+        newNodes.map(
+          function (node) {
+            return node.id;
+          }
+        )
+      );
+
+    /*
+     * Reaplica metadados aos links ligados aos nós recém-criados.
+     */
+    S.links.forEach(
+      function (link) {
+        if (
+          !newIds.has(link.a) &&
+          !newIds.has(link.b)
+        ) {
+          return;
+        }
+
+        Object.keys(
+          originalData
+        ).forEach(
+          function (field) {
+            link[field] =
+              splitLinkCloneValue(
+                originalData[field]
+              );
+          }
+        );
+
+        if (
+          originalColor !== null &&
+          originalColor !== undefined
+        ) {
+          link.color =
+            originalColor;
+        }
+      }
+    );
+
+    draw();
+
+    return result;
+  };
+}
+
+
+/* ===========================================================
+   10. INSPECIONAR UMA CONEXAO
+
+   Use:
+
+   splitLinkColorInspect(indiceDoLink)
+   =========================================================== */
+
+function splitLinkColorInspect(
+  linkIndex
+) {
+  const link =
+    S.links[
+      linkIndex
+    ];
+
+  if (!link) {
+    return null;
+  }
+
+  const result = {
+    index:
+      linkIndex,
+
+    a:
+      link.a,
+
+    aName:
+      byId(link.a)?.name ||
+      link.a,
+
+    aPort:
+      link.aPort ||
+      null,
+
+    b:
+      link.b,
+
+    bName:
+      byId(link.b)?.name ||
+      link.b,
+
+    bPort:
+      link.bPort ||
+      null,
+
+    color:
+      link.color ||
+      'var(--diagramLine)',
+
+    points:
+      Array.isArray(link.points)
+        ? link.points.length
+        : 0,
+
+    preservedData:
+      splitLinkPreservedData(
+        link
+      )
+  };
+
+  console.log(
+    '[SPLIT LINK COLOR]',
+    result
+  );
+
+  return result;
+}
+
+
+/* ===========================================================
+   11. VALIDAR CONTINUIDADE DE COR EM UM EQUIPAMENTO
+
+   Use:
+
+   splitLinkColorValidateNode(idDoEquipamento)
+
+   Ideal para conferir um disjuntor ou seccionadora inserido
+   em uma linha colorida.
+   =========================================================== */
+
+function splitLinkColorValidateNode(
+  nodeId
+) {
+  const node =
+    byId(nodeId);
+
+  if (!node) {
+    return null;
+  }
+
+  const links =
+    S.links
+      .filter(
+        function (link) {
+          return (
+            link.a === node.id ||
+            link.b === node.id
+          );
+        }
+      );
+
+  const rows =
+    links.map(
+      function (link) {
+        return {
+          a:
+            byId(link.a)?.name ||
+            link.a,
+
+          b:
+            byId(link.b)?.name ||
+            link.b,
+
+          color:
+            link.color ||
+            'var(--diagramLine)',
+
+          aPort:
+            link.aPort ||
+            null,
+
+          bPort:
+            link.bPort ||
+            null
+        };
+      }
+    );
+
+  const colors =
+    rows.map(
+      function (row) {
+        return row.color;
+      }
+    );
+
+  const sameColor =
+    colors.length <= 1 ||
+    colors.every(
+      function (color) {
+        return (
+          color === colors[0]
+        );
+      }
+    );
+
+  const result = {
+    nodeId:
+      node.id,
+
+    nodeName:
+      node.name,
+
+    nodeType:
+      node.type,
+
+    links:
+      rows.length,
+
+    sameColor,
+
+    color:
+      sameColor
+        ? colors[0] ||
+          null
+        : null,
+
+    rows
+  };
+
+  console.log(
+    '[SPLIT LINK COLOR VALIDATION]',
+    result
+  );
+
+  console.table(rows);
+
+  return result;
+}
+
+
+/* ===========================================================
+   12. AUTOTESTE SEM ALTERAR O DIAGRAMA
+   =========================================================== */
+
+function splitLinkColorSelfTest() {
+  const original = {
+    a:
+      'A',
+
+    b:
+      'B',
+
+    aPort:
+      'P',
+
+    bPort:
+      'S',
+
+    points: [
+      {
+        x: 10,
+        y: 20
+      },
+
+      {
+        x: 30,
+        y: 20
+      }
+    ],
+
+    color:
+      '#ff0000',
+
+    strokeWidth:
+      4,
+
+    dash:
+      '6 3',
+
+    metadata: {
+      test:
+        true
+    }
+  };
+
+  const node = {
+    id:
+      'X'
+  };
+
+  const first =
+    splitLinkCreateFirstSegment(
+      original,
+      node,
+      original.points.slice(
+        0,
+        1
+      )
+    );
+
+  const second =
+    splitLinkCreateSecondSegment(
+      original,
+      node,
+      original.points.slice(
+        1
+      )
+    );
+
+  const firstColorCorrect =
+    first.color ===
+    '#ff0000';
+
+  const secondColorCorrect =
+    second.color ===
+    '#ff0000';
+
+  const portsCorrect =
+    first.aPort === 'P' &&
+    second.bPort === 'S';
+
+  const metadataCorrect =
+    first.strokeWidth === 4 &&
+    second.strokeWidth === 4 &&
+    first.dash === '6 3' &&
+    second.dash === '6 3' &&
+    first.metadata?.test === true &&
+    second.metadata?.test === true;
+
+  const independentMetadata =
+    first.metadata !==
+    second.metadata;
+
+  const result = {
+    passed:
+      firstColorCorrect &&
+      secondColorCorrect &&
+      portsCorrect &&
+      metadataCorrect &&
+      independentMetadata,
+
+    firstColorCorrect,
+    secondColorCorrect,
+    portsCorrect,
+    metadataCorrect,
+    independentMetadata,
+
+    first,
+
+    second
+  };
+
+  console.log(
+    '[SPLIT LINK COLOR TEST]',
+    result
+  );
+
+  return result;
+}
+
 </script>
 
 </body>
