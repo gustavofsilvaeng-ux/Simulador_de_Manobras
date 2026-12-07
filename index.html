@@ -77614,6 +77614,1206 @@ if (
   initializeEquipmentReplacement();
 }
 
+/* ===========================================================
+   IMPORTADOR SAGE/VISBASE
+   ESCALA DOS EQUIPAMENTOS NATIVOS IMPORTADOS
+
+   IMPLEMENTA:
+   - Escala configurável para equipamentos importados.
+   - Padrão inicial: 65%.
+   - Reduz símbolo, nome, medições, portas e seleção.
+   - Reduz barras importadas de forma proporcional.
+   - Ajusta ancoragens das conexões.
+   - Não altera equipamentos criados manualmente.
+   - Não altera o SVG original de referência.
+   - Permite testar escalas entre 35% e 100%.
+   - Aplica a escala aos equipamentos já importados.
+   - Salva a escala em cada equipamento.
+
+   IMPORTANTE:
+   - Cole depois do importador SAGE/Visbase.
+   - Cole depois dos blocos atuais de desenho.
+   - Cole somente uma vez.
+   =========================================================== */
+
+
+/* ===========================================================
+   1. CONFIGURACAO
+   =========================================================== */
+
+const SAGE_NATIVE_SCALE = {
+  default:
+    0.65,
+
+  minimum:
+    0.35,
+
+  maximum:
+    1,
+
+  storageKey:
+    'sage_native_equipment_scale'
+};
+
+
+/* ===========================================================
+   2. CARREGAR ESCALA SALVA
+   =========================================================== */
+
+function sageNativeScaleLoad() {
+  const saved =
+    Number(
+      localStorage.getItem(
+        SAGE_NATIVE_SCALE
+          .storageKey
+      )
+    );
+
+  if (
+    Number.isFinite(saved) &&
+    saved >=
+      SAGE_NATIVE_SCALE.minimum &&
+    saved <=
+      SAGE_NATIVE_SCALE.maximum
+  ) {
+    return saved;
+  }
+
+  return SAGE_NATIVE_SCALE.default;
+}
+
+
+let SAGE_NATIVE_CURRENT_SCALE =
+  sageNativeScaleLoad();
+
+
+/* ===========================================================
+   3. LIMITAR ESCALA
+   =========================================================== */
+
+function sageNativeScaleClamp(value) {
+  const numeric =
+    Number(value);
+
+  if (!Number.isFinite(numeric)) {
+    return SAGE_NATIVE_SCALE.default;
+  }
+
+  return Math.max(
+    SAGE_NATIVE_SCALE.minimum,
+    Math.min(
+      SAGE_NATIVE_SCALE.maximum,
+      numeric
+    )
+  );
+}
+
+
+/* ===========================================================
+   4. IDENTIFICAR EQUIPAMENTO IMPORTADO
+
+   O importador atual grava:
+
+   sourceData.format = 'SAGE_VISBASE'
+   =========================================================== */
+
+function sageNativeIsImported(node) {
+  return Boolean(
+    node &&
+    node.sourceData &&
+    node.sourceData.format ===
+      'SAGE_VISBASE'
+  );
+}
+
+
+/* ===========================================================
+   5. OBTER ESCALA DO EQUIPAMENTO
+   =========================================================== */
+
+function sageNativeNodeScale(node) {
+  if (
+    !sageNativeIsImported(node)
+  ) {
+    return 1;
+  }
+
+  return sageNativeScaleClamp(
+    node.importScale ??
+    SAGE_NATIVE_CURRENT_SCALE
+  );
+}
+
+
+/* ===========================================================
+   6. APLICAR ESCALA A TODOS OS EQUIPAMENTOS IMPORTADOS
+   =========================================================== */
+
+function sageNativeScaleApplyAll(
+  value,
+  redraw = true
+) {
+  const scale =
+    sageNativeScaleClamp(value);
+
+  SAGE_NATIVE_CURRENT_SCALE =
+    scale;
+
+  localStorage.setItem(
+    SAGE_NATIVE_SCALE.storageKey,
+    String(scale)
+  );
+
+  let changed = 0;
+
+  if (
+    S &&
+    Array.isArray(S.nodes)
+  ) {
+    S.nodes.forEach(
+      function (node) {
+        if (
+          sageNativeIsImported(node)
+        ) {
+          node.importScale =
+            scale;
+
+          changed++;
+        }
+      }
+    );
+  }
+
+  if (redraw) {
+    draw();
+  }
+
+  if (
+    typeof toast === 'function'
+  ) {
+    toast(
+      `Escala dos equipamentos importados: ` +
+      `${Math.round(scale * 100)}%.`
+    );
+  }
+
+  return {
+    scale,
+    changed
+  };
+}
+
+
+/* ===========================================================
+   7. APLICAR ESCALA A UM UNICO EQUIPAMENTO
+   =========================================================== */
+
+function sageNativeScaleApplyNode(
+  nodeId,
+  value
+) {
+  const node =
+    byId(nodeId);
+
+  if (
+    !sageNativeIsImported(node)
+  ) {
+    return false;
+  }
+
+  node.importScale =
+    sageNativeScaleClamp(value);
+
+  draw();
+
+  return true;
+}
+
+
+/* ===========================================================
+   8. COMPLEMENTAR CRIACAO DE DISJUNTOR E SECCIONADORA
+   =========================================================== */
+
+if (
+  typeof createSageSwitchNode ===
+    'function'
+) {
+  const createSageSwitchNodeBeforeScale =
+    createSageSwitchNode;
+
+  createSageSwitchNode =
+  function (item) {
+    const node =
+      createSageSwitchNodeBeforeScale(
+        item
+      );
+
+    node.importScale =
+      SAGE_NATIVE_CURRENT_SCALE;
+
+    return node;
+  };
+}
+
+
+/* ===========================================================
+   9. COMPLEMENTAR CRIACAO DE BARRA
+   =========================================================== */
+
+if (
+  typeof createSageBusNode ===
+    'function'
+) {
+  const createSageBusNodeBeforeScale =
+    createSageBusNode;
+
+  createSageBusNode =
+  function (item) {
+    const node =
+      createSageBusNodeBeforeScale(
+        item
+      );
+
+    node.importScale =
+      SAGE_NATIVE_CURRENT_SCALE;
+
+    /*
+     * O importador atual força barras a terem no mínimo 100.
+     * Para escala reduzida, diminuímos esse mínimo visual.
+     */
+    node.len =
+      Math.max(
+        45,
+        Number(node.len) *
+        SAGE_NATIVE_CURRENT_SCALE
+      );
+
+    return node;
+  };
+}
+
+
+/* ===========================================================
+   10. COMPLEMENTAR CRIACAO DE TRANSFORMADOR
+   =========================================================== */
+
+if (
+  typeof createSageTransformerNode ===
+    'function'
+) {
+  const createSageTransformerNodeBeforeScale =
+    createSageTransformerNode;
+
+  createSageTransformerNode =
+  function (
+    item,
+    inventory
+  ) {
+    const node =
+      createSageTransformerNodeBeforeScale(
+        item,
+        inventory
+      );
+
+    node.importScale =
+      SAGE_NATIVE_CURRENT_SCALE;
+
+    return node;
+  };
+}
+
+
+/* ===========================================================
+   11. COMPLEMENTAR CRIACAO NATIVA GENERICA
+
+   Protecao para tipos que sejam adicionados futuramente ao
+   importador.
+   =========================================================== */
+
+if (
+  typeof createSageNativeNode ===
+    'function'
+) {
+  const createSageNativeNodeBeforeScale =
+    createSageNativeNode;
+
+  createSageNativeNode =
+  function (item) {
+    const node =
+      createSageNativeNodeBeforeScale(
+        item
+      );
+
+    if (node) {
+      node.importScale =
+        SAGE_NATIVE_CURRENT_SCALE;
+    }
+
+    return node;
+  };
+}
+
+
+/* ===========================================================
+   12. CAPTURAR O drawNode ATUAL
+
+   Este é o ponto mais seguro porque o drawNode atual já inclui:
+   - símbolo;
+   - seleção;
+   - portas;
+   - nome;
+   - medições;
+   - etiqueta operativa.
+   =========================================================== */
+
+const drawNodeBeforeSageNativeScale =
+  drawNode;
+
+
+/* ===========================================================
+   13. ESCALAR O CONTEUDO DO EQUIPAMENTO IMPORTADO
+
+   Estratégia:
+   - obtém o HTML completo já montado;
+   - insere um grupo interno com scale();
+   - preserva translate(node.x,node.y);
+   - não altera o centro do equipamento.
+
+   Como o grupo principal usa:
+   translate(node.x,node.y)
+
+   o conteúdo local pode receber:
+   scale(importScale)
+   =========================================================== */
+
+drawNode =
+function (node) {
+  const originalHtml =
+    drawNodeBeforeSageNativeScale(
+      node
+    );
+
+  const scale =
+    sageNativeNodeScale(node);
+
+  if (
+    !originalHtml ||
+    scale === 1 ||
+    !sageNativeIsImported(node)
+  ) {
+    return originalHtml;
+  }
+
+  /*
+   * O drawNode retorna um único <g data-id="...">.
+   *
+   * Inserimos scale() logo depois da abertura do grupo externo
+   * e fechamos antes do </g> externo.
+   */
+  const openingPattern =
+    /(<g[\s\S]*?data-id="[^"]+"[\s\S]*?>)/i;
+
+  const openingMatch =
+    originalHtml.match(
+      openingPattern
+    );
+
+  if (!openingMatch) {
+    return originalHtml;
+  }
+
+  const openingEnd =
+    openingMatch.index +
+    openingMatch[0].length;
+
+  const lastClosingIndex =
+    originalHtml.lastIndexOf(
+      '</g>'
+    );
+
+  if (
+    lastClosingIndex <=
+    openingEnd
+  ) {
+    return originalHtml;
+  }
+
+  const before =
+    originalHtml.slice(
+      0,
+      openingEnd
+    );
+
+  const content =
+    originalHtml.slice(
+      openingEnd,
+      lastClosingIndex
+    );
+
+  const after =
+    originalHtml.slice(
+      lastClosingIndex
+    );
+
+  return (
+    before +
+    `
+      <g
+        class="sage-native-scaled-node"
+        data-import-scale="${scale}"
+        transform="scale(${scale})"
+      >
+    ` +
+    content +
+    `
+      </g>
+    ` +
+    after
+  );
+};
+
+
+/* ===========================================================
+   14. ESCALAR O box DOS EQUIPAMENTOS IMPORTADOS
+
+   O box é usado por seleção, clique e alguns posicionamentos.
+   =========================================================== */
+
+const boxBeforeSageNativeScale =
+  box;
+
+box =
+function (node) {
+  const original =
+    boxBeforeSageNativeScale(
+      node
+    );
+
+  const scale =
+    sageNativeNodeScale(node);
+
+  if (
+    scale === 1 ||
+    !sageNativeIsImported(node)
+  ) {
+    return original;
+  }
+
+  return {
+    x:
+      Number(original.x) *
+      scale,
+
+    y:
+      Number(original.y) *
+      scale,
+
+    w:
+      Number(original.w) *
+      scale,
+
+    h:
+      Number(original.h) *
+      scale
+  };
+};
+
+
+/* ===========================================================
+   15. ESCALAR selBox QUANDO EXISTIR
+
+   Algumas versões usam uma caixa de seleção própria.
+   =========================================================== */
+
+if (
+  typeof selBox ===
+    'function'
+) {
+  const selBoxBeforeSageNativeScale =
+    selBox;
+
+  selBox =
+  function (node) {
+    const original =
+      selBoxBeforeSageNativeScale(
+        node
+      );
+
+    const scale =
+      sageNativeNodeScale(node);
+
+    if (
+      scale === 1 ||
+      !sageNativeIsImported(node)
+    ) {
+      return original;
+    }
+
+    return {
+      x:
+        Number(original.x) *
+        scale,
+
+      y:
+        Number(original.y) *
+        scale,
+
+      w:
+        Number(original.w) *
+        scale,
+
+      h:
+        Number(original.h) *
+        scale
+    };
+  };
+}
+
+
+/* ===========================================================
+   16. ESCALAR ANCORAGEM GENERICA
+
+   Equipamentos que usam o centro não precisam de alteração.
+
+   Barras importadas precisam usar o comprimento reduzido.
+   =========================================================== */
+
+const anchorBeforeSageNativeScale =
+  anchor;
+
+anchor =
+function (
+  node,
+  otherNode
+) {
+  if (
+    !sageNativeIsImported(node)
+  ) {
+    return anchorBeforeSageNativeScale(
+      node,
+      otherNode
+    );
+  }
+
+  if (node.type !== 'bus') {
+    /*
+     * Equipamentos comuns continuam ancorados no centro.
+     * As ancoragens especiais de reator, capacitor e trafo são
+     * tratadas nos wrappers instalados depois de anchor().
+     */
+    return anchorBeforeSageNativeScale(
+      node,
+      otherNode
+    );
+  }
+
+  /*
+   * A barra já recebeu len reduzido na criação.
+   */
+  const half =
+    busLen(node) /
+    2;
+
+  if (node.hor) {
+    return {
+      x:
+        Math.max(
+          node.x - half,
+          Math.min(
+            node.x + half,
+            otherNode.x
+          )
+        ),
+
+      y:
+        node.y
+    };
+  }
+
+  return {
+    x:
+      node.x,
+
+    y:
+      Math.max(
+        node.y - half,
+        Math.min(
+          node.y + half,
+          otherNode.y
+        )
+      )
+  };
+};
+
+
+/* ===========================================================
+   17. ESCALAR POSICOES DOS TERMINAIS DO TRANSFORMADOR
+
+   As portas P/S/T são locais ao transformador e precisam
+   acompanhar a escala visual.
+   =========================================================== */
+
+if (
+  typeof trafoBlock4WorldPosition ===
+    'function'
+) {
+  const trafoBlock4WorldPositionBeforeSageScale =
+    trafoBlock4WorldPosition;
+
+  trafoBlock4WorldPosition =
+  function (
+    node,
+    terminal
+  ) {
+    const scale =
+      sageNativeNodeScale(node);
+
+    if (
+      scale === 1 ||
+      !sageNativeIsImported(node)
+    ) {
+      return trafoBlock4WorldPositionBeforeSageScale(
+        node,
+        terminal
+      );
+    }
+
+    /*
+     * Obtém a posição normal, calcula o vetor em relação ao
+     * centro e aplica a escala.
+     */
+    const original =
+      trafoBlock4WorldPositionBeforeSageScale(
+        node,
+        terminal
+      );
+
+    return {
+      x:
+        Number(node.x) +
+        (
+          Number(original.x) -
+          Number(node.x)
+        ) *
+        scale,
+
+      y:
+        Number(node.y) +
+        (
+          Number(original.y) -
+          Number(node.y)
+        ) *
+        scale
+    };
+  };
+}
+
+
+/* ===========================================================
+   18. ESCALAR ANCORAGENS ESPECIAIS DE REATOR/CAPACITOR
+
+   Compatível com o sistema seriesV2WorldTerminals().
+   =========================================================== */
+
+if (
+  typeof seriesV2WorldTerminals ===
+    'function'
+) {
+  const seriesV2WorldTerminalsBeforeSageScale =
+    seriesV2WorldTerminals;
+
+  seriesV2WorldTerminals =
+  function (node) {
+    const original =
+      seriesV2WorldTerminalsBeforeSageScale(
+        node
+      );
+
+    const scale =
+      sageNativeNodeScale(node);
+
+    if (
+      !original ||
+      scale === 1 ||
+      !sageNativeIsImported(node)
+    ) {
+      return original;
+    }
+
+    function scalePoint(point) {
+      return {
+        x:
+          Number(node.x) +
+          (
+            Number(point.x) -
+            Number(node.x)
+          ) *
+          scale,
+
+        y:
+          Number(node.y) +
+          (
+            Number(point.y) -
+            Number(node.y)
+          ) *
+          scale
+      };
+    }
+
+    return {
+      A:
+        scalePoint(
+          original.A
+        ),
+
+      B:
+        scalePoint(
+          original.B
+        )
+    };
+  };
+}
+
+
+/* ===========================================================
+   19. ESCALAR PONTO DO ATERRAMENTO
+
+   O ponto de conexão continua em node.x/node.y.
+   A geometria cresce para baixo dentro do grupo escalado.
+   =========================================================== */
+
+
+/* ===========================================================
+   20. CONTROLE VISUAL NO IMPORTADOR
+
+   Acrescenta um seletor de escala à janela já existente.
+   =========================================================== */
+
+function sageNativeScaleInstallControl() {
+  const modal =
+    document.getElementById(
+      'sageImporterModal'
+    );
+
+  if (!modal) {
+    return false;
+  }
+
+  if (
+    modal.querySelector(
+      '#sageNativeScale'
+    )
+  ) {
+    return true;
+  }
+
+  const actions =
+    modal.querySelector(
+      '.sage-importer-actions'
+    );
+
+  const body =
+    modal.querySelector(
+      '.sage-importer-body'
+    );
+
+  if (
+    !actions ||
+    !body
+  ) {
+    return false;
+  }
+
+  const field =
+    document.createElement(
+      'label'
+    );
+
+  field.className =
+    'sage-importer-label sage-native-scale-field';
+
+  field.innerHTML = `
+    <span>
+      Escala dos equipamentos nativos
+    </span>
+
+    <div class="sage-native-scale-row">
+      <input
+        type="range"
+        id="sageNativeScale"
+        min="${
+          SAGE_NATIVE_SCALE.minimum
+        }"
+        max="${
+          SAGE_NATIVE_SCALE.maximum
+        }"
+        step="0.05"
+        value="${
+          SAGE_NATIVE_CURRENT_SCALE
+        }"
+      />
+
+      <output
+        id="sageNativeScaleOutput"
+      >
+        ${
+          Math.round(
+            SAGE_NATIVE_CURRENT_SCALE *
+            100
+          )
+        }%
+      </output>
+    </div>
+
+    <small>
+      Reduz apenas os equipamentos nativos sobrepostos.
+      O SVG original permanece inalterado.
+    </small>
+  `;
+
+  body.insertBefore(
+    field,
+    actions
+  );
+
+  const slider =
+    field.querySelector(
+      '#sageNativeScale'
+    );
+
+  const output =
+    field.querySelector(
+      '#sageNativeScaleOutput'
+    );
+
+  slider.addEventListener(
+    'input',
+    function () {
+      const scale =
+        sageNativeScaleClamp(
+          slider.value
+        );
+
+      output.textContent =
+        Math.round(
+          scale * 100
+        ) +
+        '%';
+    }
+  );
+
+  slider.addEventListener(
+    'change',
+    function () {
+      const scale =
+        sageNativeScaleClamp(
+          slider.value
+        );
+
+      SAGE_NATIVE_CURRENT_SCALE =
+        scale;
+
+      localStorage.setItem(
+        SAGE_NATIVE_SCALE.storageKey,
+        String(scale)
+      );
+
+      /*
+       * Se já existe uma subestação importada aberta, aplica
+       * imediatamente para facilitar o teste.
+       */
+      sageNativeScaleApplyAll(
+        scale,
+        true
+      );
+    }
+  );
+
+  return true;
+}
+
+
+/* ===========================================================
+   21. GARANTIR CONTROLE AO ABRIR IMPORTADOR
+   =========================================================== */
+
+if (
+  typeof openSageImporter ===
+    'function'
+) {
+  const openSageImporterBeforeNativeScale =
+    openSageImporter;
+
+  openSageImporter =
+  function () {
+    const result =
+      openSageImporterBeforeNativeScale();
+
+    sageNativeScaleInstallControl();
+
+    requestAnimationFrame(
+      sageNativeScaleInstallControl
+    );
+
+    return result;
+  };
+}
+
+
+/* ===========================================================
+   22. APLICAR ESCALA A IMPORTACOES JA EXISTENTES
+
+   Equipamentos importados antes deste bloco recebem a escala
+   padrão na primeira inicialização.
+   =========================================================== */
+
+function sageNativeScaleNormalizeAll() {
+  if (
+    !S ||
+    !Array.isArray(S.nodes)
+  ) {
+    return {
+      changed: 0
+    };
+  }
+
+  let changed = 0;
+
+  S.nodes.forEach(
+    function (node) {
+      if (
+        sageNativeIsImported(node) &&
+        !Number.isFinite(
+          Number(node.importScale)
+        )
+      ) {
+        node.importScale =
+          SAGE_NATIVE_CURRENT_SCALE;
+
+        changed++;
+      }
+    }
+  );
+
+  return {
+    changed
+  };
+}
+
+
+/* ===========================================================
+   23. INSPECIONAR ESCALA
+
+   Use:
+
+   sageNativeScaleInspect()
+   =========================================================== */
+
+function sageNativeScaleInspect() {
+  const rows =
+    (
+      S?.nodes ||
+      []
+    )
+      .filter(
+        sageNativeIsImported
+      )
+      .map(
+        function (node) {
+          return {
+            id:
+              node.id,
+
+            name:
+              node.name,
+
+            type:
+              node.type,
+
+            x:
+              node.x,
+
+            y:
+              node.y,
+
+            scale:
+              sageNativeNodeScale(
+                node
+              ),
+
+            percent:
+              Math.round(
+                sageNativeNodeScale(
+                  node
+                ) *
+                100
+              ) +
+              '%',
+
+            busLength:
+              node.type === 'bus'
+                ? node.len
+                : null
+          };
+        }
+      );
+
+  console.table(rows);
+
+  return rows;
+}
+
+
+/* ===========================================================
+   24. TESTES RAPIDOS
+
+   Escalas sugeridas:
+
+   0.75 = redução leve.
+   0.65 = recomendada para primeiro teste.
+   0.55 = diagramas muito compactos.
+   0.45 = símbolos bastante pequenos.
+   =========================================================== */
+
+function sageNativeScaleTest(
+  value = 0.65
+) {
+  return sageNativeScaleApplyAll(
+    value,
+    true
+  );
+}
+
+
+/* ===========================================================
+   25. RESTAURAR TAMANHO NORMAL
+   =========================================================== */
+
+function sageNativeScaleReset() {
+  return sageNativeScaleApplyAll(
+    1,
+    true
+  );
+}
+
+
+/* ===========================================================
+   26. ESTILOS DO CONTROLE
+   =========================================================== */
+
+function sageNativeScaleInstallStyles() {
+  const existing =
+    document.getElementById(
+      'sageNativeScaleStyles'
+    );
+
+  if (existing) {
+    existing.remove();
+  }
+
+  const style =
+    document.createElement(
+      'style'
+    );
+
+  style.id =
+    'sageNativeScaleStyles';
+
+  style.textContent = `
+    #sageImporterModal
+      .sage-native-scale-field {
+      display: grid;
+      gap: 6px;
+      padding: 10px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+    }
+
+    #sageImporterModal
+      .sage-native-scale-row {
+      display: grid;
+      grid-template-columns:
+        minmax(0, 1fr)
+        62px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #sageImporterModal
+      #sageNativeScale {
+      width: 100%;
+      margin: 0;
+    }
+
+    #sageImporterModal
+      #sageNativeScaleOutput {
+      padding: 5px 7px;
+      color: var(--txt);
+      background:
+        var(--panel, var(--bg));
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      text-align: center;
+      font-family:
+        ui-monospace,
+        Consolas,
+        monospace;
+      font-size: 12px;
+    }
+
+    #sageImporterModal
+      .sage-native-scale-field
+      small {
+      color: var(--zero);
+      font-size: 10px;
+      line-height: 1.35;
+    }
+
+    #viewport
+      .sage-native-scaled-node {
+      transform-box: fill-box;
+      transform-origin: 0 0;
+    }
+  `;
+
+  document.head.appendChild(
+    style
+  );
+}
+
+
+/* ===========================================================
+   27. INICIALIZACAO
+   =========================================================== */
+
+function initializeSageNativeScale() {
+  sageNativeScaleInstallStyles();
+
+  sageNativeScaleNormalizeAll();
+
+  sageNativeScaleInstallControl();
+
+  draw();
+}
+
+
+if (
+  document.readyState === 'loading'
+) {
+  document.addEventListener(
+    'DOMContentLoaded',
+    initializeSageNativeScale,
+    {
+      once: true
+    }
+  );
+} else {
+  initializeSageNativeScale();
+}
+
+
+
 </script>
 
 </body>
