@@ -1,8 +1,8 @@
 {
   "versao": 1,
   "atualizado": "2026-12-07",
-  "total": 10,
-  "publicos": 10,
+  "total": 11,
+  "publicos": 11,
   "cenarios": [
     {
       "id": "C001-atr5-e-atr6-se-governador-valadares-2",
@@ -187,6 +187,21 @@
       "dificuldade": 2,
       "tensao": 138,
       "equipamentos": 131,
+      "versao": 1,
+      "treinamento": false,
+      "rascunho": false
+    },
+    {
+      "id": "C011-mesquita",
+      "arquivo": "linha/C011-mesquita.json",
+      "nome": "Mesquita",
+      "categoria": "Linha",
+      "descricao": "",
+      "autor": "Gustavo Silva",
+      "tags": [],
+      "dificuldade": 2,
+      "tensao": 138,
+      "equipamentos": 305,
       "versao": 1,
       "treinamento": false,
       "rascunho": false
