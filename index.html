@@ -78812,7 +78812,2029 @@ if (
   initializeSageNativeScale();
 }
 
+/* ===========================================================
+   COMPENSADOR SINCRONO
+   CONEXAO NA BORDA E INTERIOR SEM LINHA
 
+   CORRIGE:
+   - A conexao nao termina mais no centro do CS.
+   - A conexao termina na borda do circulo.
+   - A linha nao aparece dentro do simbolo.
+   - Considera conexao vertical, horizontal ou diagonal.
+   - Considera pontos de curva do link.
+   - Considera a escala configurada para synccomp.
+   - Preserva nome, medicao, selecao e giro.
+   - Nao altera calculos eletricos.
+
+   IMPORTANTE:
+   - Cole depois do bloco de tamanho por tipo.
+   - Cole somente uma vez.
+   =========================================================== */
+
+
+/* ===========================================================
+   1. GEOMETRIA DO COMPENSADOR
+
+   O círculo original possui raio de 16 px.
+   =========================================================== */
+
+const SYNCCOMP_CONNECTION_GEOMETRY = {
+  radius:
+    16,
+
+  /*
+   * Pequena margem para a linha encostar no contorno sem entrar
+   * visualmente no círculo.
+   */
+  connectionMargin:
+    0.5
+};
+
+
+/* ===========================================================
+   2. COR OPERATIVA DO COMPENSADOR
+   =========================================================== */
+
+function syncCompConnectionColor(node) {
+  if (
+    node &&
+    typeof stCol === 'function'
+  ) {
+    return stCol(node);
+  }
+
+  return 'var(--diagramLine)';
+}
+
+
+/* ===========================================================
+   3. ESCALA VISUAL ATUAL
+
+   Compatível com o bloco:
+   TAMANHO GLOBAL POR TIPO DE EQUIPAMENTO
+   =========================================================== */
+
+function syncCompConnectionScale(node) {
+  if (
+    typeof equipmentTypeScaleGet ===
+      'function'
+  ) {
+    return equipmentTypeScaleGet(
+      node
+    );
+  }
+
+  const individual =
+    Number(node?.visualScale);
+
+  if (
+    Number.isFinite(individual) &&
+    individual > 0
+  ) {
+    return individual;
+  }
+
+  return 1;
+}
+
+
+/* ===========================================================
+   4. DESENHAR COMPENSADOR COM FUNDO OPACO
+
+   A primeira camada:
+   - usa var(--bg);
+   - esconde qualquer ligação desenhada atrás.
+
+   A segunda camada:
+   - desenha o contorno operacional.
+
+   O texto S permanece no centro.
+   =========================================================== */
+
+drawSyncComp = function (node) {
+  const color =
+    syncCompConnectionColor(node);
+
+  return `
+    <g
+      class="synccomp-fixed-symbol"
+      pointer-events="none"
+    >
+      <!-- Fundo opaco para ocultar a ligação -->
+      <circle
+        class="synccomp-background"
+        cx="0"
+        cy="0"
+        r="${
+          SYNCCOMP_CONNECTION_GEOMETRY
+            .radius
+        }"
+        fill="var(--bg)"
+        fill-opacity="1"
+        stroke="none"
+      />
+
+      <!-- Contorno -->
+      <circle
+        class="synccomp-outline"
+        cx="0"
+        cy="0"
+        r="${
+          SYNCCOMP_CONNECTION_GEOMETRY
+            .radius
+        }"
+        fill="none"
+        stroke="${color}"
+        stroke-width="3"
+      />
+
+      <!-- Identificação -->
+      <text
+        class="synccomp-letter"
+        x="0"
+        y="5"
+        text-anchor="middle"
+        fill="${color}"
+        font-size="12"
+        font-weight="600"
+        pointer-events="none"
+      >
+        S
+      </text>
+    </g>
+  `;
+};
+
+
+/* ===========================================================
+   5. GARANTIR QUE shape() ENVIE node
+
+   Preserva todos os demais equipamentos.
+   =========================================================== */
+
+const shapeBeforeSyncCompConnectionFix =
+  shape;
+
+shape = function (node) {
+  if (
+    node &&
+    node.type === 'synccomp'
+  ) {
+    return drawSyncComp(node);
+  }
+
+  return shapeBeforeSyncCompConnectionFix(
+    node
+  );
+};
+
+
+/* ===========================================================
+   6. PONTO EXTERNO MAIS PROXIMO DA CONEXAO
+
+   Usa:
+   - primeiro ponto da curva quando o CS está em link.a;
+   - último ponto da curva quando está em link.b;
+   - equipamento oposto quando não existem pontos.
+   =========================================================== */
+
+function syncCompConnectionExternalPoint(
+  node,
+  link
+) {
+  if (
+    !node ||
+    node.type !== 'synccomp' ||
+    !link
+  ) {
+    return null;
+  }
+
+  const points =
+    Array.isArray(link.points)
+      ? link.points
+      : [];
+
+  if (link.a === node.id) {
+    if (points.length) {
+      return {
+        x: Number(points[0].x),
+        y: Number(points[0].y)
+      };
+    }
+
+    const other =
+      byId(link.b);
+
+    return other
+      ? {
+          x: Number(other.x),
+          y: Number(other.y)
+        }
+      : null;
+  }
+
+  if (link.b === node.id) {
+    if (points.length) {
+      const last =
+        points[
+          points.length - 1
+        ];
+
+      return {
+        x: Number(last.x),
+        y: Number(last.y)
+      };
+    }
+
+    const other =
+      byId(link.a);
+
+    return other
+      ? {
+          x: Number(other.x),
+          y: Number(other.y)
+        }
+      : null;
+  }
+
+  return null;
+}
+
+
+/* ===========================================================
+   7. CALCULAR PONTO NA BORDA DO CIRCULO
+
+   Fórmula:
+
+   endpoint = centro + vetor_unitário * raio
+
+   Funciona para:
+   - cima;
+   - baixo;
+   - esquerda;
+   - direita;
+   - qualquer diagonal.
+   =========================================================== */
+
+function syncCompConnectionBoundaryPoint(
+  node,
+  target
+) {
+  if (
+    !node ||
+    node.type !== 'synccomp' ||
+    !target
+  ) {
+    return null;
+  }
+
+  const dx =
+    Number(target.x) -
+    Number(node.x);
+
+  const dy =
+    Number(target.y) -
+    Number(node.y);
+
+  const distance =
+    Math.hypot(dx, dy);
+
+  if (distance < 0.001) {
+    return {
+      x: Number(node.x),
+      y: Number(node.y)
+    };
+  }
+
+  const scale =
+    syncCompConnectionScale(node);
+
+  const radius =
+    (
+      SYNCCOMP_CONNECTION_GEOMETRY.radius +
+      SYNCCOMP_CONNECTION_GEOMETRY
+        .connectionMargin
+    ) *
+    scale;
+
+  return {
+    x:
+      Number(node.x) +
+      dx /
+      distance *
+      radius,
+
+    y:
+      Number(node.y) +
+      dy /
+      distance *
+      radius
+  };
+}
+
+
+/* ===========================================================
+   8. ENDPOINT DE UM LINK DO COMPENSADOR
+   =========================================================== */
+
+function syncCompConnectionEndpoint(
+  node,
+  link
+) {
+  const target =
+    syncCompConnectionExternalPoint(
+      node,
+      link
+    );
+
+  if (!target) {
+    return null;
+  }
+
+  return syncCompConnectionBoundaryPoint(
+    node,
+    target
+  );
+}
+
+
+/* ===========================================================
+   9. ENDPOINT CENTRAL DOS LINKS
+
+   A versão terminalizada de drawLinks utiliza:
+   trafoBlock4LinkEndpoint(link, side, otherNode)
+
+   Portanto, esta correção tem prioridade sobre anchor().
+   =========================================================== */
+
+if (
+  typeof trafoBlock4LinkEndpoint ===
+    'function'
+) {
+  const trafoBlock4LinkEndpointBeforeSyncCompFix =
+    trafoBlock4LinkEndpoint;
+
+  trafoBlock4LinkEndpoint =
+  function (
+    link,
+    side,
+    otherNode
+  ) {
+    if (!link) {
+      return null;
+    }
+
+    const nodeId =
+      side === 'a'
+        ? link.a
+        : link.b;
+
+    const node =
+      byId(nodeId);
+
+    if (
+      node &&
+      node.type === 'synccomp'
+    ) {
+      const endpoint =
+        syncCompConnectionEndpoint(
+          node,
+          link
+        );
+
+      if (endpoint) {
+        return endpoint;
+      }
+    }
+
+    return trafoBlock4LinkEndpointBeforeSyncCompFix(
+      link,
+      side,
+      otherNode
+    );
+  };
+}
+
+
+/* ===========================================================
+   10. FALLBACK PARA drawLinks QUE USA anchor()
+
+   Na conexão temporária, otherNode funciona como destino.
+   =========================================================== */
+
+const anchorBeforeSyncCompFix =
+  anchor;
+
+anchor = function (
+  node,
+  otherNode
+) {
+  if (
+    node &&
+    node.type === 'synccomp' &&
+    otherNode
+  ) {
+    const endpoint =
+      syncCompConnectionBoundaryPoint(
+        node,
+        otherNode
+      );
+
+    if (endpoint) {
+      return endpoint;
+    }
+  }
+
+  return anchorBeforeSyncCompFix(
+    node,
+    otherNode
+  );
+};
+
+
+/* ===========================================================
+   11. FALLBACK linkEndpointPosition
+   =========================================================== */
+
+if (
+  typeof linkEndpointPosition ===
+    'function'
+) {
+  const linkEndpointPositionBeforeSyncCompFix =
+    linkEndpointPosition;
+
+  linkEndpointPosition =
+  function (
+    link,
+    side,
+    otherNode
+  ) {
+    if (!link) {
+      return null;
+    }
+
+    const nodeId =
+      side === 'a'
+        ? link.a
+        : link.b;
+
+    const node =
+      byId(nodeId);
+
+    if (
+      node &&
+      node.type === 'synccomp'
+    ) {
+      const endpoint =
+        syncCompConnectionEndpoint(
+          node,
+          link
+        );
+
+      if (endpoint) {
+        return endpoint;
+      }
+    }
+
+    return linkEndpointPositionBeforeSyncCompFix(
+      link,
+      side,
+      otherNode
+    );
+  };
+}
+
+
+/* ===========================================================
+   12. INSPECIONAR COMPENSADOR
+
+   Use:
+
+   syncCompConnectionInspect(idDoCS)
+   =========================================================== */
+
+function syncCompConnectionInspect(
+  nodeId
+) {
+  const node =
+    byId(nodeId);
+
+  if (
+    !node ||
+    node.type !== 'synccomp'
+  ) {
+    return null;
+  }
+
+  const links =
+    S.links
+      .filter(
+        function (link) {
+          return (
+            link.a === node.id ||
+            link.b === node.id
+          );
+        }
+      )
+      .map(
+        function (link) {
+          const target =
+            syncCompConnectionExternalPoint(
+              node,
+              link
+            );
+
+          const endpoint =
+            syncCompConnectionEndpoint(
+              node,
+              link
+            );
+
+          return {
+            otherId:
+              link.a === node.id
+                ? link.b
+                : link.a,
+
+            targetX:
+              target?.x ?? null,
+
+            targetY:
+              target?.y ?? null,
+
+            endpointX:
+              endpoint?.x ?? null,
+
+            endpointY:
+              endpoint?.y ?? null,
+
+            distanceFromCenter:
+              endpoint
+                ? Math.hypot(
+                    endpoint.x -
+                      Number(node.x),
+
+                    endpoint.y -
+                      Number(node.y)
+                  )
+                : null
+          };
+        }
+      );
+
+  const result = {
+    id: node.id,
+
+    name: node.name,
+
+    type: node.type,
+
+    scale:
+      syncCompConnectionScale(node),
+
+    visualRadius:
+      SYNCCOMP_CONNECTION_GEOMETRY
+        .radius *
+      syncCompConnectionScale(node),
+
+    links
+  };
+
+  console.log(
+    '[SYNCCOMP CONNECTION]',
+    result
+  );
+
+  console.table(links);
+
+  return result;
+}
+
+
+/* ===========================================================
+   13. AUTOTESTE
+   =========================================================== */
+
+function syncCompConnectionSelfTest() {
+  const node = {
+    type: 'synccomp',
+    x: 100,
+    y: 100,
+    visualScale: 1
+  };
+
+  const above =
+    syncCompConnectionBoundaryPoint(
+      node,
+      {
+        x: 100,
+        y: 0
+      }
+    );
+
+  const right =
+    syncCompConnectionBoundaryPoint(
+      node,
+      {
+        x: 200,
+        y: 100
+      }
+    );
+
+  const below =
+    syncCompConnectionBoundaryPoint(
+      node,
+      {
+        x: 100,
+        y: 200
+      }
+    );
+
+  const radius =
+    SYNCCOMP_CONNECTION_GEOMETRY
+      .radius +
+    SYNCCOMP_CONNECTION_GEOMETRY
+      .connectionMargin;
+
+  const aboveCorrect =
+    Math.abs(
+      above.y -
+      (
+        100 -
+        radius
+      )
+    ) < 0.001;
+
+  const rightCorrect =
+    Math.abs(
+      right.x -
+      (
+        100 +
+        radius
+      )
+    ) < 0.001;
+
+  const belowCorrect =
+    Math.abs(
+      below.y -
+      (
+        100 +
+        radius
+      )
+    ) < 0.001;
+
+  const result = {
+    passed:
+      aboveCorrect &&
+      rightCorrect &&
+      belowCorrect,
+
+    aboveCorrect,
+    rightCorrect,
+    belowCorrect,
+
+    points: {
+      above,
+      right,
+      below
+    }
+  };
+
+  console.log(
+    '[SYNCCOMP CONNECTION TEST]',
+    result
+  );
+
+  return result;
+}
+
+
+/* ===========================================================
+   14. ESTILOS
+   =========================================================== */
+
+function syncCompConnectionInstallStyles() {
+  const existing =
+    document.getElementById(
+      'syncCompConnectionStyles'
+    );
+
+  if (existing) {
+    existing.remove();
+  }
+
+  const style =
+    document.createElement(
+      'style'
+    );
+
+  style.id =
+    'syncCompConnectionStyles';
+
+  style.textContent = `
+    #viewport
+      .synccomp-fixed-symbol {
+      pointer-events: none;
+    }
+
+    #viewport
+      .synccomp-fixed-symbol
+      circle,
+    #viewport
+      .synccomp-fixed-symbol
+      text {
+      pointer-events: none;
+    }
+
+    #viewport
+      .synccomp-background {
+      fill: var(--bg);
+      fill-opacity: 1;
+    }
+
+    #viewport
+      .synccomp-outline {
+      fill: none;
+    }
+  `;
+
+  document.head.appendChild(
+    style
+  );
+}
+
+
+/* ===========================================================
+   15. INICIALIZACAO
+   =========================================================== */
+
+function initializeSyncCompConnectionFix() {
+  syncCompConnectionInstallStyles();
+
+  draw();
+}
+
+
+if (
+  document.readyState === 'loading'
+) {
+  document.addEventListener(
+    'DOMContentLoaded',
+    initializeSyncCompConnectionFix,
+    {
+      once: true
+    }
+  );
+} else {
+  initializeSyncCompConnectionFix();
+}
+
+/* ===========================================================
+   COMPENSADOR SINCRONO
+   COR PELO NIVEL DE TENSAO E BRANCO DESENERGIZADO
+
+   REGRA:
+   - Energizado e com tensao calculada positiva:
+       usa vColor(tensao).
+   - Desenergizado:
+       branco.
+   - node.kv sozinho nao energiza nem colore o equipamento.
+   - Nao utiliza stCol(node).
+   - Nao utiliza STATUS_COLORS.open.
+   - Preserva conexao na borda e fundo opaco.
+
+   IMPORTANTE:
+   - Cole depois do bloco visual do compensador.
+   - Cole somente uma vez.
+   =========================================================== */
+
+
+/* ===========================================================
+   1. CONFIGURACAO
+   =========================================================== */
+
+const SYNCCOMP_VOLTAGE_COLOR = {
+  deenergized:
+    '#ffffff'
+};
+
+
+/* ===========================================================
+   2. TENSAO CALCULADA
+
+   Prioridade:
+   1. M.V.
+   2. NV.L.
+
+   node.kv e apenas configuracao nominal e nao entra aqui.
+   =========================================================== */
+
+function syncCompCalculatedVoltage(node) {
+  if (
+    !node ||
+    node.type !== 'synccomp'
+  ) {
+    return 0;
+  }
+
+  const modelVoltage =
+    Number(
+      M?.V?.[node.id]
+    );
+
+  if (
+    Number.isFinite(modelVoltage) &&
+    modelVoltage > 0
+  ) {
+    return modelVoltage;
+  }
+
+  const visualVoltage =
+    Number(
+      NV?.L?.[node.id]
+    );
+
+  if (
+    Number.isFinite(visualVoltage) &&
+    visualVoltage > 0
+  ) {
+    return visualVoltage;
+  }
+
+  return 0;
+}
+
+
+/* ===========================================================
+   3. ESTADO ENERGIZADO
+
+   Exige simultaneamente:
+   - presença em M.en;
+   - tensão calculada positiva.
+
+   Isso impede que o compensador fique colorido apenas por ter
+   uma tensão nominal configurada.
+   =========================================================== */
+
+function syncCompIsEnergized(node) {
+  if (
+    !node ||
+    node.type !== 'synccomp'
+  ) {
+    return false;
+  }
+
+  return Boolean(
+    M?.en?.has?.(node.id) &&
+    syncCompCalculatedVoltage(node) > 0
+  );
+}
+
+
+/* ===========================================================
+   4. COR DEFINITIVA
+
+   Esta função substitui syncCompConnectionColor() criada pelo
+   bloco anterior.
+   =========================================================== */
+
+syncCompConnectionColor =
+function (node) {
+  if (
+    !syncCompIsEnergized(node)
+  ) {
+    return SYNCCOMP_VOLTAGE_COLOR
+      .deenergized;
+  }
+
+  const voltage =
+    syncCompCalculatedVoltage(node);
+
+  if (
+    voltage > 0 &&
+    typeof vColor === 'function'
+  ) {
+    return vColor(voltage);
+  }
+
+  /*
+   * Fallback seguro: nunca verde arbitrário.
+   */
+  return SYNCCOMP_VOLTAGE_COLOR
+    .deenergized;
+};
+
+
+/* ===========================================================
+   5. REDESENHAR O SIMBOLO
+
+   Reforça:
+   - fundo opaco;
+   - contorno na cor elétrica;
+   - letra S na mesma cor;
+   - branco desenergizado.
+   =========================================================== */
+
+drawSyncComp =
+function (node) {
+  const color =
+    syncCompConnectionColor(node);
+
+  const voltage =
+    syncCompCalculatedVoltage(node);
+
+  const energized =
+    syncCompIsEnergized(node);
+
+  return `
+    <g
+      class="
+        synccomp-fixed-symbol
+        ${
+          energized
+            ? 'synccomp-energized'
+            : 'synccomp-deenergized'
+        }
+      "
+      data-synccomp-voltage="${voltage}"
+      data-synccomp-energized="${
+        energized
+          ? 'true'
+          : 'false'
+      }"
+      pointer-events="none"
+    >
+      <!-- Fundo opaco -->
+      <circle
+        class="synccomp-background"
+        cx="0"
+        cy="0"
+        r="${
+          SYNCCOMP_CONNECTION_GEOMETRY
+            .radius
+        }"
+        fill="var(--bg)"
+        fill-opacity="1"
+        stroke="none"
+      />
+
+      <!-- Contorno -->
+      <circle
+        class="synccomp-outline"
+        cx="0"
+        cy="0"
+        r="${
+          SYNCCOMP_CONNECTION_GEOMETRY
+            .radius
+        }"
+        fill="none"
+        stroke="${color}"
+        stroke-width="3"
+      />
+
+      <!-- Letra S -->
+      <text
+        class="synccomp-letter"
+        x="0"
+        y="5"
+        text-anchor="middle"
+        fill="${color}"
+        font-size="12"
+        font-weight="600"
+        pointer-events="none"
+      >
+        S
+      </text>
+    </g>
+  `;
+};
+
+
+/* ===========================================================
+   6. GARANTIR O DESENHO NO shape()
+
+   Este wrapper deve ficar depois dos wrappers anteriores.
+   =========================================================== */
+
+const shapeBeforeSyncCompVoltageColor =
+  shape;
+
+shape = function (node) {
+  if (
+    node &&
+    node.type === 'synccomp'
+  ) {
+    return drawSyncComp(node);
+  }
+
+  return shapeBeforeSyncCompVoltageColor(
+    node
+  );
+};
+
+
+/* ===========================================================
+   7. INSPECIONAR COR
+
+   Use:
+
+   syncCompVoltageColorInspect(idDoCS)
+   =========================================================== */
+
+function syncCompVoltageColorInspect(
+  nodeId
+) {
+  const node =
+    byId(nodeId);
+
+  if (
+    !node ||
+    node.type !== 'synccomp'
+  ) {
+    return null;
+  }
+
+  const result = {
+    id:
+      node.id,
+
+    name:
+      node.name,
+
+    configuredVoltage:
+      Number(node.kv) || 0,
+
+    inEnergizedSet:
+      Boolean(
+        M?.en?.has?.(node.id)
+      ),
+
+    modelVoltage:
+      Number(
+        M?.V?.[node.id]
+      ) || 0,
+
+    visualVoltage:
+      Number(
+        NV?.L?.[node.id]
+      ) || 0,
+
+    calculatedVoltage:
+      syncCompCalculatedVoltage(node),
+
+    energized:
+      syncCompIsEnergized(node),
+
+    appliedColor:
+      syncCompConnectionColor(node),
+
+    expectedColor:
+      syncCompIsEnergized(node) &&
+      typeof vColor === 'function'
+        ? vColor(
+            syncCompCalculatedVoltage(node)
+          )
+        : '#ffffff'
+  };
+
+  console.log(
+    '[SYNCCOMP VOLTAGE COLOR]',
+    result
+  );
+
+  return result;
+}
+
+
+/* ===========================================================
+   8. VALIDAR TODOS OS COMPENSADORES
+   =========================================================== */
+
+function syncCompVoltageColorValidateAll() {
+  const rows =
+    (
+      S?.nodes ||
+      []
+    )
+      .filter(
+        function (node) {
+          return (
+            node.type === 'synccomp'
+          );
+        }
+      )
+      .map(
+        function (node) {
+          const energized =
+            syncCompIsEnergized(node);
+
+          const voltage =
+            syncCompCalculatedVoltage(node);
+
+          const appliedColor =
+            syncCompConnectionColor(node);
+
+          const expectedColor =
+            energized &&
+            typeof vColor === 'function'
+              ? vColor(voltage)
+              : '#ffffff';
+
+          return {
+            id:
+              node.id,
+
+            name:
+              node.name,
+
+            energized,
+
+            voltage,
+
+            appliedColor,
+
+            expectedColor,
+
+            correct:
+              String(appliedColor)
+                .toLowerCase() ===
+              String(expectedColor)
+                .toLowerCase()
+          };
+        }
+      );
+
+  console.table(rows);
+
+  return rows;
+}
+
+
+/* ===========================================================
+   9. AUTOTESTE
+   =========================================================== */
+
+function syncCompVoltageColorSelfTest() {
+  const white =
+    SYNCCOMP_VOLTAGE_COLOR
+      .deenergized;
+
+  const whiteCorrect =
+    white.toLowerCase() ===
+    '#ffffff';
+
+  const nominalVoltageDoesNotColor =
+    syncCompCalculatedVoltage({
+      id:
+        'synccomp-nonexistent-test',
+
+      type:
+        'synccomp',
+
+      kv:
+        138
+    }) === 0;
+
+  const disconnectedIsWhite =
+    syncCompConnectionColor({
+      id:
+        'synccomp-nonexistent-test',
+
+      type:
+        'synccomp',
+
+      kv:
+        138
+    }) === '#ffffff';
+
+  const result = {
+    passed:
+      whiteCorrect &&
+      nominalVoltageDoesNotColor &&
+      disconnectedIsWhite,
+
+    whiteCorrect,
+
+    nominalVoltageDoesNotColor,
+
+    disconnectedIsWhite
+  };
+
+  console.log(
+    '[SYNCCOMP VOLTAGE COLOR TEST]',
+    result
+  );
+
+  return result;
+}
+
+
+/* ===========================================================
+   10. INICIALIZACAO
+   =========================================================== */
+
+function initializeSyncCompVoltageColor() {
+  draw();
+}
+
+
+if (
+  document.readyState === 'loading'
+) {
+  document.addEventListener(
+    'DOMContentLoaded',
+    initializeSyncCompVoltageColor,
+    {
+      once: true
+    }
+  );
+} else {
+  initializeSyncCompVoltageColor();
+}
+
+/* ===========================================================
+   ARQUIVO - NOVO ARQUIVO EM BRANCO
+   BLOCO COMPLETO
+
+   IMPLEMENTA:
+   - Nova opção "Novo arquivo em branco".
+   - Cria projeto totalmente vazio.
+   - Não carrega diagrama inicial.
+   - Não cria cenário de exemplo.
+   - Limpa equipamentos e conexões.
+   - Limpa seleção.
+   - Limpa ferramentas e arrastes.
+   - Limpa histórico de desfazer/refazer.
+   - Fecha menus e painéis abertos.
+   - Entra no modo Edição.
+   - Centraliza a visualização.
+   - Confirma antes de perder alterações atuais.
+   - Não apaga projetos salvos na biblioteca.
+   - Não apaga configurações gerais.
+   - Não apaga níveis de tensão ou cores.
+
+   IMPORTANTE:
+   - Cole depois da definição de BAR_ACTIONS e BAR_MENUS.
+   - No arquivo atual, pode ser colocado junto aos blocos finais,
+     antes do último.
+   - Cole somente uma vez.
+   =========================================================== */
+
+
+/* ===========================================================
+   1. CONFIGURACAO
+   =========================================================== */
+
+const BLANK_FILE_SETTINGS = {
+  projectName:
+    'Novo arquivo',
+
+  substationName:
+    'Diagrama em branco',
+
+  initialMode:
+    'edit',
+
+  initialZoom:
+    1
+};
+
+
+/* ===========================================================
+   2. VERIFICAR SE O DIAGRAMA ATUAL TEM CONTEUDO
+
+   Esta verificação evita confirmação desnecessária quando a
+   página atual já está completamente vazia.
+   =========================================================== */
+
+function blankFileHasContent() {
+  if (
+    !P ||
+    !Array.isArray(P.subs)
+  ) {
+    return false;
+  }
+
+  return P.subs.some(
+    function (substation) {
+      return Boolean(
+        (
+          Array.isArray(
+            substation.nodes
+          ) &&
+          substation.nodes.length
+        ) ||
+        (
+          Array.isArray(
+            substation.links
+          ) &&
+          substation.links.length
+        )
+      );
+    }
+  );
+}
+
+
+/* ===========================================================
+   3. CRIAR ESTRUTURA VAZIA
+
+   Mantém o mesmo formato utilizado por setProject():
+
+   {
+     cur: 0,
+     subs: [
+       {
+         name: "...",
+         nodes: [],
+         links: []
+       }
+     ]
+   }
+   =========================================================== */
+
+function blankFileCreateProject() {
+  return {
+    name:
+      BLANK_FILE_SETTINGS
+        .projectName,
+
+    cur:
+      0,
+
+    subs: [
+      {
+        name:
+          BLANK_FILE_SETTINGS
+            .substationName,
+
+        nodes: [],
+
+        links: []
+      }
+    ]
+  };
+}
+
+
+/* ===========================================================
+   4. LIMPAR SELECOES
+   =========================================================== */
+
+function blankFileClearSelections() {
+  /*
+   * Seleção principal.
+   */
+  sel = null;
+
+  /*
+   * Seleção múltipla.
+   */
+  if (Array.isArray(multiSel)) {
+    multiSel.length = 0;
+  } else {
+    multiSel = [];
+  }
+
+  /*
+   * Conteúdo copiado não pertence ao novo arquivo.
+   */
+  if (Array.isArray(copiedNodes)) {
+    copiedNodes.length = 0;
+  } else {
+    copiedNodes = [];
+  }
+
+  if (Array.isArray(copiedLinks)) {
+    copiedLinks.length = 0;
+  } else {
+    copiedLinks = [];
+  }
+
+  if (
+    typeof clearSelection ===
+      'function'
+  ) {
+    try {
+      clearSelection();
+    } catch (error) {
+      /*
+       * O estado principal já foi limpo acima.
+       */
+    }
+  }
+
+  if (
+    typeof clearMultiSelection ===
+      'function'
+  ) {
+    try {
+      clearMultiSelection();
+    } catch (error) {
+      /*
+       * O estado principal já foi limpo acima.
+       */
+    }
+  }
+}
+
+
+/* ===========================================================
+   5. LIMPAR FERRAMENTAS, CONEXOES TEMPORARIAS E ARRASTES
+   =========================================================== */
+
+function blankFileClearInteractions() {
+  tool =
+    'select';
+
+  linkFrom =
+    null;
+
+  linkOnce =
+    false;
+
+  linking =
+    null;
+
+  linkHover =
+    null;
+
+  drag =
+    null;
+
+  dragPoint =
+    null;
+
+  groupDrag =
+    null;
+
+  resizing =
+    null;
+
+  panning =
+    null;
+
+  /*
+   * Estados adicionais criados pelos blocos do transformador.
+   */
+  if (
+    typeof TRAFO_BLOCK3_STATE !==
+      'undefined' &&
+    TRAFO_BLOCK3_STATE
+  ) {
+    TRAFO_BLOCK3_STATE.selected =
+      null;
+  }
+
+  if (
+    typeof TRAFO_DIRECT_INTERACTION_STATE !==
+      'undefined' &&
+    TRAFO_DIRECT_INTERACTION_STATE
+  ) {
+    TRAFO_DIRECT_INTERACTION_STATE
+      .armed = false;
+
+    TRAFO_DIRECT_INTERACTION_STATE
+      .dragging = false;
+
+    TRAFO_DIRECT_INTERACTION_STATE
+      .sourceNodeId = null;
+
+    TRAFO_DIRECT_INTERACTION_STATE
+      .sourceTerminal = null;
+  }
+
+  if (
+    typeof trafoDirectHidePreview ===
+      'function'
+  ) {
+    trafoDirectHidePreview();
+  }
+
+  document.body.classList.remove(
+    'trafo-direct-link-dragging'
+  );
+}
+
+
+/* ===========================================================
+   6. LIMPAR HISTORICO DE DESFAZER E REFAZER
+
+   O aplicativo pode usar nomes diferentes conforme a versão.
+   O bloco trata as estruturas conhecidas sem criar novas
+   variáveis globais.
+   =========================================================== */
+
+function blankFileClearHistory() {
+  /*
+   * Vetores mais comuns.
+   */
+  [
+    'undoStack',
+    'redoStack',
+    'historyUndo',
+    'historyRedo',
+    'UNDO',
+    'REDO'
+  ].forEach(
+    function (name) {
+      const value =
+        window[name];
+
+      if (Array.isArray(value)) {
+        value.length = 0;
+      }
+    }
+  );
+
+  /*
+   * Objeto de histórico, quando existente.
+   */
+  if (
+    window.historyState &&
+    typeof window.historyState ===
+      'object'
+  ) {
+    if (
+      Array.isArray(
+        window.historyState.undo
+      )
+    ) {
+      window.historyState.undo
+        .length = 0;
+    }
+
+    if (
+      Array.isArray(
+        window.historyState.redo
+      )
+    ) {
+      window.historyState.redo
+        .length = 0;
+    }
+  }
+}
+
+
+/* ===========================================================
+   7. FECHAR MENUS E PAINEIS
+   =========================================================== */
+
+function blankFileClosePanels() {
+  if (
+    typeof closeCtx === 'function'
+  ) {
+    closeCtx();
+  }
+
+  if (
+    typeof closeEdit === 'function'
+  ) {
+    closeEdit();
+  }
+
+  if (
+    typeof closeToolMenu ===
+      'function'
+  ) {
+    try {
+      closeToolMenu();
+    } catch (error) {}
+  }
+
+  if (
+    typeof hideTip === 'function'
+  ) {
+    hideTip();
+  }
+
+  /*
+   * Fecha modais instalados por blocos posteriores.
+   */
+  [
+    'operationTagModal',
+    'equipmentReplacementModal',
+    'sageImporterModal'
+  ].forEach(
+    function (id) {
+      document
+        .getElementById(id)
+        ?.classList
+        .remove('show');
+    }
+  );
+}
+
+
+/* ===========================================================
+   8. REINICIAR VISUALIZACAO
+
+   Tenta usar a função existente de ajuste. Como o diagrama está
+   vazio, há também um fallback para zoom/pan padrão.
+   =========================================================== */
+
+function blankFileResetView() {
+  zoom =
+    BLANK_FILE_SETTINGS
+      .initialZoom;
+
+  panX =
+    0;
+
+  panY =
+    0;
+
+  if (
+    typeof applyView ===
+      'function'
+  ) {
+    applyView();
+  }
+
+  /*
+   * Se fit() oferecer tratamento próprio para vazio, usa-o.
+   */
+  if (
+    typeof fit === 'function'
+  ) {
+    try {
+      fit();
+    } catch (error) {
+      /*
+       * Mantém zoom 1 e pan 0.
+       */
+    }
+  }
+}
+
+
+/* ===========================================================
+   9. CRIAR NOVO ARQUIVO EM BRANCO
+   =========================================================== */
+
+function newBlankFile() {
+  /*
+   * Confirma apenas se há conteúdo ou alterações conhecidas.
+   */
+  const hasContent =
+    blankFileHasContent();
+
+  const hasUnsavedChanges =
+    typeof libDirty ===
+      'function'
+      ? Boolean(
+          libDirty()
+        )
+      : hasContent;
+
+  if (
+    (
+      hasContent ||
+      hasUnsavedChanges
+    ) &&
+    !confirm(
+      'Criar um novo arquivo em branco?\n\n' +
+      'O diagrama atual será fechado e alterações não salvas ' +
+      'serão perdidas.\n\n' +
+      'Projetos já salvos na biblioteca não serão apagados.'
+    )
+  ) {
+    return false;
+  }
+
+  blankFileClosePanels();
+
+  blankFileClearInteractions();
+
+  blankFileClearSelections();
+
+  blankFileClearHistory();
+
+  /*
+   * Libera o vínculo com cenário/projeto anterior.
+   * Isso não apaga o arquivo da biblioteca.
+   */
+  if (
+    typeof libForget === 'function'
+  ) {
+    libForget();
+  }
+
+  /*
+   * setProject() atualiza:
+   * - P;
+   * - S;
+   * - subestação atual;
+   * - estruturas associadas.
+   */
+  setProject(
+    blankFileCreateProject()
+  );
+
+  /*
+   * Reforça que a subestação atual está vazia.
+   */
+  if (S) {
+    S.nodes = [];
+
+    S.links = [];
+
+    S.name =
+      BLANK_FILE_SETTINGS
+        .substationName;
+  }
+
+  /*
+   * Começa diretamente em edição para o usuário inserir o
+   * primeiro equipamento.
+   */
+  if (
+    typeof setMode === 'function'
+  ) {
+    setMode(
+      BLANK_FILE_SETTINGS
+        .initialMode
+    );
+  } else {
+    mode =
+      BLANK_FILE_SETTINGS
+        .initialMode;
+  }
+
+  blankFileResetView();
+
+  if (
+    typeof updateElectricalModel ===
+      'function'
+  ) {
+    updateElectricalModel();
+  }
+
+  draw();
+
+  if (
+    typeof addLog === 'function'
+  ) {
+    addLog(
+      'Novo arquivo em branco iniciado.',
+      'ok'
+    );
+  }
+
+  if (
+    typeof toast === 'function'
+  ) {
+    toast(
+      'Novo arquivo em branco criado.'
+    );
+  }
+
+  return true;
+}
+
+
+/* ===========================================================
+   10. REGISTRAR ACAO NA BARRA
+
+   O aplicativo atual usa:
+   BAR_ACTIONS
+   BAR_MENUS.file.items
+   =========================================================== */
+
+BAR_ACTIONS.newBlankFile = {
+  icon:
+    '📄',
+
+  label:
+    'Novo arquivo em branco',
+
+  desc:
+    'Inicia um projeto totalmente vazio, sem carregar o diagrama inicial.',
+
+  key:
+    'Ctrl+Shift+N',
+
+  run:
+    function () {
+      newBlankFile();
+    }
+};
+
+
+/* ===========================================================
+   11. INSERIR NO MENU ARQUIVO
+
+   Posição desejada:
+
+   Arquivo
+   ├─ Novo arquivo em branco
+   ├─ Novo projeto (diagrama inicial)
+   ├─ Desfazer
+   ├─ Refazer
+   ...
+   =========================================================== */
+
+function blankFileInstallMenuItem() {
+  if (
+    typeof BAR_MENUS ===
+      'undefined' ||
+    !BAR_MENUS.file ||
+    !Array.isArray(
+      BAR_MENUS.file.items
+    )
+  ) {
+    return false;
+  }
+
+  const items =
+    BAR_MENUS.file.items;
+
+  /*
+   * Remove eventual duplicidade.
+   */
+  for (
+    let index =
+      items.length - 1;
+
+    index >= 0;
+
+    index--
+  ) {
+    if (
+      items[index] ===
+      'newBlankFile'
+    ) {
+      items.splice(
+        index,
+        1
+      );
+    }
+  }
+
+  /*
+   * Coloca no início do menu.
+   */
+  items.unshift(
+    'newBlankFile',
+    null
+  );
+
+  return true;
+}
+
+
+blankFileInstallMenuItem();
+
+
+/* ===========================================================
+   12. ATALHO CTRL+SHIFT+N
+   =========================================================== */
+
+window.addEventListener(
+  'keydown',
+  function (event) {
+    if (
+      event.ctrlKey &&
+      event.shiftKey &&
+      String(event.key)
+        .toLowerCase() === 'n'
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      newBlankFile();
+    }
+  },
+  true
+);
+
+
+/* ===========================================================
+   13. DIAGNOSTICO
+   =========================================================== */
+
+function blankFileInspect() {
+  const result = {
+    projectName:
+      P?.name ||
+      null,
+
+    currentSubstationIndex:
+      P?.cur ??
+      null,
+
+    currentSubstationName:
+      S?.name ||
+      null,
+
+    nodes:
+      Array.isArray(
+        S?.nodes
+      )
+        ? S.nodes.length
+        : null,
+
+    links:
+      Array.isArray(
+        S?.links
+      )
+        ? S.links.length
+        : null,
+
+    mode:
+      mode,
+
+    tool:
+      tool,
+
+    selection:
+      sel,
+
+    multiSelection:
+      Array.isArray(multiSel)
+        ? multiSel.length
+        : null,
+
+    menuInstalled:
+      BAR_MENUS.file.items
+        .includes(
+          'newBlankFile'
+        )
+  };
+
+  console.log(
+    '[NEW BLANK FILE]',
+    result
+  );
+
+  return result;
+}
+
+
+/* ===========================================================
+   14. AUTOTESTE SEM ALTERAR O PROJETO
+
+   Verifica somente a estrutura criada.
+   =========================================================== */
+
+function blankFileSelfTest() {
+  const project =
+    blankFileCreateProject();
+
+  const validStructure =
+    project.cur === 0 &&
+    Array.isArray(
+      project.subs
+    ) &&
+    project.subs.length === 1;
+
+  const substation =
+    project.subs[0];
+
+  const empty =
+    Array.isArray(
+      substation.nodes
+    ) &&
+    substation.nodes.length === 0 &&
+    Array.isArray(
+      substation.links
+    ) &&
+    substation.links.length === 0;
+
+  const actionRegistered =
+    Boolean(
+      BAR_ACTIONS.newBlankFile
+    );
+
+  const menuInstalled =
+    BAR_MENUS.file.items
+      .includes(
+        'newBlankFile'
+      );
+
+  const result = {
+    passed:
+      validStructure &&
+      empty &&
+      actionRegistered &&
+      menuInstalled,
+
+    validStructure,
+    empty,
+    actionRegistered,
+    menuInstalled,
+
+    project
+  };
+
+  console.log(
+    '[NEW BLANK FILE TEST]',
+    result
+  );
+
+  return result;
+}
 
 </script>
 
