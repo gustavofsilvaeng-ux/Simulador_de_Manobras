@@ -80601,6 +80601,5279 @@ function splitLinkColorSelfTest() {
   return result;
 }
 
+/* ===========================================================
+   INDICACAO DE SECCIONAMENTO
+   BLOCO COMPLETO
+
+   TIPO INTERNO:
+   - sectionMark
+
+   IMPLEMENTA:
+   - Novo elemento passivo no diagrama.
+   - Inserção diretamente sobre uma conexão.
+   - Dois riscos diagonais paralelos.
+   - Interrupção visível entre os dois lados da conexão.
+   - Giro automático horizontal, vertical ou diagonal.
+   - Preserva a cor original nos dois lados.
+   - Preserva espessura, estilo e pontos da conexão.
+   - Possui dois pontos de conexão reais.
+   - A linha não passa pelo centro do símbolo.
+   - Não possui comando de abrir ou fechar.
+   - Não interrompe a continuidade elétrica do modelo.
+   - Pode ser selecionado, movido, duplicado e excluído.
+   - Não mostra nome nem medições por padrão.
+   - Participa de desfazer e refazer.
+
+   MENU DA CONEXAO:
+   - Inserir indicação de seccionamento aqui.
+
+   MENU DO ELEMENTO:
+   - Giro automático.
+   - Duplicar.
+   - Excluir.
+
+   IMPORTANTE:
+   - Cole depois do bloco de preservação da cor dos links.
+   - Cole somente uma vez.
+   =========================================================== */
+
+
+/* ===========================================================
+   1. REGISTRAR O NOVO TIPO
+   =========================================================== */
+
+TYPES.sectionMark =
+  'Indicação de Seccionamento';
+
+
+/*
+ * Prefixo usado caso alguma função solicite nome automático.
+ */
+if (
+  typeof PREFIX !== 'undefined'
+) {
+  PREFIX.sectionMark =
+    'IS';
+}
+
+
+/*
+ * Ícone usado em listas, quando aplicável.
+ */
+if (
+  typeof ICONS !== 'undefined'
+) {
+  ICONS.sectionMark =
+    '⌁';
+}
+
+
+/* ===========================================================
+   2. VALORES PADRAO
+
+   O elemento não possui estado aberto ou fechado.
+   =========================================================== */
+
+DEFAULTS.sectionMark = {
+  name:
+    '',
+
+  rot:
+    0,
+
+  kv:
+    0,
+
+  labelPos:
+    'auto',
+
+  measurePos:
+    'auto',
+
+  meas:
+    [],
+
+  passive:
+    true,
+
+  sectionIndicator:
+    true,
+
+  showLabel:
+    false
+};
+
+
+/* ===========================================================
+   3. CONFIGURACAO GEOMETRICA
+
+   A geometria-base é horizontal:
+
+   linha --------  / /  -------- linha
+
+   O grupo é rotacionado conforme a conexão.
+   =========================================================== */
+
+const SECTION_MARK_GEOMETRY = {
+  /*
+   * Distância entre o centro e o final de cada link.
+   */
+  terminalDistance:
+    18,
+
+  /*
+   * Posição horizontal dos dois riscos.
+   */
+  slashOffset:
+    5,
+
+  /*
+   * Altura total de cada risco.
+   */
+  slashHeight:
+    18,
+
+  /*
+   * Inclinação horizontal de cada risco.
+   */
+  slashLean:
+    7,
+
+  strokeWidth:
+    2.4,
+
+  hitbox: {
+    x:
+      -24,
+
+    y:
+      -16,
+
+    w:
+      48,
+
+    h:
+      32
+  },
+
+  selection: {
+    x:
+      -25,
+
+    y:
+      -17,
+
+    w:
+      50,
+
+    h:
+      34
+  }
+};
+
+
+/* ===========================================================
+   4. VERIFICAR O NOVO TIPO
+   =========================================================== */
+
+function sectionMarkIs(node) {
+  return Boolean(
+    node &&
+    node.type === 'sectionMark'
+  );
+}
+
+
+/* ===========================================================
+   5. COR DO SIMBOLO
+
+   Prioridade:
+   1. Cor explícita gravada no elemento.
+   2. Cor de uma das conexões ligadas.
+   3. Branco padrão.
+
+   Os riscos ficam brancos por padrão para permanecerem visíveis
+   sobre conexões coloridas.
+   =========================================================== */
+
+function sectionMarkConnectedLinks(node) {
+  if (
+    !sectionMarkIs(node) ||
+    !S ||
+    !Array.isArray(S.links)
+  ) {
+    return [];
+  }
+
+  return S.links.filter(
+    function (link) {
+      return (
+        link.a === node.id ||
+        link.b === node.id
+      );
+    }
+  );
+}
+
+
+function sectionMarkConnectionColor(node) {
+  if (!sectionMarkIs(node)) {
+    return 'var(--diagramLine)';
+  }
+
+  if (
+    typeof node.sectionColor ===
+      'string' &&
+    node.sectionColor.trim()
+  ) {
+    return node.sectionColor;
+  }
+
+  const link =
+    sectionMarkConnectedLinks(node)
+      .find(
+        function (candidate) {
+          return Boolean(
+            candidate.color
+          );
+        }
+      );
+
+  return (
+    link?.color ||
+    'var(--diagramLine)'
+  );
+}
+
+
+function sectionMarkSlashColor(node) {
+  if (
+    typeof node?.slashColor ===
+      'string' &&
+    node.slashColor.trim()
+  ) {
+    return node.slashColor;
+  }
+
+  return '#ffffff';
+}
+
+
+/* ===========================================================
+   6. DESENHAR O SIMBOLO
+
+   O espaço central permanece vazio.
+
+   Os links terminam antes dos riscos e não atravessam o
+   elemento.
+   =========================================================== */
+
+function drawSectionMark(node) {
+  const slashColor =
+    sectionMarkSlashColor(node);
+
+  const geometry =
+    SECTION_MARK_GEOMETRY;
+
+  const leftX =
+    -geometry.slashOffset;
+
+  const rightX =
+    geometry.slashOffset;
+
+  const halfHeight =
+    geometry.slashHeight / 2;
+
+  const halfLean =
+    geometry.slashLean / 2;
+
+  return `
+    <g
+      class="section-mark-symbol"
+      pointer-events="none"
+    >
+      <!-- Primeiro risco -->
+      <line
+        class="section-mark-slash section-mark-slash-left"
+        x1="${leftX - halfLean}"
+        y1="${halfHeight}"
+        x2="${leftX + halfLean}"
+        y2="${-halfHeight}"
+        stroke="${slashColor}"
+        stroke-width="${geometry.strokeWidth}"
+        stroke-linecap="round"
+      />
+
+      <!-- Segundo risco -->
+      <line
+        class="section-mark-slash section-mark-slash-right"
+        x1="${rightX - halfLean}"
+        y1="${halfHeight}"
+        x2="${rightX + halfLean}"
+        y2="${-halfHeight}"
+        stroke="${slashColor}"
+        stroke-width="${geometry.strokeWidth}"
+        stroke-linecap="round"
+      />
+    </g>
+  `;
+}
+
+
+/* ===========================================================
+   7. INTEGRAR AO shape()
+
+   Todo o restante continua usando a versão anterior.
+   =========================================================== */
+
+const shapeBeforeSectionMark =
+  shape;
+
+shape = function (node) {
+  if (sectionMarkIs(node)) {
+    return drawSectionMark(node);
+  }
+
+  return shapeBeforeSectionMark(
+    node
+  );
+};
+
+
+/* ===========================================================
+   8. AREA DE CLIQUE
+
+   A área é maior que os riscos para facilitar seleção e menu.
+   =========================================================== */
+
+const boxBeforeSectionMark =
+  box;
+
+box = function (node) {
+  if (sectionMarkIs(node)) {
+    return {
+      ...SECTION_MARK_GEOMETRY
+        .hitbox
+    };
+  }
+
+  return boxBeforeSectionMark(
+    node
+  );
+};
+
+
+/* ===========================================================
+   9. CAIXA DE SELECAO
+   =========================================================== */
+
+if (
+  typeof selBox === 'function'
+) {
+  const selBoxBeforeSectionMark =
+    selBox;
+
+  selBox = function (node) {
+    if (sectionMarkIs(node)) {
+      return {
+        ...SECTION_MARK_GEOMETRY
+          .selection
+      };
+    }
+
+    return selBoxBeforeSectionMark(
+      node
+    );
+  };
+}
+
+
+/* ===========================================================
+   10. OCULTAR NOME E MEDICOES
+
+   A indicação fica apenas com os dois riscos.
+   =========================================================== */
+
+const drawLabelBeforeSectionMark =
+  drawLabel;
+
+drawLabel = function (node) {
+  if (sectionMarkIs(node)) {
+    return '';
+  }
+
+  return drawLabelBeforeSectionMark(
+    node
+  );
+};
+
+
+const drawMeasurementsBeforeSectionMark =
+  drawMeasurements;
+
+drawMeasurements = function (node) {
+  if (sectionMarkIs(node)) {
+    return '';
+  }
+
+  return drawMeasurementsBeforeSectionMark(
+    node
+  );
+};
+
+
+/* ===========================================================
+   11. IMPEDIR PORTA GENERICA NO MODO EDICAO
+   =========================================================== */
+
+const drawPortBeforeSectionMark =
+  drawPort;
+
+drawPort = function (node) {
+  if (sectionMarkIs(node)) {
+    return '';
+  }
+
+  return drawPortBeforeSectionMark(
+    node
+  );
+};
+
+
+/* ===========================================================
+   12. NORMALIZAR ANGULO
+   =========================================================== */
+
+function sectionMarkNormalizeAngle(
+  angle
+) {
+  const numeric =
+    Number(angle);
+
+  if (!Number.isFinite(numeric)) {
+    return 0;
+  }
+
+  return (
+    (
+      numeric %
+      360
+    ) +
+    360
+  ) %
+  360;
+}
+
+
+/* ===========================================================
+   13. PONTO EXTERNO DE UM LINK
+
+   Considera o primeiro trecho diretamente ligado ao símbolo.
+   =========================================================== */
+
+function sectionMarkExternalPoint(
+  node,
+  link
+) {
+  if (
+    !sectionMarkIs(node) ||
+    !link
+  ) {
+    return null;
+  }
+
+  const points =
+    Array.isArray(link.points)
+      ? link.points
+      : [];
+
+  if (link.a === node.id) {
+    if (points.length) {
+      return {
+        x:
+          Number(points[0].x),
+
+        y:
+          Number(points[0].y)
+      };
+    }
+
+    const other =
+      byId(link.b);
+
+    return other
+      ? {
+          x:
+            Number(other.x),
+
+          y:
+            Number(other.y)
+        }
+      : null;
+  }
+
+  if (link.b === node.id) {
+    if (points.length) {
+      const last =
+        points[
+          points.length - 1
+        ];
+
+      return {
+        x:
+          Number(last.x),
+
+        y:
+          Number(last.y)
+      };
+    }
+
+    const other =
+      byId(link.a);
+
+    return other
+      ? {
+          x:
+            Number(other.x),
+
+          y:
+            Number(other.y)
+        }
+      : null;
+  }
+
+  return null;
+}
+
+
+/* ===========================================================
+   14. CALCULAR ANGULO DA CONEXAO
+
+   A geometria-base da indicação é horizontal.
+
+   Portanto:
+   - direita/esquerda: 0° ou 180°;
+   - vertical: 90°;
+   - diagonal: ângulo correspondente.
+   =========================================================== */
+
+function sectionMarkAngleFromVector(
+  dx,
+  dy
+) {
+  if (
+    Math.hypot(dx, dy) <
+    0.001
+  ) {
+    return null;
+  }
+
+  const angle =
+    Math.atan2(
+      Number(dy),
+      Number(dx)
+    ) *
+    180 /
+    Math.PI;
+
+  /*
+   * A indicação é simétrica no eixo.
+   * 0° e 180° são equivalentes.
+   */
+  const normalized =
+    sectionMarkNormalizeAngle(
+      angle
+    );
+
+  return (
+    normalized >= 180
+      ? normalized - 180
+      : normalized
+  );
+}
+
+
+/* ===========================================================
+   15. CALCULAR GIRO AUTOMATICO
+
+   Com duas conexões, usa o eixo entre os dois lados.
+   Com uma conexão, usa o primeiro trecho disponível.
+   =========================================================== */
+
+function sectionMarkCalculateRotation(
+  node
+) {
+  if (!sectionMarkIs(node)) {
+    return null;
+  }
+
+  const vectors =
+    sectionMarkConnectedLinks(node)
+      .map(
+        function (link) {
+          const point =
+            sectionMarkExternalPoint(
+              node,
+              link
+            );
+
+          if (!point) {
+            return null;
+          }
+
+          const dx =
+            Number(point.x) -
+            Number(node.x);
+
+          const dy =
+            Number(point.y) -
+            Number(node.y);
+
+          const length =
+            Math.hypot(dx, dy);
+
+          if (length < 0.001) {
+            return null;
+          }
+
+          return {
+            dx,
+            dy,
+            length,
+
+            angle:
+              sectionMarkAngleFromVector(
+                dx,
+                dy
+              )
+          };
+        }
+      )
+      .filter(Boolean);
+
+  if (!vectors.length) {
+    return null;
+  }
+
+  /*
+   * Uma conexão.
+   */
+  if (vectors.length === 1) {
+    return vectors[0].angle;
+  }
+
+  /*
+   * Soma vetores como eixo, considerando valores absolutos.
+   *
+   * Para lados opostos:
+   * esquerda + direita = horizontal;
+   * cima + baixo = vertical.
+   */
+  const horizontal =
+    vectors.reduce(
+      function (total, vector) {
+        return (
+          total +
+          Math.abs(vector.dx)
+        );
+      },
+      0
+    );
+
+  const vertical =
+    vectors.reduce(
+      function (total, vector) {
+        return (
+          total +
+          Math.abs(vector.dy)
+        );
+      },
+      0
+    );
+
+  /*
+   * Quando a diferença é pequena, calcula diagonal pelo vetor
+   * mais longo.
+   */
+  if (
+    Math.abs(
+      horizontal -
+      vertical
+    ) <
+    Math.max(
+      horizontal,
+      vertical
+    ) *
+    0.20
+  ) {
+    const longest =
+      [...vectors]
+        .sort(
+          function (first, second) {
+            return (
+              second.length -
+              first.length
+            );
+          }
+        )[0];
+
+    return longest.angle;
+  }
+
+  return (
+    horizontal >= vertical
+      ? 0
+      : 90
+  );
+}
+
+
+/* ===========================================================
+   16. APLICAR GIRO AUTOMATICO
+   =========================================================== */
+
+function sectionMarkApplyRotation(
+  node,
+  redraw = true
+) {
+  if (!sectionMarkIs(node)) {
+    return false;
+  }
+
+  const angle =
+    sectionMarkCalculateRotation(
+      node
+    );
+
+  if (angle === null) {
+    return false;
+  }
+
+  node.rot =
+    sectionMarkNormalizeAngle(
+      angle
+    );
+
+  if (redraw) {
+    draw();
+  }
+
+  return true;
+}
+
+
+/* ===========================================================
+   17. PONTOS GLOBAIS DOS TERMINAIS
+
+   A geometria-base possui:
+   - terminal A à esquerda;
+   - terminal B à direita.
+
+   Os pontos acompanham node.rot.
+   =========================================================== */
+
+function sectionMarkWorldTerminals(
+  node
+) {
+  if (!sectionMarkIs(node)) {
+    return null;
+  }
+
+  const distance =
+    SECTION_MARK_GEOMETRY
+      .terminalDistance;
+
+  const angle =
+    sectionMarkNormalizeAngle(
+      node.rot
+    ) *
+    Math.PI /
+    180;
+
+  const cos =
+    Math.cos(angle);
+
+  const sin =
+    Math.sin(angle);
+
+  return {
+    A: {
+      x:
+        Number(node.x) -
+        distance * cos,
+
+      y:
+        Number(node.y) -
+        distance * sin
+    },
+
+    B: {
+      x:
+        Number(node.x) +
+        distance * cos,
+
+      y:
+        Number(node.y) +
+        distance * sin
+    }
+  };
+}
+
+
+/* ===========================================================
+   18. ESCOLHER TERMINAL DE UM LINK
+
+   Cada lado da conexão escolhe o terminal mais próximo.
+
+   Isso impede que os dois links usem o mesmo ponto central.
+   =========================================================== */
+
+function sectionMarkEndpointForLink(
+  node,
+  link
+) {
+  if (
+    !sectionMarkIs(node) ||
+    !link
+  ) {
+    return null;
+  }
+
+  const terminals =
+    sectionMarkWorldTerminals(
+      node
+    );
+
+  const target =
+    sectionMarkExternalPoint(
+      node,
+      link
+    );
+
+  if (
+    !terminals ||
+    !target
+  ) {
+    return null;
+  }
+
+  const distanceA =
+    Math.hypot(
+      Number(target.x) -
+        terminals.A.x,
+
+      Number(target.y) -
+        terminals.A.y
+    );
+
+  const distanceB =
+    Math.hypot(
+      Number(target.x) -
+        terminals.B.x,
+
+      Number(target.y) -
+        terminals.B.y
+    );
+
+  return (
+    distanceA <= distanceB
+      ? terminals.A
+      : terminals.B
+  );
+}
+
+
+/* ===========================================================
+   19. ANCORAGEM GENERICA
+
+   Usada por versões do drawLinks que chamam anchor().
+   =========================================================== */
+
+const anchorBeforeSectionMark =
+  anchor;
+
+anchor = function (
+  node,
+  otherNode
+) {
+  if (
+    sectionMarkIs(node) &&
+    otherNode
+  ) {
+    const terminals =
+      sectionMarkWorldTerminals(
+        node
+      );
+
+    if (terminals) {
+      const distanceA =
+        Math.hypot(
+          Number(otherNode.x) -
+            terminals.A.x,
+
+          Number(otherNode.y) -
+            terminals.A.y
+        );
+
+      const distanceB =
+        Math.hypot(
+          Number(otherNode.x) -
+            terminals.B.x,
+
+          Number(otherNode.y) -
+            terminals.B.y
+        );
+
+      return (
+        distanceA <= distanceB
+          ? terminals.A
+          : terminals.B
+      );
+    }
+  }
+
+  return anchorBeforeSectionMark(
+    node,
+    otherNode
+  );
+};
+
+
+/* ===========================================================
+   20. ANCORAGEM TERMINALIZADA
+
+   A versão atual de drawLinks pode usar
+   trafoBlock4LinkEndpoint().
+   =========================================================== */
+
+if (
+  typeof trafoBlock4LinkEndpoint ===
+    'function'
+) {
+  const trafoBlock4LinkEndpointBeforeSectionMark =
+    trafoBlock4LinkEndpoint;
+
+  trafoBlock4LinkEndpoint =
+  function (
+    link,
+    side,
+    otherNode
+  ) {
+    if (!link) {
+      return null;
+    }
+
+    const nodeId =
+      side === 'a'
+        ? link.a
+        : link.b;
+
+    const node =
+      byId(nodeId);
+
+    if (sectionMarkIs(node)) {
+      const endpoint =
+        sectionMarkEndpointForLink(
+          node,
+          link
+        );
+
+      if (endpoint) {
+        return endpoint;
+      }
+    }
+
+    return trafoBlock4LinkEndpointBeforeSectionMark(
+      link,
+      side,
+      otherNode
+    );
+  };
+}
+
+
+/* ===========================================================
+   21. FALLBACK linkEndpointPosition
+   =========================================================== */
+
+if (
+  typeof linkEndpointPosition ===
+    'function'
+) {
+  const linkEndpointPositionBeforeSectionMark =
+    linkEndpointPosition;
+
+  linkEndpointPosition =
+  function (
+    link,
+    side,
+    otherNode
+  ) {
+    if (!link) {
+      return null;
+    }
+
+    const nodeId =
+      side === 'a'
+        ? link.a
+        : link.b;
+
+    const node =
+      byId(nodeId);
+
+    if (sectionMarkIs(node)) {
+      const endpoint =
+        sectionMarkEndpointForLink(
+          node,
+          link
+        );
+
+      if (endpoint) {
+        return endpoint;
+      }
+    }
+
+    return linkEndpointPositionBeforeSectionMark(
+      link,
+      side,
+      otherNode
+    );
+  };
+}
+
+
+/* ===========================================================
+   22. CRIAR O ELEMENTO SOBRE UMA CONEXAO
+
+   Utiliza insertOnLinkAt() para:
+   - encontrar o ponto clicado;
+   - dividir a conexão;
+   - preservar o histórico;
+   - selecionar o novo elemento.
+
+   Depois:
+   - copia a cor original;
+   - aplica o giro automático.
+   =========================================================== */
+
+function insertSectionMarkOnLink(
+  linkIndex,
+  worldPoint
+) {
+  const originalLink =
+    S.links[
+      linkIndex
+    ];
+
+  if (!originalLink) {
+    return null;
+  }
+
+  const originalColor =
+    originalLink.color ??
+    null;
+
+  const originalData =
+    typeof splitLinkPreservedData ===
+      'function'
+      ? splitLinkPreservedData(
+          originalLink
+        )
+      : {
+          color:
+            originalColor
+        };
+
+  const node =
+    insertOnLinkAt(
+      linkIndex,
+      'sectionMark',
+      worldPoint
+    );
+
+  if (!node) {
+    return null;
+  }
+
+  node.passive =
+    true;
+
+  node.sectionIndicator =
+    true;
+
+  node.showLabel =
+    false;
+
+  node.name =
+    '';
+
+  if (
+    originalColor !== null &&
+    originalColor !== undefined
+  ) {
+    node.sectionColor =
+      originalColor;
+  }
+
+  /*
+   * Reaplica os metadados aos dois links ligados ao símbolo.
+   * Isso protege a função mesmo se splitLinkAt() ainda estiver
+   * na versão antiga.
+   */
+  sectionMarkConnectedLinks(node)
+    .forEach(
+      function (link) {
+        Object.keys(
+          originalData
+        ).forEach(
+          function (field) {
+            link[field] =
+              typeof splitLinkCloneValue ===
+                'function'
+                ? splitLinkCloneValue(
+                    originalData[field]
+                  )
+                : originalData[field];
+          }
+        );
+
+        if (
+          originalColor !== null &&
+          originalColor !== undefined
+        ) {
+          link.color =
+            originalColor;
+        }
+      }
+    );
+
+  sectionMarkApplyRotation(
+    node,
+    false
+  );
+
+  draw();
+
+  return node;
+}
+
+
+/* ===========================================================
+   23. INJETAR OPCAO NO MENU DA CONEXAO
+
+   linkMenu() chama showCtx() de forma síncrona.
+   O wrapper registra o contexto apenas durante essa chamada.
+   =========================================================== */
+
+let SECTION_MARK_LINK_CONTEXT =
+  null;
+
+
+const linkMenuBeforeSectionMark =
+  linkMenu;
+
+linkMenu = function (
+  linkIndex,
+  x,
+  y
+) {
+  SECTION_MARK_LINK_CONTEXT = {
+    linkIndex,
+
+    x,
+
+    y,
+
+    worldPoint:
+      typeof screenToWorld ===
+        'function'
+        ? screenToWorld(x, y)
+        : {
+            x,
+            y
+          }
+  };
+
+  const result =
+    linkMenuBeforeSectionMark(
+      linkIndex,
+      x,
+      y
+    );
+
+  SECTION_MARK_LINK_CONTEXT =
+    null;
+
+  return result;
+};
+
+
+/* ===========================================================
+   24. COMPLEMENTAR showCtx()
+
+   Insere a opção depois de "Adicionar Ponto de Conexão".
+   =========================================================== */
+
+const showCtxBeforeSectionMark =
+  showCtx;
+
+showCtx = function (
+  x,
+  y,
+  title,
+  items
+) {
+  let finalItems =
+    Array.isArray(items)
+      ? [...items]
+      : items;
+
+  const context =
+    SECTION_MARK_LINK_CONTEXT;
+
+  if (
+    context &&
+    mode === 'edit' &&
+    Array.isArray(finalItems)
+  ) {
+    const exists =
+      finalItems.some(
+        function (item) {
+          if (!Array.isArray(item)) {
+            return false;
+          }
+
+          const text =
+            String(item[0] || '')
+              .normalize('NFD')
+              .replace(
+                /[\u0300-\u036f]/g,
+                ''
+              )
+              .toLowerCase();
+
+          return text.includes(
+            'indicacao de seccionamento'
+          );
+        }
+      );
+
+    if (!exists) {
+      const pointIndex =
+        finalItems.findIndex(
+          function (item) {
+            if (!Array.isArray(item)) {
+              return false;
+            }
+
+            const text =
+              String(item[0] || '')
+                .normalize('NFD')
+                .replace(
+                  /[\u0300-\u036f]/g,
+                  ''
+                )
+                .toLowerCase();
+
+            return text.includes(
+              'ponto de conexao'
+            );
+          }
+        );
+
+      const insertIndex =
+        pointIndex >= 0
+          ? pointIndex + 1
+          : 0;
+
+      finalItems.splice(
+        insertIndex,
+        0,
+        [
+          '⌁ Inserir indicação de seccionamento aqui',
+
+          function () {
+            insertSectionMarkOnLink(
+              context.linkIndex,
+              context.worldPoint
+            );
+          }
+        ]
+      );
+    }
+  }
+
+  return showCtxBeforeSectionMark(
+    x,
+    y,
+    title,
+    finalItems
+  );
+};
+
+
+/* ===========================================================
+   25. MENU ESPECIFICO DO ELEMENTO
+
+   O elemento não possui:
+   - editar parâmetros elétricos;
+   - abrir;
+   - fechar;
+   - ligar a;
+   - etiqueta operativa.
+
+   Ele possui:
+   - giro automático;
+   - duplicar;
+   - excluir.
+   =========================================================== */
+
+const equipmentMenuBeforeSectionMark =
+  equipmentMenu;
+
+equipmentMenu = function (
+  node,
+  x,
+  y
+) {
+  if (
+    !sectionMarkIs(node)
+  ) {
+    return equipmentMenuBeforeSectionMark(
+      node,
+      x,
+      y
+    );
+  }
+
+  showCtx(
+    x,
+    y,
+    'Indicação de Seccionamento',
+    [
+      [
+        '↻ Giro automático',
+
+        function () {
+          if (
+            typeof push === 'function'
+          ) {
+            push();
+          }
+
+          sectionMarkApplyRotation(
+            node,
+            true
+          );
+        }
+      ],
+
+      [
+        '↻ Girar 45°',
+
+        function () {
+          if (
+            typeof push === 'function'
+          ) {
+            push();
+          }
+
+          node.rot =
+            sectionMarkNormalizeAngle(
+              Number(node.rot) +
+              45
+            );
+
+          draw();
+        }
+      ],
+
+      null,
+
+      [
+        '📌 Duplicar',
+
+        function () {
+          if (
+            typeof dupNode ===
+              'function'
+          ) {
+            dupNode(node);
+          }
+        }
+      ],
+
+      [
+        '🗑 Excluir',
+
+        function () {
+          if (
+            SETTINGS?.confirmDelete &&
+            !confirm(
+              SYSTEM_MESSAGES
+                ?.deleteConfirm ||
+              'Excluir o elemento?'
+            )
+          ) {
+            return;
+          }
+
+          delNode(node.id);
+        },
+
+        true
+      ]
+    ]
+  );
+};
+
+
+/* ===========================================================
+   26. IMPEDIR COMANDO OPERATIVO
+   =========================================================== */
+
+if (
+  typeof isSwitchable ===
+    'function'
+) {
+  const isSwitchableBeforeSectionMark =
+    isSwitchable;
+
+  isSwitchable = function (type) {
+    if (type === 'sectionMark') {
+      return false;
+    }
+
+    return isSwitchableBeforeSectionMark(
+      type
+    );
+  };
+}
+
+
+/* ===========================================================
+   27. CONTINUIDADE ELETRICA
+
+   A indicação é passiva. Se alguma rotina consultar o estado
+   closed, o valor deve ser sempre verdadeiro sem criar comando.
+   =========================================================== */
+
+function sectionMarkIsElectricallyContinuous(
+  node
+) {
+  return sectionMarkIs(node);
+}
+
+
+/* ===========================================================
+   28. DUPLICACAO
+
+   Uma indicação duplicada manualmente não terá links até ser
+   conectada. O nome continua vazio.
+   =========================================================== */
+
+if (
+  typeof dupNode === 'function'
+) {
+  const dupNodeBeforeSectionMark =
+    dupNode;
+
+  dupNode = function (node) {
+    const existingIds =
+      new Set(
+        S.nodes.map(
+          function (item) {
+            return item.id;
+          }
+        )
+      );
+
+    const result =
+      dupNodeBeforeSectionMark(
+        node
+      );
+
+    if (sectionMarkIs(node)) {
+      S.nodes
+        .filter(
+          function (item) {
+            return (
+              !existingIds.has(
+                item.id
+              )
+            );
+          }
+        )
+        .forEach(
+          function (item) {
+            item.name = '';
+
+            item.passive = true;
+
+            item.sectionIndicator =
+              true;
+
+            item.showLabel =
+              false;
+          }
+        );
+
+      draw();
+    }
+
+    return result;
+  };
+}
+
+
+/* ===========================================================
+   29. INSPECIONAR ELEMENTO
+
+   Use:
+
+   sectionMarkInspect(idDaIndicacao)
+   =========================================================== */
+
+function sectionMarkInspect(
+  nodeId
+) {
+  const node =
+    byId(nodeId);
+
+  if (!sectionMarkIs(node)) {
+    return null;
+  }
+
+  const terminals =
+    sectionMarkWorldTerminals(
+      node
+    );
+
+  const links =
+    sectionMarkConnectedLinks(
+      node
+    );
+
+  const result = {
+    id:
+      node.id,
+
+    type:
+      node.type,
+
+    rotation:
+      Number(node.rot) || 0,
+
+    calculatedRotation:
+      sectionMarkCalculateRotation(
+        node
+      ),
+
+    electricalContinuity:
+      true,
+
+    commandable:
+      false,
+
+    color:
+      sectionMarkConnectionColor(
+        node
+      ),
+
+    slashColor:
+      sectionMarkSlashColor(
+        node
+      ),
+
+    terminals,
+
+    links:
+      links.map(
+        function (link) {
+          const endpoint =
+            sectionMarkEndpointForLink(
+              node,
+              link
+            );
+
+          return {
+            a:
+              link.a,
+
+            b:
+              link.b,
+
+            color:
+              link.color ||
+              'var(--diagramLine)',
+
+            endpointX:
+              endpoint?.x ??
+              null,
+
+            endpointY:
+              endpoint?.y ??
+              null
+          };
+        }
+      )
+  };
+
+  console.log(
+    '[SECTION MARK]',
+    result
+  );
+
+  console.table(
+    result.links
+  );
+
+  return result;
+}
+
+
+/* ===========================================================
+   30. VALIDAR TODAS AS INDICACOES
+   =========================================================== */
+
+function sectionMarkValidateAll() {
+  const rows =
+    (
+      S?.nodes ||
+      []
+    )
+      .filter(
+        sectionMarkIs
+      )
+      .map(
+        function (node) {
+          const links =
+            sectionMarkConnectedLinks(
+              node
+            );
+
+          const colors =
+            links.map(
+              function (link) {
+                return (
+                  link.color ||
+                  'var(--diagramLine)'
+                );
+              }
+            );
+
+          const sameColor =
+            colors.length <= 1 ||
+            colors.every(
+              function (color) {
+                return (
+                  color ===
+                  colors[0]
+                );
+              }
+            );
+
+          return {
+            id:
+              node.id,
+
+            rotation:
+              Number(node.rot) || 0,
+
+            links:
+              links.length,
+
+            twoLinks:
+              links.length === 2,
+
+            sameColor,
+
+            color:
+              sameColor
+                ? colors[0] ||
+                  null
+                : null,
+
+            valid:
+              links.length === 2 &&
+              sameColor
+          };
+        }
+      );
+
+  console.table(rows);
+
+  return rows;
+}
+
+
+/* ===========================================================
+   31. AUTOTESTE
+
+   Não altera o diagrama.
+   =========================================================== */
+
+function sectionMarkSelfTest() {
+  const horizontalNode = {
+    id:
+      'section-test',
+
+    type:
+      'sectionMark',
+
+    x:
+      100,
+
+    y:
+      100,
+
+    rot:
+      0
+  };
+
+  const horizontalTerminals =
+    sectionMarkWorldTerminals(
+      horizontalNode
+    );
+
+  const horizontalCorrect =
+    horizontalTerminals.A.x ===
+      (
+        100 -
+        SECTION_MARK_GEOMETRY
+          .terminalDistance
+      ) &&
+    horizontalTerminals.B.x ===
+      (
+        100 +
+        SECTION_MARK_GEOMETRY
+          .terminalDistance
+      ) &&
+    Math.abs(
+      horizontalTerminals.A.y -
+      100
+    ) < 0.001 &&
+    Math.abs(
+      horizontalTerminals.B.y -
+      100
+    ) < 0.001;
+
+  horizontalNode.rot = 90;
+
+  const verticalTerminals =
+    sectionMarkWorldTerminals(
+      horizontalNode
+    );
+
+  const verticalCorrect =
+    Math.abs(
+      verticalTerminals.A.x -
+      100
+    ) < 0.001 &&
+    Math.abs(
+      verticalTerminals.B.x -
+      100
+    ) < 0.001 &&
+    Math.abs(
+      verticalTerminals.A.y -
+      (
+        100 -
+        SECTION_MARK_GEOMETRY
+          .terminalDistance
+      )
+    ) < 0.001 &&
+    Math.abs(
+      verticalTerminals.B.y -
+      (
+        100 +
+        SECTION_MARK_GEOMETRY
+          .terminalDistance
+      )
+    ) < 0.001;
+
+  const result = {
+    passed:
+      horizontalCorrect &&
+      verticalCorrect,
+
+    horizontalCorrect,
+
+    verticalCorrect,
+
+    horizontalTerminals,
+
+    verticalTerminals
+  };
+
+  console.log(
+    '[SECTION MARK TEST]',
+    result
+  );
+
+  return result;
+}
+
+
+/* ===========================================================
+   32. ESTILOS
+   =========================================================== */
+
+function sectionMarkInstallStyles() {
+  const existing =
+    document.getElementById(
+      'sectionMarkStyles'
+    );
+
+  if (existing) {
+    existing.remove();
+  }
+
+  const style =
+    document.createElement(
+      'style'
+    );
+
+  style.id =
+    'sectionMarkStyles';
+
+  style.textContent = `
+    #viewport
+      .section-mark-symbol {
+      pointer-events: none;
+    }
+
+    #viewport
+      .section-mark-slash {
+      fill: none;
+      pointer-events: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter:
+        drop-shadow(
+          0 0 1px
+          rgba(0,0,0,.8)
+        );
+    }
+  `;
+
+  document.head.appendChild(
+    style
+  );
+}
+
+
+/* ===========================================================
+   33. NORMALIZAR ELEMENTOS EXISTENTES
+
+   Útil ao abrir um arquivo que já contenha sectionMark.
+   =========================================================== */
+
+function sectionMarkNormalizeAll() {
+  (
+    S?.nodes ||
+    []
+  )
+    .filter(
+      sectionMarkIs
+    )
+    .forEach(
+      function (node) {
+        node.name =
+          '';
+
+        node.passive =
+          true;
+
+        node.sectionIndicator =
+          true;
+
+        node.showLabel =
+          false;
+
+        delete node.closed;
+
+        if (
+          !Number.isFinite(
+            Number(node.rot)
+          )
+        ) {
+          node.rot = 0;
+        }
+      }
+    );
+}
+
+
+/* ===========================================================
+   34. INICIALIZACAO
+   =========================================================== */
+
+function initializeSectionMark() {
+  sectionMarkInstallStyles();
+
+  sectionMarkNormalizeAll();
+
+  draw();
+}
+
+
+if (
+  document.readyState === 'loading'
+) {
+  document.addEventListener(
+    'DOMContentLoaded',
+    initializeSectionMark,
+    {
+      once: true
+    }
+  );
+} else {
+  initializeSectionMark();
+}
+
+/* ===========================================================
+   SECCIONAMENTO ELÉTRICO
+   INDICAÇÃO PASSIVA E DIVISÃO DE BARRA
+
+   SUBSTITUI INTEGRALMENTE:
+   - Bloco anterior "INDICAÇÃO DE SECCIONAMENTO".
+
+   IMPLEMENTA:
+   1. Indicação de seccionamento em conexão.
+   2. Interrupção elétrica real no local.
+   3. Divisão de barra com indicação de seccionamento.
+   4. Divisão de barra com chave seccionadora.
+   5. Redistribuição automática das conexões da barra.
+   6. Preservação de cores e metadados dos links.
+   7. Giro automático do símbolo.
+   8. Dois terminais reais, sem linha no centro.
+
+   IMPORTANTE:
+   - Remova o bloco antigo antes de inserir este.
+   - Cole somente uma vez.
+   =========================================================== */
+
+
+/* ===========================================================
+   1. REGISTRO DO NOVO TIPO
+   =========================================================== */
+
+TYPES.sectionMark =
+  'Indicação de Seccionamento';
+
+
+if (
+  typeof PREFIX !== 'undefined'
+) {
+  PREFIX.sectionMark =
+    'IS';
+}
+
+
+if (
+  typeof ICONS !== 'undefined'
+) {
+  ICONS.sectionMark =
+    '⌁';
+}
+
+
+DEFAULTS.sectionMark = {
+  name:
+    '',
+
+  rot:
+    0,
+
+  kv:
+    0,
+
+  meas:
+    [],
+
+  passive:
+    true,
+
+  sectionIndicator:
+    true,
+
+  showLabel:
+    false
+};
+
+
+/* ===========================================================
+   2. CONFIGURAÇÕES GEOMÉTRICAS
+   =========================================================== */
+
+const SECTIONING_SETTINGS = {
+  mark: {
+    /*
+     * Distância entre o centro e cada terminal.
+     */
+    terminalDistance:
+      18,
+
+    slashOffset:
+      5,
+
+    slashHeight:
+      18,
+
+    slashLean:
+      7,
+
+    strokeWidth:
+      2.5,
+
+    slashColor:
+      '#ffffff',
+
+    hitbox: {
+      x:
+        -25,
+
+      y:
+        -17,
+
+      w:
+        50,
+
+      h:
+        34
+    }
+  },
+
+  bus: {
+    /*
+     * Espaço reservado entre as duas barras.
+     */
+    markGap:
+      42,
+
+    /*
+     * Espaço para uma seccionadora entre duas barras.
+     */
+    switchGap:
+      52,
+
+    /*
+     * Menor comprimento permitido para cada trecho.
+     */
+    minimumSegmentLength:
+      30,
+
+    /*
+     * Distância entre a extremidade da barra e o equipamento
+     * central.
+     */
+    connectionOffset:
+      2
+  }
+};
+
+
+/* ===========================================================
+   3. IDENTIFICAR INDICAÇÃO
+   =========================================================== */
+
+function sectioningIsMark(node) {
+  return Boolean(
+    node &&
+    node.type === 'sectionMark'
+  );
+}
+
+
+/* ===========================================================
+   4. CONTINUIDADE ELÉTRICA
+
+   A indicação nunca conduz.
+
+   O motor elétrico atual consulta conducts(node) durante a
+   propagação. Portanto, sectionMark interrompe definitivamente
+   a tensão entre seus dois lados.
+   =========================================================== */
+
+const conductsBeforeSectioning =
+  conducts;
+
+
+conducts = function (node) {
+  if (
+    sectioningIsMark(node)
+  ) {
+    return false;
+  }
+
+  return conductsBeforeSectioning(
+    node
+  );
+};
+
+
+/* ===========================================================
+   5. NÃO É EQUIPAMENTO COMANDÁVEL
+   =========================================================== */
+
+const isSwitchableBeforeSectioning =
+  isSwitchable;
+
+
+isSwitchable = function (type) {
+  if (type === 'sectionMark') {
+    return false;
+  }
+
+  return isSwitchableBeforeSectioning(
+    type
+  );
+};
+
+
+/* ===========================================================
+   6. NÃO É UM EQUIPAMENTO CONDUTOR GENÉRICO
+   =========================================================== */
+
+if (
+  typeof isConnectable === 'function'
+) {
+  const isConnectableBeforeSectioning =
+    isConnectable;
+
+  isConnectable = function (type) {
+    if (type === 'sectionMark') {
+      return false;
+    }
+
+    return isConnectableBeforeSectioning(
+      type
+    );
+  };
+}
+
+
+/* ===========================================================
+   7. CLONAR METADADOS DO LINK
+   =========================================================== */
+
+function sectioningClone(value) {
+  if (
+    value === null ||
+    value === undefined
+  ) {
+    return value;
+  }
+
+  if (
+    typeof value !== 'object'
+  ) {
+    return value;
+  }
+
+  if (
+    typeof clone === 'function'
+  ) {
+    try {
+      return clone(value);
+    } catch (error) {}
+  }
+
+  try {
+    return JSON.parse(
+      JSON.stringify(value)
+    );
+  } catch (error) {
+    return value;
+  }
+}
+
+
+/* ===========================================================
+   8. EXTRAIR DADOS VISUAIS DO LINK
+   =========================================================== */
+
+function sectioningLinkMetadata(link) {
+  if (!link) {
+    return {};
+  }
+
+  const structuralFields =
+    new Set([
+      'a',
+      'b',
+      'aPort',
+      'bPort',
+      'points'
+    ]);
+
+  const metadata = {};
+
+  Object.keys(link)
+    .forEach(
+      function (property) {
+        if (
+          structuralFields.has(
+            property
+          )
+        ) {
+          return;
+        }
+
+        metadata[property] =
+          sectioningClone(
+            link[property]
+          );
+      }
+    );
+
+  return metadata;
+}
+
+
+/* ===========================================================
+   9. LINKS DA INDICAÇÃO
+   =========================================================== */
+
+function sectioningMarkLinks(node) {
+  if (
+    !sectioningIsMark(node)
+  ) {
+    return [];
+  }
+
+  return S.links.filter(
+    function (link) {
+      return (
+        link.a === node.id ||
+        link.b === node.id
+      );
+    }
+  );
+}
+
+
+/* ===========================================================
+   10. COR DO SÍMBOLO
+   =========================================================== */
+
+function sectioningMarkColor(node) {
+  if (
+    typeof node?.slashColor ===
+      'string' &&
+    node.slashColor.trim()
+  ) {
+    return node.slashColor;
+  }
+
+  return SECTIONING_SETTINGS
+    .mark
+    .slashColor;
+}
+
+
+/* ===========================================================
+   11. DESENHAR INDICAÇÃO
+
+   A geometria-base é horizontal.
+   =========================================================== */
+
+function drawSectionMark(node) {
+  const geometry =
+    SECTIONING_SETTINGS.mark;
+
+  const leftX =
+    -geometry.slashOffset;
+
+  const rightX =
+    geometry.slashOffset;
+
+  const halfHeight =
+    geometry.slashHeight / 2;
+
+  const halfLean =
+    geometry.slashLean / 2;
+
+  const color =
+    sectioningMarkColor(node);
+
+  return `
+    <g
+      class="sectioning-mark-symbol"
+      pointer-events="none"
+    >
+      <line
+        x1="${leftX - halfLean}"
+        y1="${halfHeight}"
+        x2="${leftX + halfLean}"
+        y2="${-halfHeight}"
+        stroke="${color}"
+        stroke-width="${geometry.strokeWidth}"
+        stroke-linecap="round"
+      />
+
+      <line
+        x1="${rightX - halfLean}"
+        y1="${halfHeight}"
+        x2="${rightX + halfLean}"
+        y2="${-halfHeight}"
+        stroke="${color}"
+        stroke-width="${geometry.strokeWidth}"
+        stroke-linecap="round"
+      />
+    </g>
+  `;
+}
+
+
+/* ===========================================================
+   12. INTEGRAR AO DESENHO
+   =========================================================== */
+
+const shapeBeforeSectioning =
+  shape;
+
+
+shape = function (node) {
+  if (
+    sectioningIsMark(node)
+  ) {
+    return drawSectionMark(node);
+  }
+
+  return shapeBeforeSectioning(
+    node
+  );
+};
+
+
+/* ===========================================================
+   13. ÁREA DE CLIQUE
+   =========================================================== */
+
+const boxBeforeSectioning =
+  box;
+
+
+box = function (node) {
+  if (
+    sectioningIsMark(node)
+  ) {
+    return {
+      ...SECTIONING_SETTINGS
+        .mark
+        .hitbox
+    };
+  }
+
+  return boxBeforeSectioning(
+    node
+  );
+};
+
+
+/* ===========================================================
+   14. OCULTAR NOME, MEDIÇÕES E PORTA GENÉRICA
+   =========================================================== */
+
+const drawLabelBeforeSectioning =
+  drawLabel;
+
+
+drawLabel = function (node) {
+  if (
+    sectioningIsMark(node)
+  ) {
+    return '';
+  }
+
+  return drawLabelBeforeSectioning(
+    node
+  );
+};
+
+
+const drawMeasurementsBeforeSectioning =
+  drawMeasurements;
+
+
+drawMeasurements = function (node) {
+  if (
+    sectioningIsMark(node)
+  ) {
+    return '';
+  }
+
+  return drawMeasurementsBeforeSectioning(
+    node
+  );
+};
+
+
+const drawPortBeforeSectioning =
+  drawPort;
+
+
+drawPort = function (node) {
+  if (
+    sectioningIsMark(node)
+  ) {
+    return '';
+  }
+
+  return drawPortBeforeSectioning(
+    node
+  );
+};
+
+
+/* ===========================================================
+   15. NORMALIZAR ÂNGULO
+   =========================================================== */
+
+function sectioningNormalizeAngle(angle) {
+  const numeric =
+    Number(angle);
+
+  if (!Number.isFinite(numeric)) {
+    return 0;
+  }
+
+  return (
+    (
+      numeric %
+      360
+    ) +
+    360
+  ) %
+  360;
+}
+
+
+/* ===========================================================
+   16. PONTO EXTERNO DE UM LINK
+   =========================================================== */
+
+function sectioningExternalPoint(
+  node,
+  link
+) {
+  if (
+    !node ||
+    !link
+  ) {
+    return null;
+  }
+
+  const points =
+    Array.isArray(link.points)
+      ? link.points
+      : [];
+
+  if (link.a === node.id) {
+    if (points.length) {
+      return {
+        x:
+          Number(points[0].x),
+
+        y:
+          Number(points[0].y)
+      };
+    }
+
+    const other =
+      byId(link.b);
+
+    return other
+      ? {
+          x:
+            Number(other.x),
+
+          y:
+            Number(other.y)
+        }
+      : null;
+  }
+
+  if (link.b === node.id) {
+    if (points.length) {
+      const last =
+        points[
+          points.length - 1
+        ];
+
+      return {
+        x:
+          Number(last.x),
+
+        y:
+          Number(last.y)
+      };
+    }
+
+    const other =
+      byId(link.a);
+
+    return other
+      ? {
+          x:
+            Number(other.x),
+
+          y:
+            Number(other.y)
+        }
+      : null;
+  }
+
+  return null;
+}
+
+
+/* ===========================================================
+   17. CALCULAR ROTAÇÃO PELOS LINKS
+   =========================================================== */
+
+function sectioningCalculateRotation(node) {
+  if (
+    !sectioningIsMark(node)
+  ) {
+    return null;
+  }
+
+  const vectors =
+    sectioningMarkLinks(node)
+      .map(
+        function (link) {
+          const point =
+            sectioningExternalPoint(
+              node,
+              link
+            );
+
+          if (!point) {
+            return null;
+          }
+
+          const dx =
+            Number(point.x) -
+            Number(node.x);
+
+          const dy =
+            Number(point.y) -
+            Number(node.y);
+
+          const length =
+            Math.hypot(dx, dy);
+
+          if (length < 0.001) {
+            return null;
+          }
+
+          return {
+            dx,
+            dy,
+            length
+          };
+        }
+      )
+      .filter(Boolean);
+
+  if (!vectors.length) {
+    return null;
+  }
+
+  /*
+   * Usa o vetor mais longo como referência.
+   */
+  const vector =
+    [...vectors]
+      .sort(
+        function (first, second) {
+          return (
+            second.length -
+            first.length
+          );
+        }
+      )[0];
+
+  let angle =
+    Math.atan2(
+      vector.dy,
+      vector.dx
+    ) *
+    180 /
+    Math.PI;
+
+  angle =
+    sectioningNormalizeAngle(
+      angle
+    );
+
+  /*
+   * O símbolo representa um eixo. Ângulos opostos são iguais.
+   */
+  if (angle >= 180) {
+    angle -= 180;
+  }
+
+  return angle;
+}
+
+
+/* ===========================================================
+   18. APLICAR ROTAÇÃO
+   =========================================================== */
+
+function sectioningApplyRotation(
+  node,
+  redraw = true
+) {
+  if (
+    !sectioningIsMark(node)
+  ) {
+    return false;
+  }
+
+  const angle =
+    sectioningCalculateRotation(
+      node
+    );
+
+  if (angle === null) {
+    return false;
+  }
+
+  node.rot =
+    sectioningNormalizeAngle(
+      angle
+    );
+
+  if (redraw) {
+    draw();
+  }
+
+  return true;
+}
+
+
+/* ===========================================================
+   19. TERMINAIS DO SÍMBOLO
+   =========================================================== */
+
+function sectioningWorldTerminals(node) {
+  if (
+    !sectioningIsMark(node)
+  ) {
+    return null;
+  }
+
+  const distance =
+    SECTIONING_SETTINGS
+      .mark
+      .terminalDistance;
+
+  const angle =
+    sectioningNormalizeAngle(
+      node.rot
+    ) *
+    Math.PI /
+    180;
+
+  const cos =
+    Math.cos(angle);
+
+  const sin =
+    Math.sin(angle);
+
+  return {
+    A: {
+      x:
+        Number(node.x) -
+        distance * cos,
+
+      y:
+        Number(node.y) -
+        distance * sin
+    },
+
+    B: {
+      x:
+        Number(node.x) +
+        distance * cos,
+
+      y:
+        Number(node.y) +
+        distance * sin
+    }
+  };
+}
+
+
+/* ===========================================================
+   20. ESCOLHER TERMINAL CORRETO
+   =========================================================== */
+
+function sectioningEndpointForLink(
+  node,
+  link
+) {
+  if (
+    !sectioningIsMark(node) ||
+    !link
+  ) {
+    return null;
+  }
+
+  const terminals =
+    sectioningWorldTerminals(node);
+
+  const target =
+    sectioningExternalPoint(
+      node,
+      link
+    );
+
+  if (
+    !terminals ||
+    !target
+  ) {
+    return null;
+  }
+
+  const distanceA =
+    Math.hypot(
+      target.x -
+        terminals.A.x,
+
+      target.y -
+        terminals.A.y
+    );
+
+  const distanceB =
+    Math.hypot(
+      target.x -
+        terminals.B.x,
+
+      target.y -
+        terminals.B.y
+    );
+
+  return (
+    distanceA <= distanceB
+      ? terminals.A
+      : terminals.B
+  );
+}
+
+
+/* ===========================================================
+   21. ANCORAGEM GENÉRICA
+   =========================================================== */
+
+const anchorBeforeSectioning =
+  anchor;
+
+
+anchor = function (
+  node,
+  otherNode
+) {
+  if (
+    sectioningIsMark(node) &&
+    otherNode
+  ) {
+    const terminals =
+      sectioningWorldTerminals(
+        node
+      );
+
+    const distanceA =
+      Math.hypot(
+        otherNode.x -
+          terminals.A.x,
+
+        otherNode.y -
+          terminals.A.y
+      );
+
+    const distanceB =
+      Math.hypot(
+        otherNode.x -
+          terminals.B.x,
+
+        otherNode.y -
+          terminals.B.y
+      );
+
+    return (
+      distanceA <= distanceB
+        ? terminals.A
+        : terminals.B
+    );
+  }
+
+  return anchorBeforeSectioning(
+    node,
+    otherNode
+  );
+};
+
+
+/* ===========================================================
+   22. ANCORAGEM DO DRAWLINKS TERMINALIZADO
+   =========================================================== */
+
+if (
+  typeof trafoBlock4LinkEndpoint ===
+    'function'
+) {
+  const trafoBlock4LinkEndpointBeforeSectioning =
+    trafoBlock4LinkEndpoint;
+
+  trafoBlock4LinkEndpoint =
+  function (
+    link,
+    side,
+    otherNode
+  ) {
+    if (!link) {
+      return null;
+    }
+
+    const nodeId =
+      side === 'a'
+        ? link.a
+        : link.b;
+
+    const node =
+      byId(nodeId);
+
+    if (
+      sectioningIsMark(node)
+    ) {
+      const endpoint =
+        sectioningEndpointForLink(
+          node,
+          link
+        );
+
+      if (endpoint) {
+        return endpoint;
+      }
+    }
+
+    return trafoBlock4LinkEndpointBeforeSectioning(
+      link,
+      side,
+      otherNode
+    );
+  };
+}
+
+
+/* ===========================================================
+   23. CRIAR LINK PRESERVANDO METADADOS
+   =========================================================== */
+
+function sectioningCreateLink(
+  a,
+  b,
+  metadata = {},
+  points = []
+) {
+  return {
+    ...sectioningClone(metadata),
+
+    a,
+
+    b,
+
+    points:
+      sectioningClone(
+        points
+      ) || []
+  };
+}
+
+
+/* ===========================================================
+   24. INSERIR INDICAÇÃO EM UMA CONEXÃO
+
+   Não usa splitLinkAt() para evitar depender da implementação
+   instalada anteriormente.
+   =========================================================== */
+
+function sectioningInsertOnLink(
+  linkIndex,
+  worldPoint
+) {
+  const link =
+    S.links[
+      linkIndex
+    ];
+
+  if (!link) {
+    return null;
+  }
+
+  const path =
+    linkPath(link);
+
+  if (!path) {
+    return null;
+  }
+
+  const hit =
+    nearestOnPath(
+      path,
+      worldPoint
+    );
+
+  const segmentA =
+    path[hit.i];
+
+  const segmentB =
+    path[hit.i + 1];
+
+  const point =
+    snapOnSegment(
+      hit.q,
+      segmentA,
+      segmentB
+    );
+
+  const points =
+    Array.isArray(link.points)
+      ? link.points
+      : [];
+
+  const metadata =
+    sectioningLinkMetadata(
+      link
+    );
+
+  push();
+
+  const node =
+    createNodeObject(
+      'sectionMark',
+      point.x,
+      point.y,
+      {
+        name:
+          '',
+
+        passive:
+          true,
+
+        sectionIndicator:
+          true,
+
+        showLabel:
+          false
+      }
+    );
+
+  S.nodes.push(node);
+
+  const firstLink =
+    sectioningCreateLink(
+      link.a,
+      node.id,
+      metadata,
+      points.slice(
+        0,
+        hit.i
+      )
+    );
+
+  const secondLink =
+    sectioningCreateLink(
+      node.id,
+      link.b,
+      metadata,
+      points.slice(
+        hit.i
+      )
+    );
+
+  /*
+   * Preserva portas externas.
+   */
+  if (
+    link.aPort !== undefined
+  ) {
+    firstLink.aPort =
+      link.aPort;
+  }
+
+  if (
+    link.bPort !== undefined
+  ) {
+    secondLink.bPort =
+      link.bPort;
+  }
+
+  S.links.splice(
+    linkIndex,
+    1,
+    firstLink,
+    secondLink
+  );
+
+  sectioningApplyRotation(
+    node,
+    false
+  );
+
+  sel =
+    node.id;
+
+  updateElectricalModel();
+
+  draw();
+
+  return node;
+}
+
+
+/* ===========================================================
+   25. DADOS GEOMÉTRICOS DA BARRA
+   =========================================================== */
+
+function sectioningBusGeometry(bus) {
+  if (
+    !bus ||
+    bus.type !== 'bus'
+  ) {
+    return null;
+  }
+
+  const length =
+    busLen(bus);
+
+  const horizontal =
+    Boolean(bus.hor);
+
+  return {
+    horizontal,
+
+    length,
+
+    half:
+      length / 2,
+
+    start:
+      horizontal
+        ? Number(bus.x) -
+          length / 2
+        : Number(bus.y) -
+          length / 2,
+
+    end:
+      horizontal
+        ? Number(bus.x) +
+          length / 2
+        : Number(bus.y) +
+          length / 2
+  };
+}
+
+
+/* ===========================================================
+   26. PROJETAR CLIQUE NO EIXO DA BARRA
+   =========================================================== */
+
+function sectioningBusSplitCoordinate(
+  bus,
+  worldPoint
+) {
+  const geometry =
+    sectioningBusGeometry(
+      bus
+    );
+
+  if (
+    !geometry ||
+    !worldPoint
+  ) {
+    return null;
+  }
+
+  const desired =
+    geometry.horizontal
+      ? Number(worldPoint.x)
+      : Number(worldPoint.y);
+
+  const minimum =
+    SECTIONING_SETTINGS
+      .bus
+      .minimumSegmentLength;
+
+  return Math.max(
+    geometry.start + minimum,
+
+    Math.min(
+      geometry.end - minimum,
+      desired
+    )
+  );
+}
+
+
+/* ===========================================================
+   27. PONTO DE REFERÊNCIA DE UMA CONEXÃO DA BARRA
+
+   Usado para decidir em qual trecho a conexão permanecerá.
+   =========================================================== */
+
+function sectioningBusLinkReference(
+  bus,
+  link
+) {
+  if (
+    !bus ||
+    !link
+  ) {
+    return null;
+  }
+
+  const points =
+    Array.isArray(link.points)
+      ? link.points
+      : [];
+
+  if (link.a === bus.id) {
+    if (points.length) {
+      return points[0];
+    }
+
+    return byId(link.b);
+  }
+
+  if (link.b === bus.id) {
+    if (points.length) {
+      return points[
+        points.length - 1
+      ];
+    }
+
+    return byId(link.a);
+  }
+
+  return null;
+}
+
+
+/* ===========================================================
+   28. SUBSTITUIR BARRA NA EXTREMIDADE DO LINK
+   =========================================================== */
+
+function sectioningReplaceBusInLink(
+  link,
+  oldBusId,
+  newBusId
+) {
+  if (link.a === oldBusId) {
+    link.a =
+      newBusId;
+
+    return;
+  }
+
+  if (link.b === oldBusId) {
+    link.b =
+      newBusId;
+  }
+}
+
+
+/* ===========================================================
+   29. CRIAR AS DUAS NOVAS BARRAS
+
+   Retorna:
+   - firstBus: esquerda ou superior;
+   - secondBus: direita ou inferior;
+   - centerPoint;
+   - rotation.
+   =========================================================== */
+
+function sectioningSplitBusCore(
+  bus,
+  worldPoint,
+  gap
+) {
+  const geometry =
+    sectioningBusGeometry(
+      bus
+    );
+
+  if (!geometry) {
+    return null;
+  }
+
+  const splitCoordinate =
+    sectioningBusSplitCoordinate(
+      bus,
+      worldPoint
+    );
+
+  if (splitCoordinate === null) {
+    return null;
+  }
+
+  const halfGap =
+    gap / 2;
+
+  const firstEnd =
+    splitCoordinate -
+    halfGap;
+
+  const secondStart =
+    splitCoordinate +
+    halfGap;
+
+  const firstLength =
+    firstEnd -
+    geometry.start;
+
+  const secondLength =
+    geometry.end -
+    secondStart;
+
+  const minimum =
+    SECTIONING_SETTINGS
+      .bus
+      .minimumSegmentLength;
+
+  if (
+    firstLength < minimum ||
+    secondLength < minimum
+  ) {
+    toast?.(
+      'Não há espaço suficiente para dividir a barra nesse ponto.'
+    );
+
+    return null;
+  }
+
+  const firstCenter =
+    (
+      geometry.start +
+      firstEnd
+    ) /
+    2;
+
+  const secondCenter =
+    (
+      secondStart +
+      geometry.end
+    ) /
+    2;
+
+  const commonData = {
+    kv:
+      bus.kv,
+
+    hor:
+      geometry.horizontal,
+
+    labelPos:
+      bus.labelPos,
+
+    measurePos:
+      bus.measurePos,
+
+    hideName:
+      bus.hideName,
+
+    sourceData:
+      sectioningClone(
+        bus.sourceData
+      )
+  };
+
+  const firstBus =
+    createNodeObject(
+      'bus',
+
+      geometry.horizontal
+        ? firstCenter
+        : Number(bus.x),
+
+      geometry.horizontal
+        ? Number(bus.y)
+        : firstCenter,
+
+      {
+        ...commonData,
+
+        name:
+          bus.name,
+
+        len:
+          firstLength
+      }
+    );
+
+  const secondBus =
+    createNodeObject(
+      'bus',
+
+      geometry.horizontal
+        ? secondCenter
+        : Number(bus.x),
+
+      geometry.horizontal
+        ? Number(bus.y)
+        : secondCenter,
+
+      {
+        ...commonData,
+
+        name:
+          typeof nextName ===
+            'function'
+            ? nextName(
+                'bus',
+                bus.kv
+              )
+            : (
+                bus.name +
+                '-2'
+              ),
+
+        len:
+          secondLength
+      }
+    );
+
+  return {
+    geometry,
+
+    splitCoordinate,
+
+    firstBus,
+
+    secondBus,
+
+    centerPoint: {
+      x:
+        geometry.horizontal
+          ? splitCoordinate
+          : Number(bus.x),
+
+      y:
+        geometry.horizontal
+          ? Number(bus.y)
+          : splitCoordinate
+    },
+
+    /*
+     * sectionMark e chave possuem geometria-base horizontal.
+     */
+    rotation:
+      geometry.horizontal
+        ? 0
+        : 90
+  };
+}
+
+
+/* ===========================================================
+   30. REDISTRIBUIR CONEXÕES DA BARRA
+   =========================================================== */
+
+function sectioningRedistributeBusLinks(
+  oldBus,
+  firstBus,
+  secondBus,
+  splitCoordinate,
+  horizontal
+) {
+  S.links.forEach(
+    function (link) {
+      if (
+        link.a !== oldBus.id &&
+        link.b !== oldBus.id
+      ) {
+        return;
+      }
+
+      const reference =
+        sectioningBusLinkReference(
+          oldBus,
+          link
+        );
+
+      const coordinate =
+        horizontal
+          ? Number(
+              reference?.x
+            )
+          : Number(
+              reference?.y
+            );
+
+      const targetBus =
+        Number.isFinite(
+          coordinate
+        ) &&
+        coordinate >
+          splitCoordinate
+          ? secondBus
+          : firstBus;
+
+      sectioningReplaceBusInLink(
+        link,
+        oldBus.id,
+        targetBus.id
+      );
+    }
+  );
+}
+
+
+/* ===========================================================
+   31. DIVIDIR BARRA COM INDICAÇÃO PASSIVA
+   =========================================================== */
+
+function sectioningSplitBusWithMark(
+  busId,
+  worldPoint
+) {
+  const bus =
+    byId(busId);
+
+  if (
+    !bus ||
+    bus.type !== 'bus'
+  ) {
+    return false;
+  }
+
+  const result =
+    sectioningSplitBusCore(
+      bus,
+      worldPoint,
+      SECTIONING_SETTINGS
+        .bus
+        .markGap
+    );
+
+  if (!result) {
+    return false;
+  }
+
+  push();
+
+  S.nodes.push(
+    result.firstBus,
+    result.secondBus
+  );
+
+  sectioningRedistributeBusLinks(
+    bus,
+    result.firstBus,
+    result.secondBus,
+    result.splitCoordinate,
+    result.geometry.horizontal
+  );
+
+  const mark =
+    createNodeObject(
+      'sectionMark',
+      result.centerPoint.x,
+      result.centerPoint.y,
+      {
+        name:
+          '',
+
+        rot:
+          result.rotation,
+
+        passive:
+          true,
+
+        sectionIndicator:
+          true,
+
+        showLabel:
+          false
+      }
+    );
+
+  mark.rot =
+    result.rotation;
+
+  S.nodes.push(mark);
+
+  const firstLink =
+    sectioningCreateLink(
+      result.firstBus.id,
+      mark.id
+    );
+
+  const secondLink =
+    sectioningCreateLink(
+      mark.id,
+      result.secondBus.id
+    );
+
+  S.links.push(
+    firstLink,
+    secondLink
+  );
+
+  /*
+   * Remove a barra original sem usar delNode(), pois as
+   * conexões já foram redistribuídas e o histórico já foi salvo.
+   */
+  S.nodes =
+    S.nodes.filter(
+      function (node) {
+        return (
+          node.id !== bus.id
+        );
+      }
+    );
+
+  sel =
+    mark.id;
+
+  updateElectricalModel();
+
+  draw();
+
+  toast?.(
+    'Barra dividida com indicação de seccionamento.'
+  );
+
+  return {
+    firstBus:
+      result.firstBus,
+
+    secondBus:
+      result.secondBus,
+
+    mark
+  };
+}
+
+
+/* ===========================================================
+   32. DIVIDIR BARRA COM CHAVE SECCIONADORA
+   =========================================================== */
+
+function sectioningSplitBusWithSwitch(
+  busId,
+  worldPoint
+) {
+  const bus =
+    byId(busId);
+
+  if (
+    !bus ||
+    bus.type !== 'bus'
+  ) {
+    return false;
+  }
+
+  const result =
+    sectioningSplitBusCore(
+      bus,
+      worldPoint,
+      SECTIONING_SETTINGS
+        .bus
+        .switchGap
+    );
+
+  if (!result) {
+    return false;
+  }
+
+  push();
+
+  S.nodes.push(
+    result.firstBus,
+    result.secondBus
+  );
+
+  sectioningRedistributeBusLinks(
+    bus,
+    result.firstBus,
+    result.secondBus,
+    result.splitCoordinate,
+    result.geometry.horizontal
+  );
+
+  const switchNode =
+    createNodeObject(
+      'disc',
+      result.centerPoint.x,
+      result.centerPoint.y,
+      {
+        /*
+         * Padrão seguro: chave aberta.
+         */
+        closed:
+          false,
+
+        kv:
+          bus.kv
+      }
+    );
+
+  switchNode.rot =
+    result.rotation;
+
+  S.nodes.push(
+    switchNode
+  );
+
+  S.links.push(
+    sectioningCreateLink(
+      result.firstBus.id,
+      switchNode.id
+    ),
+
+    sectioningCreateLink(
+      switchNode.id,
+      result.secondBus.id
+    )
+  );
+
+  S.nodes =
+    S.nodes.filter(
+      function (node) {
+        return (
+          node.id !== bus.id
+        );
+      }
+    );
+
+  sel =
+    switchNode.id;
+
+  updateElectricalModel();
+
+  draw();
+
+  toast?.(
+    'Barra dividida com chave seccionadora aberta.'
+  );
+
+  return {
+    firstBus:
+      result.firstBus,
+
+    secondBus:
+      result.secondBus,
+
+    switchNode
+  };
+}
+
+
+/* ===========================================================
+   33. CONTEXTO DO MENU DA CONEXÃO
+   =========================================================== */
+
+let SECTIONING_LINK_CONTEXT =
+  null;
+
+
+const linkMenuBeforeSectioning =
+  linkMenu;
+
+
+linkMenu = function (
+  linkIndex,
+  x,
+  y
+) {
+  SECTIONING_LINK_CONTEXT = {
+    linkIndex,
+
+    worldPoint:
+      typeof screenToWorld ===
+        'function'
+        ? screenToWorld(
+            x,
+            y
+          )
+        : {
+            x,
+            y
+          }
+  };
+
+  const result =
+    linkMenuBeforeSectioning(
+      linkIndex,
+      x,
+      y
+    );
+
+  SECTIONING_LINK_CONTEXT =
+    null;
+
+  return result;
+};
+
+
+/* ===========================================================
+   34. CONTEXTO DO MENU DA BARRA
+   =========================================================== */
+
+let SECTIONING_BUS_CONTEXT =
+  null;
+
+
+const equipmentMenuBeforeSectioning =
+  equipmentMenu;
+
+
+equipmentMenu = function (
+  node,
+  x,
+  y
+) {
+  if (
+    node &&
+    node.type === 'bus'
+  ) {
+    SECTIONING_BUS_CONTEXT = {
+      node,
+
+      worldPoint:
+        typeof screenToWorld ===
+          'function'
+          ? screenToWorld(
+              x,
+              y
+            )
+          : {
+              x,
+              y
+            }
+    };
+  }
+
+  if (
+    sectioningIsMark(node)
+  ) {
+    showCtx(
+      x,
+      y,
+      'Indicação de Seccionamento',
+      [
+        [
+          '↻ Giro automático',
+
+          function () {
+            push();
+
+            sectioningApplyRotation(
+              node,
+              true
+            );
+          }
+        ],
+
+        null,
+
+        [
+          '🗑 Excluir',
+
+          function () {
+            if (
+              SETTINGS?.confirmDelete &&
+              !confirm(
+                SYSTEM_MESSAGES
+                  ?.deleteConfirm ||
+                'Excluir a indicação?'
+              )
+            ) {
+              return;
+            }
+
+            delNode(node.id);
+          },
+
+          true
+        ]
+      ]
+    );
+
+    return;
+  }
+
+  const result =
+    equipmentMenuBeforeSectioning(
+      node,
+      x,
+      y
+    );
+
+  SECTIONING_BUS_CONTEXT =
+    null;
+
+  return result;
+};
+
+
+/* ===========================================================
+   35. INJETAR OPÇÕES NOS MENUS
+   =========================================================== */
+
+const showCtxBeforeSectioning =
+  showCtx;
+
+
+showCtx = function (
+  x,
+  y,
+  title,
+  items
+) {
+  let finalItems =
+    Array.isArray(items)
+      ? [...items]
+      : items;
+
+  /*
+   * Menu de conexão.
+   */
+  if (
+    SECTIONING_LINK_CONTEXT &&
+    mode === 'edit' &&
+    Array.isArray(finalItems)
+  ) {
+    const context =
+      SECTIONING_LINK_CONTEXT;
+
+    const pointIndex =
+      finalItems.findIndex(
+        function (item) {
+          if (!Array.isArray(item)) {
+            return false;
+          }
+
+          const text =
+            String(item[0] || '')
+              .normalize('NFD')
+              .replace(
+                /[\u0300-\u036f]/g,
+                ''
+              )
+              .toLowerCase();
+
+          return text.includes(
+            'ponto de conexao'
+          );
+        }
+      );
+
+    finalItems.splice(
+      pointIndex >= 0
+        ? pointIndex + 1
+        : 0,
+
+      0,
+
+      [
+        '⌁ Inserir indicação de seccionamento aqui',
+
+        function () {
+          sectioningInsertOnLink(
+            context.linkIndex,
+            context.worldPoint
+          );
+        }
+      ]
+    );
+  }
+
+  /*
+   * Menu de barra.
+   */
+  if (
+    SECTIONING_BUS_CONTEXT &&
+    mode === 'edit' &&
+    Array.isArray(finalItems)
+  ) {
+    const context =
+      SECTIONING_BUS_CONTEXT;
+
+    const editIndex =
+      finalItems.findIndex(
+        function (item) {
+          if (!Array.isArray(item)) {
+            return false;
+          }
+
+          const text =
+            String(item[0] || '')
+              .normalize('NFD')
+              .replace(
+                /[\u0300-\u036f]/g,
+                ''
+              )
+              .toLowerCase();
+
+          return text.includes(
+            'editar'
+          );
+        }
+      );
+
+    const insertIndex =
+      editIndex >= 0
+        ? editIndex + 1
+        : 0;
+
+    finalItems.splice(
+      insertIndex,
+      0,
+
+      [
+        '⌁ Seccionar barra com indicação',
+
+        function () {
+          sectioningSplitBusWithMark(
+            context.node.id,
+            context.worldPoint
+          );
+        }
+      ],
+
+      [
+        '╱ Seccionar barra com chave',
+
+        function () {
+          sectioningSplitBusWithSwitch(
+            context.node.id,
+            context.worldPoint
+          );
+        }
+      ]
+    );
+  }
+
+  return showCtxBeforeSectioning(
+    x,
+    y,
+    title,
+    finalItems
+  );
+};
+
+
+/* ===========================================================
+   36. NORMALIZAR INDICAÇÕES EXISTENTES
+   =========================================================== */
+
+function sectioningNormalizeAll() {
+  (
+    S?.nodes ||
+    []
+  )
+    .filter(
+      sectioningIsMark
+    )
+    .forEach(
+      function (node) {
+        node.name =
+          '';
+
+        node.passive =
+          true;
+
+        node.sectionIndicator =
+          true;
+
+        node.showLabel =
+          false;
+
+        delete node.closed;
+      }
+    );
+}
+
+
+/* ===========================================================
+   37. INSPECIONAR INDICAÇÃO
+   =========================================================== */
+
+function sectioningInspectMark(
+  nodeId
+) {
+  const node =
+    byId(nodeId);
+
+  if (
+    !sectioningIsMark(node)
+  ) {
+    return null;
+  }
+
+  const result = {
+    id:
+      node.id,
+
+    rotation:
+      node.rot,
+
+    conducts:
+      conducts(node),
+
+    energized:
+      Boolean(
+        M?.en?.has?.(
+          node.id
+        )
+      ),
+
+    terminals:
+      sectioningWorldTerminals(
+        node
+      ),
+
+    links:
+      sectioningMarkLinks(
+        node
+      ).map(
+        function (link) {
+          return {
+            a:
+              link.a,
+
+            b:
+              link.b,
+
+            color:
+              link.color ||
+              'var(--diagramLine)'
+          };
+        }
+      )
+  };
+
+  console.log(
+    '[SECTIONING MARK]',
+    result
+  );
+
+  return result;
+}
+
+
+/* ===========================================================
+   38. AUTOTESTE
+   =========================================================== */
+
+function sectioningSelfTest() {
+  const mark = {
+    id:
+      'section-test',
+
+    type:
+      'sectionMark',
+
+    x:
+      100,
+
+    y:
+      100,
+
+    rot:
+      0
+  };
+
+  const terminals =
+    sectioningWorldTerminals(
+      mark
+    );
+
+  const doesNotConduct =
+    conducts(mark) === false;
+
+  const terminalsCorrect =
+    terminals.A.x ===
+      (
+        100 -
+        SECTIONING_SETTINGS
+          .mark
+          .terminalDistance
+      ) &&
+    terminals.B.x ===
+      (
+        100 +
+        SECTIONING_SETTINGS
+          .mark
+          .terminalDistance
+      );
+
+  const busHorizontal = {
+    id:
+      'bus-test',
+
+    type:
+      'bus',
+
+    name:
+      'B1',
+
+    x:
+      100,
+
+    y:
+      100,
+
+    hor:
+      true,
+
+    len:
+      200,
+
+    kv:
+      138
+  };
+
+  const geometry =
+    sectioningBusGeometry(
+      busHorizontal
+    );
+
+  const busGeometryCorrect =
+    geometry.start === 0 &&
+    geometry.end === 200;
+
+  const result = {
+    passed:
+      doesNotConduct &&
+      terminalsCorrect &&
+      busGeometryCorrect,
+
+    doesNotConduct,
+    terminalsCorrect,
+    busGeometryCorrect,
+
+    terminals,
+    geometry
+  };
+
+  console.log(
+    '[SECTIONING TEST]',
+    result
+  );
+
+  return result;
+}
+
+
+/* ===========================================================
+   39. ESTILOS
+   =========================================================== */
+
+function sectioningInstallStyles() {
+  const existing =
+    document.getElementById(
+      'sectioningStyles'
+    );
+
+  if (existing) {
+    existing.remove();
+  }
+
+  const style =
+    document.createElement(
+      'style'
+    );
+
+  style.id =
+    'sectioningStyles';
+
+  style.textContent = `
+    #viewport
+      .sectioning-mark-symbol {
+      pointer-events: none;
+    }
+
+    #viewport
+      .sectioning-mark-symbol
+      line {
+      fill: none;
+      pointer-events: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter:
+        drop-shadow(
+          0 0 1px
+          rgba(0,0,0,.9)
+        );
+    }
+  `;
+
+  document.head.appendChild(
+    style
+  );
+}
+
+
+/* ===========================================================
+   40. INICIALIZAÇÃO
+   =========================================================== */
+
+function initializeSectioning() {
+  sectioningInstallStyles();
+
+  sectioningNormalizeAll();
+
+  updateElectricalModel();
+
+  draw();
+}
+
+
+if (
+  document.readyState === 'loading'
+) {
+  document.addEventListener(
+    'DOMContentLoaded',
+    initializeSectioning,
+    {
+      once: true
+    }
+  );
+} else {
+  initializeSectioning();
+}
+
+/* ===========================================================
+   CORRECAO DO PONTO DE SECCIONAMENTO
+   CLIQUE EXATO COM ZOOM E PAN
+
+   CORRIGE:
+   - Indicação inserida no ponto exato clicado da conexão.
+   - Divisão de barra no ponto exato clicado.
+   - Seccionamento com chave no ponto exato clicado.
+   - Funciona com zoom.
+   - Funciona com pan/deslocamento do diagrama.
+   - Projeta o clique no eixo real da barra.
+   - Projeta o clique no segmento real da conexão.
+   - Não altera a lógica elétrica do seccionamento.
+
+   CAUSA:
+   - O bloco anterior procurava screenToWorld().
+   - O aplicativo atual utiliza wpt().
+   - No fallback, clientX/clientY eram tratados como coordenadas
+     do diagrama, provocando deslocamento.
+
+   IMPORTANTE:
+   - Cole depois do bloco SECCIONAMENTO ELÉTRICO.
+   - Cole somente uma vez.
+   =========================================================== */
+
+
+/* ===========================================================
+   1. ESTADO DO ÚLTIMO CLIQUE DE CONTEXTO
+   =========================================================== */
+
+const SECTIONING_CLICK_POSITION = {
+  valid:
+    false,
+
+  clientX:
+    0,
+
+  clientY:
+    0,
+
+  worldX:
+    0,
+
+  worldY:
+    0,
+
+  timestamp:
+    0
+};
+
+
+/* ===========================================================
+   2. CONVERTER TELA PARA MUNDO
+
+   Prioridade:
+   1. wpt(), função nativa do aplicativo.
+   2. Cálculo manual usando svg, panX, panY e zoom.
+
+   Não aplica snap neste momento. O ponto será projetado
+   geometricamente na linha ou barra.
+   =========================================================== */
+
+function sectioningClientToWorld(
+  clientX,
+  clientY
+) {
+  const numericX =
+    Number(clientX);
+
+  const numericY =
+    Number(clientY);
+
+  if (
+    !Number.isFinite(numericX) ||
+    !Number.isFinite(numericY)
+  ) {
+    return null;
+  }
+
+  /*
+   * Função nativa do Simulador de Manobras.
+   */
+  if (
+    typeof wpt === 'function'
+  ) {
+    const point =
+      wpt({
+        clientX:
+          numericX,
+
+        clientY:
+          numericY
+      });
+
+    if (
+      point &&
+      Number.isFinite(
+        Number(point.x)
+      ) &&
+      Number.isFinite(
+        Number(point.y)
+      )
+    ) {
+      return {
+        x:
+          Number(point.x),
+
+        y:
+          Number(point.y)
+      };
+    }
+  }
+
+  /*
+   * Fallback equivalente a wpt().
+   */
+  const svgElement =
+    typeof svg !== 'undefined'
+      ? svg
+      : document.querySelector(
+          'svg'
+        );
+
+  if (!svgElement) {
+    return null;
+  }
+
+  const rect =
+    svgElement.getBoundingClientRect();
+
+  const currentZoom =
+    Number(zoom) || 1;
+
+  const currentPanX =
+    Number(panX) || 0;
+
+  const currentPanY =
+    Number(panY) || 0;
+
+  return {
+    x:
+      (
+        numericX -
+        rect.left -
+        currentPanX
+      ) /
+      currentZoom,
+
+    y:
+      (
+        numericY -
+        rect.top -
+        currentPanY
+      ) /
+      currentZoom
+  };
+}
+
+
+/* ===========================================================
+   3. CAPTURAR O BOTÃO DIREITO
+
+   O listener usa captura para armazenar o ponto antes de
+   linkMenu() ou equipmentMenu() abrir o menu.
+   =========================================================== */
+
+document.addEventListener(
+  'contextmenu',
+  function (event) {
+    const point =
+      sectioningClientToWorld(
+        event.clientX,
+        event.clientY
+      );
+
+    if (!point) {
+      SECTIONING_CLICK_POSITION.valid =
+        false;
+
+      return;
+    }
+
+    SECTIONING_CLICK_POSITION.valid =
+      true;
+
+    SECTIONING_CLICK_POSITION.clientX =
+      event.clientX;
+
+    SECTIONING_CLICK_POSITION.clientY =
+      event.clientY;
+
+    SECTIONING_CLICK_POSITION.worldX =
+      point.x;
+
+    SECTIONING_CLICK_POSITION.worldY =
+      point.y;
+
+    SECTIONING_CLICK_POSITION.timestamp =
+      Date.now();
+  },
+  true
+);
+
+
+/* ===========================================================
+   4. OBTER PONTO MAIS RECENTE
+
+   O ponto só é utilizado se tiver sido capturado recentemente.
+   Isso evita reaproveitar um clique antigo.
+   =========================================================== */
+
+function sectioningLastWorldClick(
+  maximumAge = 1500
+) {
+  if (
+    !SECTIONING_CLICK_POSITION.valid ||
+    (
+      Date.now() -
+      SECTIONING_CLICK_POSITION
+        .timestamp
+    ) >
+    maximumAge
+  ) {
+    return null;
+  }
+
+  return {
+    x:
+      SECTIONING_CLICK_POSITION
+        .worldX,
+
+    y:
+      SECTIONING_CLICK_POSITION
+        .worldY
+  };
+}
+
+
+/* ===========================================================
+   5. PROJETAR PONTO NO SEGMENTO
+
+   Retorna o ponto geometricamente mais próximo dentro do
+   segmento A-B.
+   =========================================================== */
+
+function sectioningProjectOnSegment(
+  point,
+  start,
+  end
+) {
+  if (
+    !point ||
+    !start ||
+    !end
+  ) {
+    return null;
+  }
+
+  const ax =
+    Number(start.x);
+
+  const ay =
+    Number(start.y);
+
+  const bx =
+    Number(end.x);
+
+  const by =
+    Number(end.y);
+
+  const px =
+    Number(point.x);
+
+  const py =
+    Number(point.y);
+
+  const dx =
+    bx - ax;
+
+  const dy =
+    by - ay;
+
+  const squaredLength =
+    dx * dx +
+    dy * dy;
+
+  if (
+    squaredLength <
+    0.000001
+  ) {
+    return {
+      x:
+        ax,
+
+      y:
+        ay,
+
+      t:
+        0
+    };
+  }
+
+  const rawT =
+    (
+      (
+        px - ax
+      ) *
+      dx +
+      (
+        py - ay
+      ) *
+      dy
+    ) /
+    squaredLength;
+
+  const t =
+    Math.max(
+      0,
+      Math.min(
+        1,
+        rawT
+      )
+    );
+
+  return {
+    x:
+      ax +
+      dx * t,
+
+    y:
+      ay +
+      dy * t,
+
+    t
+  };
+}
+
+
+/* ===========================================================
+   6. ENCONTRAR O PONTO EXATO NA CONEXÃO
+
+   Percorre todos os segmentos da ligação e escolhe a projeção
+   mais próxima do clique.
+   =========================================================== */
+
+function sectioningExactPointOnLink(
+  link,
+  worldPoint
+) {
+  if (
+    !link ||
+    !worldPoint
+  ) {
+    return null;
+  }
+
+  const path =
+    typeof linkPath === 'function'
+      ? linkPath(link)
+      : null;
+
+  if (
+    !Array.isArray(path) ||
+    path.length < 2
+  ) {
+    return null;
+  }
+
+  let best = null;
+
+  for (
+    let index = 0;
+    index < path.length - 1;
+    index++
+  ) {
+    const projection =
+      sectioningProjectOnSegment(
+        worldPoint,
+        path[index],
+        path[index + 1]
+      );
+
+    if (!projection) {
+      continue;
+    }
+
+    const distance =
+      Math.hypot(
+        projection.x -
+          Number(worldPoint.x),
+
+        projection.y -
+          Number(worldPoint.y)
+      );
+
+    if (
+      !best ||
+      distance <
+      best.distance
+    ) {
+      best = {
+        x:
+          projection.x,
+
+        y:
+          projection.y,
+
+        segmentIndex:
+          index,
+
+        distance
+      };
+    }
+  }
+
+  return best;
+}
+
+
+/* ===========================================================
+   7. SUBSTITUIR A INSERÇÃO NA CONEXÃO
+
+   Esta versão utiliza diretamente:
+   - ponto convertido por wpt();
+   - projeção exata no segmento;
+   - índice real do segmento.
+
+   Não aplica snap de grade, pois o usuário clicou em uma
+   conexão já desenhada.
+   =========================================================== */
+
+sectioningInsertOnLink =
+function (
+  linkIndex,
+  requestedWorldPoint
+) {
+  const link =
+    S.links[
+      linkIndex
+    ];
+
+  if (!link) {
+    return null;
+  }
+
+  const clickPoint =
+    sectioningLastWorldClick() ||
+    requestedWorldPoint;
+
+  if (!clickPoint) {
+    toast?.(
+      'Não foi possível determinar o ponto do clique.'
+    );
+
+    return null;
+  }
+
+  const exactPoint =
+    sectioningExactPointOnLink(
+      link,
+      clickPoint
+    );
+
+  if (!exactPoint) {
+    toast?.(
+      'Não foi possível projetar o clique sobre a conexão.'
+    );
+
+    return null;
+  }
+
+  const points =
+    Array.isArray(link.points)
+      ? link.points
+      : [];
+
+  const metadata =
+    sectioningLinkMetadata(
+      link
+    );
+
+  push();
+
+  const node =
+    createNodeObject(
+      'sectionMark',
+      exactPoint.x,
+      exactPoint.y,
+      {
+        name:
+          '',
+
+        passive:
+          true,
+
+        sectionIndicator:
+          true,
+
+        showLabel:
+          false
+      }
+    );
+
+  S.nodes.push(node);
+
+  /*
+   * linkPath() contém:
+   * - âncora inicial;
+   * - pontos manuais;
+   * - âncora final.
+   *
+   * Portanto, o índice do segmento também indica quantos pontos
+   * manuais ficam antes do corte.
+   */
+  const splitIndex =
+    exactPoint.segmentIndex;
+
+  const firstPoints =
+    points.slice(
+      0,
+      splitIndex
+    );
+
+  const secondPoints =
+    points.slice(
+      splitIndex
+    );
+
+  const firstLink =
+    sectioningCreateLink(
+      link.a,
+      node.id,
+      metadata,
+      firstPoints
+    );
+
+  const secondLink =
+    sectioningCreateLink(
+      node.id,
+      link.b,
+      metadata,
+      secondPoints
+    );
+
+  /*
+   * Preserva portas externas.
+   */
+  if (
+    link.aPort !== undefined
+  ) {
+    firstLink.aPort =
+      link.aPort;
+  }
+
+  if (
+    link.bPort !== undefined
+  ) {
+    secondLink.bPort =
+      link.bPort;
+  }
+
+  S.links.splice(
+    linkIndex,
+    1,
+    firstLink,
+    secondLink
+  );
+
+  sectioningApplyRotation(
+    node,
+    false
+  );
+
+  sel =
+    node.id;
+
+  updateElectricalModel();
+
+  draw();
+
+  toast?.(
+    'Indicação inserida no ponto clicado.'
+  );
+
+  return node;
+};
+
+
+/* ===========================================================
+   8. PROJETAR CLIQUE NO EIXO DA BARRA
+
+   Para barra horizontal:
+   - usa apenas X;
+   - Y permanece no eixo da barra.
+
+   Para barra vertical:
+   - usa apenas Y;
+   - X permanece no eixo da barra.
+   =========================================================== */
+
+function sectioningExactPointOnBus(
+  bus,
+  requestedWorldPoint
+) {
+  if (
+    !bus ||
+    bus.type !== 'bus'
+  ) {
+    return null;
+  }
+
+  const clickPoint =
+    sectioningLastWorldClick() ||
+    requestedWorldPoint;
+
+  if (!clickPoint) {
+    return null;
+  }
+
+  const geometry =
+    sectioningBusGeometry(
+      bus
+    );
+
+  if (!geometry) {
+    return null;
+  }
+
+  const minimumLength =
+    SECTIONING_SETTINGS
+      .bus
+      .minimumSegmentLength;
+
+  if (geometry.horizontal) {
+    const x =
+      Math.max(
+        geometry.start +
+          minimumLength,
+
+        Math.min(
+          geometry.end -
+            minimumLength,
+
+          Number(clickPoint.x)
+        )
+      );
+
+    return {
+      x,
+
+      y:
+        Number(bus.y),
+
+      coordinate:
+        x
+    };
+  }
+
+  const y =
+    Math.max(
+      geometry.start +
+        minimumLength,
+
+    Math.min(
+        geometry.end -
+          minimumLength,
+
+        Number(clickPoint.y)
+      )
+    );
+
+  return {
+    x:
+      Number(bus.x),
+
+    y,
+
+    coordinate:
+      y
+  };
+}
+
+
+/* ===========================================================
+   9. CORRIGIR sectioningBusSplitCoordinate()
+
+   A função passa a usar a projeção exata em vez das coordenadas
+   de tela recebidas anteriormente.
+   =========================================================== */
+
+sectioningBusSplitCoordinate =
+function (
+  bus,
+  requestedWorldPoint
+) {
+  const exactPoint =
+    sectioningExactPointOnBus(
+      bus,
+      requestedWorldPoint
+    );
+
+  return (
+    exactPoint
+      ? exactPoint.coordinate
+      : null
+  );
+};
+
+
+/* ===========================================================
+   10. CORRIGIR O CONTEXTO DA CONEXÃO
+
+   O wrapper anterior calculava:
+   screenToWorld(x, y)
+
+   Agora utiliza:
+   wpt({clientX:x, clientY:y})
+   =========================================================== */
+
+const linkMenuBeforeExactSectioning =
+  linkMenu;
+
+
+linkMenu =
+function (
+  linkIndex,
+  x,
+  y
+) {
+  const exactWorldPoint =
+    sectioningClientToWorld(
+      x,
+      y
+    );
+
+  /*
+   * Atualiza o contexto consumido pelo showCtx do bloco de
+   * seccionamento.
+   */
+  if (
+    typeof SECTIONING_LINK_CONTEXT !==
+      'undefined'
+  ) {
+    SECTIONING_LINK_CONTEXT = {
+      linkIndex,
+
+      worldPoint:
+        exactWorldPoint
+    };
+  }
+
+  return linkMenuBeforeExactSectioning(
+    linkIndex,
+    x,
+    y
+  );
+};
+
+
+/* ===========================================================
+   11. CORRIGIR O CONTEXTO DA BARRA
+
+   Em vez de reescrever equipmentMenu(), o último clique mundial
+   capturado é usado pelas funções sectioningSplitBusWithMark()
+   e sectioningSplitBusWithSwitch().
+   =========================================================== */
+
+
+/* ===========================================================
+   12. SUBSTITUIR DIVISÃO COM INDICAÇÃO
+
+   Ignora o ponto incorreto armazenado no contexto antigo e usa
+   sempre o último clique convertido por wpt().
+   =========================================================== */
+
+const sectioningSplitBusWithMarkBeforeExactPoint =
+  sectioningSplitBusWithMark;
+
+
+sectioningSplitBusWithMark =
+function (
+  busId,
+  requestedWorldPoint
+) {
+  const exactClick =
+    sectioningLastWorldClick() ||
+    requestedWorldPoint;
+
+  return sectioningSplitBusWithMarkBeforeExactPoint(
+    busId,
+    exactClick
+  );
+};
+
+
+/* ===========================================================
+   13. SUBSTITUIR DIVISÃO COM CHAVE
+
+   Também utiliza o clique convertido por wpt().
+   =========================================================== */
+
+const sectioningSplitBusWithSwitchBeforeExactPoint =
+  sectioningSplitBusWithSwitch;
+
+
+sectioningSplitBusWithSwitch =
+function (
+  busId,
+  requestedWorldPoint
+) {
+  const exactClick =
+    sectioningLastWorldClick() ||
+    requestedWorldPoint;
+
+  return sectioningSplitBusWithSwitchBeforeExactPoint(
+    busId,
+    exactClick
+  );
+};
+
+
+/* ===========================================================
+   14. DIAGNÓSTICO DO ÚLTIMO CLIQUE
+   =========================================================== */
+
+function sectioningClickInspect() {
+  const result = {
+    valid:
+      SECTIONING_CLICK_POSITION
+        .valid,
+
+    client: {
+      x:
+        SECTIONING_CLICK_POSITION
+          .clientX,
+
+      y:
+        SECTIONING_CLICK_POSITION
+          .clientY
+    },
+
+    world: {
+      x:
+        SECTIONING_CLICK_POSITION
+          .worldX,
+
+      y:
+        SECTIONING_CLICK_POSITION
+          .worldY
+    },
+
+    age:
+      Date.now() -
+      SECTIONING_CLICK_POSITION
+        .timestamp,
+
+    zoom:
+      Number(zoom) || 1,
+
+    pan: {
+      x:
+        Number(panX) || 0,
+
+      y:
+        Number(panY) || 0
+    }
+  };
+
+  console.log(
+    '[SECTIONING CLICK POSITION]',
+    result
+  );
+
+  return result;
+}
+
+
+/* ===========================================================
+   15. INSPECIONAR PROJEÇÃO EM UMA BARRA
+   =========================================================== */
+
+function sectioningBusClickInspect(
+  busId
+) {
+  const bus =
+    byId(busId);
+
+  if (
+    !bus ||
+    bus.type !== 'bus'
+  ) {
+    return null;
+  }
+
+  const clickPoint =
+    sectioningLastWorldClick();
+
+  const exactPoint =
+    sectioningExactPointOnBus(
+      bus,
+      clickPoint
+    );
+
+  const result = {
+    busId:
+      bus.id,
+
+    busName:
+      bus.name,
+
+    horizontal:
+      Boolean(bus.hor),
+
+    busPosition: {
+      x:
+        Number(bus.x),
+
+      y:
+        Number(bus.y)
+    },
+
+    busLength:
+      busLen(bus),
+
+    clickPoint,
+
+    exactPoint
+  };
+
+  console.log(
+    '[SECTIONING BUS CLICK]',
+    result
+  );
+
+  return result;
+}
+
+
+/* ===========================================================
+   16. AUTOTESTE DE CONVERSÃO
+
+   Não modifica o diagrama.
+   =========================================================== */
+
+function sectioningExactPointSelfTest() {
+  const horizontalProjection =
+    sectioningProjectOnSegment(
+      {
+        x: 70,
+        y: 120
+      },
+
+      {
+        x: 0,
+        y: 100
+      },
+
+      {
+        x: 200,
+        y: 100
+      }
+    );
+
+  const verticalProjection =
+    sectioningProjectOnSegment(
+      {
+        x: 125,
+        y: 60
+      },
+
+      {
+        x: 100,
+        y: 0
+      },
+
+      {
+        x: 100,
+        y: 200
+      }
+    );
+
+  const horizontalCorrect =
+    Math.abs(
+      horizontalProjection.x -
+      70
+    ) < 0.001 &&
+    Math.abs(
+      horizontalProjection.y -
+      100
+    ) < 0.001;
+
+  const verticalCorrect =
+    Math.abs(
+      verticalProjection.x -
+      100
+    ) < 0.001 &&
+    Math.abs(
+      verticalProjection.y -
+      60
+    ) < 0.001;
+
+  const result = {
+    passed:
+      horizontalCorrect &&
+      verticalCorrect,
+
+    horizontalCorrect,
+
+    verticalCorrect,
+
+    horizontalProjection,
+
+    verticalProjection
+  };
+
+  console.log(
+    '[SECTIONING EXACT POINT TEST]',
+    result
+  );
+
+  return result;
+}
+
 </script>
 
 </body>
