@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "C011-mesquita",
-    "versao": 1,
+    "versao": 2,
     "nome": "Mesquita",
     "autor": "Gustavo Silva",
     "descricao": "",
@@ -9,7 +9,7 @@
     "tags": [],
     "dificuldade": 2,
     "tensao": 138,
-    "equipamentos": 305,
+    "equipamentos": 307,
     "treinamento": false,
     "rascunho": false,
     "criadoEm": "2026-12-07T21:50:21.889Z"
@@ -564,7 +564,7 @@
               "rotation": 0,
               "reason": "Todas as ligações saem horizontalmente."
             },
-            "last": 1796673960879
+            "last": 1796680726954
           },
           {
             "closed": true,
@@ -642,7 +642,7 @@
               "rotation": 0,
               "reason": "Todas as ligações saem horizontalmente."
             },
-            "last": 1796674280667
+            "last": 1796680727870
           },
           {
             "closed": true,
@@ -749,7 +749,7 @@
             "last": 1796671841376
           },
           {
-            "closed": false,
+            "closed": true,
             "rot": 0,
             "labelPos": "above",
             "measurePos": "auto",
@@ -772,7 +772,7 @@
               "rotation": 0,
               "reason": "Todas as ligações saem horizontalmente."
             },
-            "last": 1796672019629
+            "last": 1796680630845
           },
           {
             "closed": true,
@@ -1024,7 +1024,7 @@
               "rotation": 0,
               "reason": "Todas as ligações saem horizontalmente."
             },
-            "last": 1796672051868
+            "last": 1796680676103
           },
           {
             "closed": true,
@@ -1173,7 +1173,7 @@
             "id": "nomw7av",
             "type": "trafo",
             "name": "ATR3",
-            "x": 1220,
+            "x": 1230,
             "y": 930,
             "sourceData": {
               "format": "SAGE_VISBASE",
@@ -1616,2134 +1616,6 @@
             "measurePos": "auto"
           },
           {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nf7etor",
-            "type": "breaker",
-            "name": "DJ-13",
-            "x": 1070,
-            "y": 1980,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID97",
-              "sourceType": "disjuntor",
-              "sourceReference": "MESQ_22M4",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "last": 1796674109101,
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            }
-          },
-          {
-            "closed": false,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nbr9223",
-            "type": "disc",
-            "name": "SC-33",
-            "x": 1070,
-            "y": 1860,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID99",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_23M3_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796674032963
-          },
-          {
-            "closed": false,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n46lpq0",
-            "type": "disc",
-            "name": "SC-34",
-            "x": 1070,
-            "y": 1780,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID100",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_23M5_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796674032638
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nnjle3e",
-            "type": "breaker",
-            "name": "DJ-14",
-            "x": 1070,
-            "y": 1820,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID101",
-              "sourceType": "disjuntor",
-              "sourceReference": "MESQ_23M4",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "last": 1796674033405,
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            }
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nbha3o7",
-            "type": "disc",
-            "name": "SC-35",
-            "x": 1070,
-            "y": 1700,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID103",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_21M5_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673083996
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nyjce0q",
-            "type": "breaker",
-            "name": "DJ-15",
-            "x": 1070,
-            "y": 1660,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID104",
-              "sourceType": "disjuntor",
-              "sourceReference": "MESQ_21M4",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "last": 1796674031801,
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            }
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nskp5pv",
-            "type": "disc",
-            "name": "SC-36",
-            "x": 1070,
-            "y": 1620,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID106",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_21M3_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673083663
-          },
-          {
-            "closed": false,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nf32tze",
-            "type": "disc",
-            "name": "SC-37",
-            "x": 1070,
-            "y": 1460,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID107",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_20M3_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796674026114
-          },
-          {
-            "closed": false,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "npj9kn7",
-            "type": "breaker",
-            "name": "DJ-16",
-            "x": 1070,
-            "y": 1500,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID253",
-              "sourceType": "disjuntor",
-              "sourceReference": "MESQ_20M4",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "last": 1796672348908,
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            }
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n0y1dlz",
-            "type": "disc",
-            "name": "SC-38",
-            "x": 1070,
-            "y": 1940,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID255",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_22M5_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673086349
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nhvzrp9",
-            "type": "disc",
-            "name": "SC-39",
-            "x": 1070,
-            "y": 2020,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID256",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_22M3_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673086641
-          },
-          {
-            "closed": false,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n6s5qsg",
-            "type": "disc",
-            "name": "SC-40",
-            "x": 1070,
-            "y": 1540,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID388",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_20M5_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796674026486
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "ne015ep",
-            "type": "disc",
-            "name": "SC-41",
-            "x": 1800,
-            "y": 1700,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID408",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_27M5_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673089254
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "noouvz4",
-            "type": "breaker",
-            "name": "DJ-17",
-            "x": 1800,
-            "y": 1660,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID409",
-              "sourceType": "disjuntor",
-              "sourceReference": "MESQ_27M4",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "last": 1796674271089,
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            }
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "njjan8s",
-            "type": "disc",
-            "name": "SC-42",
-            "x": 1800,
-            "y": 1620,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID411",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_27M3_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673089694
-          },
-          {
-            "closed": false,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n9fqrfk",
-            "type": "disc",
-            "name": "SC-43",
-            "x": 1800,
-            "y": 1460,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID412",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_26M3_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796674027538
-          },
-          {
-            "closed": false,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "no9ndxx",
-            "type": "breaker",
-            "name": "DJ-18",
-            "x": 1800,
-            "y": 1500,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID413",
-              "sourceType": "disjuntor",
-              "sourceReference": "MESQ_26M4",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "last": 1796672353762,
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            }
-          },
-          {
-            "closed": false,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nif1bsp",
-            "type": "disc",
-            "name": "SC-44",
-            "x": 1800,
-            "y": 1540,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID415",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_26M5_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796674028052
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nboljt3",
-            "type": "breaker",
-            "name": "DJ-19",
-            "x": 1800,
-            "y": 1980,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID433",
-              "sourceType": "disjuntor",
-              "sourceReference": "MESQ_24M4",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "last": 1796674270411,
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            }
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nv664zp",
-            "type": "disc",
-            "name": "SC-45",
-            "x": 1800,
-            "y": 2020,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID435",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_24M3_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673087276
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nl35izy",
-            "type": "disc",
-            "name": "SC-46",
-            "x": 1800,
-            "y": 1940,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID436",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_24M5_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673088588
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nc0f36h",
-            "type": "disc",
-            "name": "SC-47",
-            "x": 520,
-            "y": 2020,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID250",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_18M3_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673078730
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nmkiv2z",
-            "type": "breaker",
-            "name": "DJ-20",
-            "x": 520,
-            "y": 1980,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID248",
-              "sourceType": "disjuntor",
-              "sourceReference": "MESQ_18M4",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "last": 1796674097973,
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            }
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "njh6se4",
-            "type": "disc",
-            "name": "SC-48",
-            "x": 520,
-            "y": 1940,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID251",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_18M5_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673079065
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nw0j9q9",
-            "type": "disc",
-            "name": "SC-49",
-            "x": 520,
-            "y": 1860,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID252",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_19M3_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673079496
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n4vf33p",
-            "type": "breaker",
-            "name": "DJ-21",
-            "x": 520,
-            "y": 1820,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID55",
-              "sourceType": "disjuntor",
-              "sourceReference": "MESQ_19M4",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "last": 1796674097411,
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            }
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nl1ufxh",
-            "type": "disc",
-            "name": "SC-50",
-            "x": 520,
-            "y": 1780,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID442",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_19M5_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673079827
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nw2pven",
-            "type": "disc",
-            "name": "SC-51",
-            "x": 520,
-            "y": 1700,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID59",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_17M5_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673080183
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n9ga6lu",
-            "type": "breaker",
-            "name": "DJ-22",
-            "x": 520,
-            "y": 1660,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID82",
-              "sourceType": "disjuntor",
-              "sourceReference": "MESQ_17M4",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "last": 1796674096720,
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            }
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nak3gsn",
-            "type": "disc",
-            "name": "SC-52",
-            "x": 520,
-            "y": 1620,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID58",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_17M3_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "last": 1796673080568,
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            }
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n29hbeg",
-            "type": "disc",
-            "name": "SC-53",
-            "x": 520,
-            "y": 1540,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID52",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_16M5_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673081301
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nry8qd7",
-            "type": "breaker",
-            "name": "DJ-23",
-            "x": 520,
-            "y": 1500,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID53",
-              "sourceType": "disjuntor",
-              "sourceReference": "MESQ_16M4",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "last": 1796674095415,
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            }
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n7q1hxi",
-            "type": "disc",
-            "name": "SC-54",
-            "x": 520,
-            "y": 1460,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID51",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_16M3_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673081681
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n0fgxwd",
-            "type": "breaker",
-            "name": "DJ-24",
-            "x": 30,
-            "y": 1500,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID715",
-              "sourceType": "disjuntor",
-              "sourceReference": "MESQ_8M4",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796674262673
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n99ihnt",
-            "type": "disc",
-            "name": "SC-55",
-            "x": 30,
-            "y": 1460,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID716",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_8M3_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673073590
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nbrymk8",
-            "type": "disc",
-            "name": "SC-56",
-            "x": -130,
-            "y": 2020,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID367",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_6M3_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673070823
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "ncjle3b",
-            "type": "breaker",
-            "name": "DJ-25",
-            "x": -130,
-            "y": 1980,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID361",
-              "sourceType": "disjuntor",
-              "sourceReference": "MESQ_6M4",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796674101575
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nqcufjw",
-            "type": "breaker",
-            "name": "DJ-26",
-            "x": -130,
-            "y": 1500,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID365",
-              "sourceType": "disjuntor",
-              "sourceReference": "MESQ_4M4",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796674100776
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nb85f87",
-            "type": "disc",
-            "name": "SC-57",
-            "x": -130,
-            "y": 1460,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID363",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_4M3_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673072503
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nl5tnjy",
-            "type": "disc",
-            "name": "SC-58",
-            "x": -130,
-            "y": 1940,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID360",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_6M5_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673071223
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nzkiz06",
-            "type": "disc",
-            "name": "SC-59",
-            "x": -130,
-            "y": 1540,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID364",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_4M5_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673072853
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nizftte",
-            "type": "disc",
-            "name": "SC-60",
-            "x": 30,
-            "y": 1540,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID898",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_8M5_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673074515
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nd7an5i",
-            "type": "disc",
-            "name": "SC-61",
-            "x": 30,
-            "y": 2020,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID960",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_10M3_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673077647
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nrqd1ac",
-            "type": "breaker",
-            "name": "DJ-27",
-            "x": 30,
-            "y": 1980,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID961",
-              "sourceType": "disjuntor",
-              "sourceReference": "MESQ_10M4",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796674104171
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nel7b6a",
-            "type": "disc",
-            "name": "SC-62",
-            "x": 30,
-            "y": 1940,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID962",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_10M5_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673077131
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nv7x90v",
-            "type": "disc",
-            "name": "SC-63",
-            "x": 30,
-            "y": 1860,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID963",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_11M3_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673076538
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n4hwgdz",
-            "type": "breaker",
-            "name": "DJ-28",
-            "x": 30,
-            "y": 1820,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID964",
-              "sourceType": "disjuntor",
-              "sourceReference": "MESQ_11M4",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796674103657
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nzovagl",
-            "type": "disc",
-            "name": "SC-64",
-            "x": 30,
-            "y": 1780,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID965",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_11M5_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673075847
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n7edbm5",
-            "type": "disc",
-            "name": "SC-65",
-            "x": 30,
-            "y": 1700,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID966",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_9M5_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673075367
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "ndaz3h3",
-            "type": "breaker",
-            "name": "DJ-29",
-            "x": 30,
-            "y": 1660,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID967",
-              "sourceType": "disjuntor",
-              "sourceReference": "MESQ_9M4",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796674263666
-          },
-          {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "ne0c8og",
-            "type": "disc",
-            "name": "SC-66",
-            "x": 30,
-            "y": 1620,
-            "meas": [],
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID968",
-              "sourceType": "chavedistrib",
-              "sourceReference": "MESQ_9M3_AF",
-              "recognitionRule": "TIPO_EXPLICITO",
-              "importerVersion": "2.0.0"
-            },
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            },
-            "last": 1796673074955
-          },
-          {
-            "kv": 138,
-            "len": 2100,
-            "hor": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nhewdtr",
-            "type": "bus",
-            "name": "B3",
-            "x": 850,
-            "y": 2057,
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID238",
-              "sourceType": "LT",
-              "sourceReference": "B2",
-              "recognitionRule": "LT_LONGA_GROSSA_COM_NOME_DE_BARRA",
-              "importerVersion": "2.0.0"
-            }
-          },
-          {
-            "id": "npg1z0f",
-            "type": "bus",
-            "name": "B4",
-            "x": 235,
-            "y": 1420,
-            "rot": 0,
-            "kv": 138,
-            "len": 870,
-            "hor": true,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID1111",
-              "sourceType": "LT",
-              "sourceReference": "B1",
-              "recognitionRule": "LT_LONGA_GROSSA_COM_NOME_DE_BARRA",
-              "importerVersion": "2.0.0"
-            }
-          },
-          {
-            "id": "nkimoyc",
-            "type": "bus",
-            "name": "B5",
-            "x": 1296,
-            "y": 1420,
-            "rot": 0,
-            "kv": 138,
-            "len": 1168,
-            "hor": true,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "sourceData": {
-              "format": "SAGE_VISBASE",
-              "sourceId": "ID1111",
-              "sourceType": "LT",
-              "sourceReference": "B1",
-              "recognitionRule": "LT_LONGA_GROSSA_COM_NOME_DE_BARRA",
-              "importerVersion": "2.0.0"
-            }
-          },
-          {
-            "id": "n1lrdpt",
-            "type": "sectionMark",
-            "name": "undefined-01",
-            "x": 691,
-            "y": 1420,
-            "rot": 0,
-            "kv": 0,
-            "meas": [],
-            "passive": true,
-            "sectionIndicator": true,
-            "showLabel": false
-          },
-          {
-            "id": "n4ih0mk",
-            "type": "line",
-            "name": "LT-05",
-            "x": -30,
-            "y": 2260,
-            "rot": 90,
-            "kv": "230",
-            "live": true,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            }
-          },
-          {
-            "id": "nn8iie9",
-            "type": "junction",
-            "name": "PC-13",
-            "x": 30,
-            "y": 1580,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "nt4fhh0",
-            "type": "junction",
-            "name": "PC-14",
-            "x": 30,
-            "y": 1740,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "nd6y89q",
-            "type": "junction",
-            "name": "PC-15",
-            "x": 30,
-            "y": 1900,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "nswaier",
-            "type": "junction",
-            "name": "PC-16",
-            "x": 520,
-            "y": 1580,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "n0yg4zz",
-            "type": "junction",
-            "name": "PC-17",
-            "x": 520,
-            "y": 1740,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "n6pdp0a",
-            "type": "junction",
-            "name": "PC-18",
-            "x": 520,
-            "y": 1900,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "nb1079w",
-            "type": "junction",
-            "name": "PC-19",
-            "x": 1070,
-            "y": 1900,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "nzy63aw",
-            "type": "junction",
-            "name": "PC-20",
-            "x": 1070,
-            "y": 1740,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "nw15kz4",
-            "type": "junction",
-            "name": "PC-21",
-            "x": 1070,
-            "y": 1580,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "n7or4ur",
-            "type": "junction",
-            "name": "PC-22",
-            "x": 1800,
-            "y": 1580,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "n04odou",
-            "type": "junction",
-            "name": "PC-23",
-            "x": 1800,
-            "y": 1900,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "n7m3lvy",
-            "type": "junction",
-            "name": "PC-24",
-            "x": -130,
-            "y": 1580,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "nesqo58",
-            "type": "junction",
-            "name": "PC-25",
-            "x": -30,
-            "y": 2160,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "n4bqwus",
-            "type": "earth",
-            "name": "AT-07",
-            "x": 70,
-            "y": 2160,
-            "rot": 90,
-            "closed": false,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "autoRotationInfo": {
-              "orientation": "horizontal",
-              "rotation": 90,
-              "reason": "Todas as ligações saem horizontalmente."
-            }
-          },
-          {
-            "id": "nuxwbmw",
-            "type": "disc",
-            "name": "SC-67",
-            "x": 20,
-            "y": 2160,
-            "rot": 0,
-            "closed": false,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "npbavna",
-            "type": "disc",
-            "name": "SC-68",
-            "x": -30,
-            "y": 2120,
-            "rot": 90,
-            "closed": true,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "last": 1796673337678
-          },
-          {
-            "id": "nhryju9",
-            "type": "junction",
-            "name": "PC-26",
-            "x": -30,
-            "y": 2090,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "nygaz6o",
-            "type": "line",
-            "name": "LT-06",
-            "x": 160,
-            "y": 2260,
-            "rot": 90,
-            "kv": "230",
-            "live": true,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            }
-          },
-          {
-            "id": "nntxfug",
-            "type": "junction",
-            "name": "PC-27",
-            "x": 160,
-            "y": 2160,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "nj7au6q",
-            "type": "earth",
-            "name": "AT-08",
-            "x": 260,
-            "y": 2160,
-            "rot": 90,
-            "closed": false,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "autoRotationInfo": {
-              "orientation": "horizontal",
-              "rotation": 90,
-              "reason": "Todas as ligações saem horizontalmente."
-            }
-          },
-          {
-            "id": "nxu0zcb",
-            "type": "disc",
-            "name": "SC-69",
-            "x": 210,
-            "y": 2160,
-            "rot": 0,
-            "closed": false,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "nxwfj8v",
-            "type": "disc",
-            "name": "SC-70",
-            "x": 160,
-            "y": 2120,
-            "rot": 90,
-            "closed": true,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "last": 1796673336682
-          },
-          {
-            "id": "neyjrod",
-            "type": "junction",
-            "name": "PC-28",
-            "x": 160,
-            "y": 2090,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "mw": 10,
-            "fp": 0.92,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nvuo9yw",
-            "x": 380,
-            "y": 2260,
-            "operationTag": null,
-            "type": "load",
-            "name": "CG-01",
-            "kv": 230,
-            "autoRotationLocked": false,
-            "autoRotationUpdatedAt": 1796673210719
-          },
-          {
-            "id": "n60saqz",
-            "type": "junction",
-            "name": "PC-29",
-            "x": 380,
-            "y": 2160,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "n9xqh32",
-            "type": "earth",
-            "name": "AT-09",
-            "x": 480,
-            "y": 2160,
-            "rot": 90,
-            "closed": false,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "autoRotationInfo": {
-              "orientation": "horizontal",
-              "rotation": 90,
-              "reason": "Todas as ligações saem horizontalmente."
-            }
-          },
-          {
-            "id": "n97yd4r",
-            "type": "disc",
-            "name": "SC-71",
-            "x": 430,
-            "y": 2160,
-            "rot": 0,
-            "closed": false,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "n4msy1p",
-            "type": "disc",
-            "name": "SC-72",
-            "x": 380,
-            "y": 2120,
-            "rot": 90,
-            "closed": true,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "last": 1796673335992
-          },
-          {
-            "id": "n42popr",
-            "type": "junction",
-            "name": "PC-30",
-            "x": 380,
-            "y": 2090,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "mw": 10,
-            "fp": 0.92,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nuz1a8q",
-            "x": 640,
-            "y": 2260,
-            "operationTag": null,
-            "type": "load",
-            "name": "CG-02",
-            "kv": 230,
-            "autoRotationLocked": false,
-            "autoRotationUpdatedAt": 1796673232424
-          },
-          {
-            "id": "n2ix3v2",
-            "type": "junction",
-            "name": "PC-31",
-            "x": 640,
-            "y": 2160,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "ndxaje7",
-            "type": "earth",
-            "name": "AT-10",
-            "x": 740,
-            "y": 2160,
-            "rot": 90,
-            "closed": false,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "autoRotationInfo": {
-              "orientation": "horizontal",
-              "rotation": 90,
-              "reason": "Todas as ligações saem horizontalmente."
-            }
-          },
-          {
-            "id": "nraqsoo",
-            "type": "disc",
-            "name": "SC-73",
-            "x": 690,
-            "y": 2160,
-            "rot": 0,
-            "closed": false,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "no5apw3",
-            "type": "disc",
-            "name": "SC-74",
-            "x": 640,
-            "y": 2120,
-            "rot": 90,
-            "closed": true,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "last": 1796673335306
-          },
-          {
-            "id": "nvt0ag4",
-            "type": "junction",
-            "name": "PC-32",
-            "x": 640,
-            "y": 2090,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "naju4zv",
-            "type": "line",
-            "name": "LT-07",
-            "x": 910,
-            "y": 2260,
-            "rot": 90,
-            "kv": "230",
-            "live": true,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            }
-          },
-          {
-            "id": "n7007oy",
-            "type": "junction",
-            "name": "PC-33",
-            "x": 910,
-            "y": 2160,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "n1piu6g",
-            "type": "earth",
-            "name": "AT-11",
-            "x": 1010,
-            "y": 2160,
-            "rot": 90,
-            "closed": false,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "autoRotationInfo": {
-              "orientation": "horizontal",
-              "rotation": 90,
-              "reason": "Todas as ligações saem horizontalmente."
-            }
-          },
-          {
-            "id": "n6fzi5c",
-            "type": "disc",
-            "name": "SC-75",
-            "x": 960,
-            "y": 2160,
-            "rot": 0,
-            "closed": false,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "nvj5bqz",
-            "type": "disc",
-            "name": "SC-76",
-            "x": 910,
-            "y": 2120,
-            "rot": 90,
-            "closed": true,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "last": 1796673332168
-          },
-          {
-            "id": "nyiy7rt",
-            "type": "junction",
-            "name": "PC-34",
-            "x": 910,
-            "y": 2090,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "np66q9z",
-            "type": "line",
-            "name": "LT-08",
-            "x": 1160,
-            "y": 2260,
-            "rot": 90,
-            "kv": "230",
-            "live": true,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            }
-          },
-          {
-            "id": "nnvwns8",
-            "type": "junction",
-            "name": "PC-35",
-            "x": 1160,
-            "y": 2160,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "n9egkwb",
-            "type": "earth",
-            "name": "AT-12",
-            "x": 1260,
-            "y": 2160,
-            "rot": 90,
-            "closed": false,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "autoRotationInfo": {
-              "orientation": "horizontal",
-              "rotation": 90,
-              "reason": "Todas as ligações saem horizontalmente."
-            }
-          },
-          {
-            "id": "nwq1t6l",
-            "type": "disc",
-            "name": "SC-77",
-            "x": 1210,
-            "y": 2160,
-            "rot": 0,
-            "closed": false,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "nyz9mhg",
-            "type": "disc",
-            "name": "SC-78",
-            "x": 1160,
-            "y": 2120,
-            "rot": 90,
-            "closed": true,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "last": 1796673332890
-          },
-          {
-            "id": "n14uvw4",
-            "type": "junction",
-            "name": "PC-36",
-            "x": 1160,
-            "y": 2090,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "n64apzj",
-            "type": "line",
-            "name": "LT-09",
-            "x": 1690,
-            "y": 2260,
-            "rot": 90,
-            "kv": "230",
-            "live": true,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            }
-          },
-          {
-            "id": "nf7bknz",
-            "type": "junction",
-            "name": "PC-37",
-            "x": 1690,
-            "y": 2160,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "n41s0ik",
-            "type": "earth",
-            "name": "AT-13",
-            "x": 1790,
-            "y": 2160,
-            "rot": 90,
-            "closed": false,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "autoRotationInfo": {
-              "orientation": "horizontal",
-              "rotation": 90,
-              "reason": "Todas as ligações saem horizontalmente."
-            }
-          },
-          {
-            "id": "nj65yea",
-            "type": "disc",
-            "name": "SC-79",
-            "x": 1740,
-            "y": 2160,
-            "rot": 0,
-            "closed": false,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "na62w8x",
-            "type": "disc",
-            "name": "SC-80",
-            "x": 1690,
-            "y": 2120,
-            "rot": 90,
-            "closed": true,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "last": 1796673334346
-          },
-          {
-            "id": "nfstynk",
-            "type": "junction",
-            "name": "PC-38",
-            "x": 1690,
-            "y": 2090,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "nlf06ph",
-            "type": "line",
-            "name": "LT-10",
-            "x": 1420,
-            "y": 2260,
-            "rot": 90,
-            "kv": "230",
-            "live": true,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "autoRotationInfo": {
-              "orientation": "vertical",
-              "rotation": 90,
-              "reason": "Todas as ligações saem verticalmente."
-            }
-          },
-          {
-            "id": "n0xagxm",
-            "type": "junction",
-            "name": "PC-39",
-            "x": 1420,
-            "y": 2160,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "npxb4cs",
-            "type": "earth",
-            "name": "AT-14",
-            "x": 1520,
-            "y": 2160,
-            "rot": 90,
-            "closed": false,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "autoRotationInfo": {
-              "orientation": "horizontal",
-              "rotation": 90,
-              "reason": "Todas as ligações saem horizontalmente."
-            }
-          },
-          {
-            "id": "ns2cf6l",
-            "type": "disc",
-            "name": "SC-81",
-            "x": 1470,
-            "y": 2160,
-            "rot": 0,
-            "closed": false,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
-            "id": "nmp5sti",
-            "type": "disc",
-            "name": "SC-82",
-            "x": 1420,
-            "y": 2120,
-            "rot": 90,
-            "closed": true,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "last": 1796673333602
-          },
-          {
-            "id": "ne5zfrr",
-            "type": "junction",
-            "name": "PC-40",
-            "x": 1420,
-            "y": 2090,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto"
-          },
-          {
             "id": "nrjeqkt",
             "type": "breaker",
             "name": "DJ-30",
@@ -3771,6 +1643,2154 @@
             "labelPos": "auto",
             "measurePos": "auto",
             "last": 1796674257561
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "n4zcg5o",
+            "type": "breaker",
+            "name": "22M4",
+            "x": 1020,
+            "y": 1810,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID97",
+              "sourceType": "disjuntor",
+              "sourceReference": "MESQ_22M4",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "last": 1796680599449,
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            }
+          },
+          {
+            "closed": false,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "ny4rdeg",
+            "type": "disc",
+            "name": "23M3",
+            "x": 1020,
+            "y": 1690,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID99",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_23M3_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796680597543
+          },
+          {
+            "closed": false,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nsmna11",
+            "type": "disc",
+            "name": "23M5",
+            "x": 1020,
+            "y": 1610,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID100",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_23M5_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796680598562
+          },
+          {
+            "closed": false,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "na85n1h",
+            "type": "breaker",
+            "name": "23M4",
+            "x": 1020,
+            "y": 1650,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID101",
+              "sourceType": "disjuntor",
+              "sourceReference": "MESQ_23M4",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "last": 1796673085268,
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            }
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "n09fzey",
+            "type": "disc",
+            "name": "21M5",
+            "x": 1020,
+            "y": 1530,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID103",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_21M5_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673083996
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "n98tlq7",
+            "type": "breaker",
+            "name": "21M4",
+            "x": 1020,
+            "y": 1490,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID104",
+              "sourceType": "disjuntor",
+              "sourceReference": "MESQ_21M4",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "last": 1796680600505,
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            }
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "n6hgj7k",
+            "type": "disc",
+            "name": "21M3",
+            "x": 1020,
+            "y": 1450,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID106",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_21M3_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673083663
+          },
+          {
+            "closed": false,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "ne3tabf",
+            "type": "disc",
+            "name": "20M3",
+            "x": 1020,
+            "y": 1290,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID107",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_20M3_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796680587616
+          },
+          {
+            "closed": false,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nyoqfbb",
+            "type": "breaker",
+            "name": "20M4",
+            "x": 1020,
+            "y": 1330,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID253",
+              "sourceType": "disjuntor",
+              "sourceReference": "MESQ_20M4",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "last": 1796672348908,
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            }
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nqc1pmn",
+            "type": "disc",
+            "name": "22M5",
+            "x": 1020,
+            "y": 1770,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID255",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_22M5_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673086349
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nt1u6at",
+            "type": "disc",
+            "name": "22M3",
+            "x": 1020,
+            "y": 1850,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID256",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_22M3_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673086641
+          },
+          {
+            "closed": false,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nen0spa",
+            "type": "disc",
+            "name": "20M5",
+            "x": 1020,
+            "y": 1370,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID388",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_20M5_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796680588205
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "n00nhwo",
+            "type": "disc",
+            "name": "27M5",
+            "x": 1750,
+            "y": 1530,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID408",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_27M5_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673089254
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nwcyri2",
+            "type": "breaker",
+            "name": "27M4",
+            "x": 1750,
+            "y": 1490,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID409",
+              "sourceType": "disjuntor",
+              "sourceReference": "MESQ_27M4",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "last": 1796680591750,
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            }
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nui1uv3",
+            "type": "disc",
+            "name": "27M3",
+            "x": 1750,
+            "y": 1450,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID411",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_27M3_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673089694
+          },
+          {
+            "closed": false,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "n57nt55",
+            "type": "disc",
+            "name": "26M3",
+            "x": 1750,
+            "y": 1290,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID412",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_26M3_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796680589257
+          },
+          {
+            "closed": false,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "ncoe6z5",
+            "type": "breaker",
+            "name": "26M4",
+            "x": 1750,
+            "y": 1330,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID413",
+              "sourceType": "disjuntor",
+              "sourceReference": "MESQ_26M4",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "last": 1796672353762,
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            }
+          },
+          {
+            "closed": false,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nvbz1p6",
+            "type": "disc",
+            "name": "26M5",
+            "x": 1750,
+            "y": 1370,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID415",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_26M5_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796680589651
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "n9yw3zh",
+            "type": "breaker",
+            "name": "24M4",
+            "x": 1750,
+            "y": 1810,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID433",
+              "sourceType": "disjuntor",
+              "sourceReference": "MESQ_24M4",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "last": 1796680592932,
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            }
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nvx4bb8",
+            "type": "disc",
+            "name": "24M3",
+            "x": 1750,
+            "y": 1850,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID435",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_24M3_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673087276
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "ngm6fte",
+            "type": "disc",
+            "name": "24M5",
+            "x": 1750,
+            "y": 1770,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID436",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_24M5_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673088588
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nmogm51",
+            "type": "disc",
+            "name": "18M3",
+            "x": 470,
+            "y": 1850,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID250",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_18M3_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673078730
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "n7zvhzb",
+            "type": "breaker",
+            "name": "18M4",
+            "x": 470,
+            "y": 1810,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID248",
+              "sourceType": "disjuntor",
+              "sourceReference": "MESQ_18M4",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "last": 1796680602868,
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            }
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "noyvo3p",
+            "type": "disc",
+            "name": "18M5",
+            "x": 470,
+            "y": 1770,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID251",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_18M5_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673079065
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "n6ksth4",
+            "type": "disc",
+            "name": "19M3",
+            "x": 470,
+            "y": 1690,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID252",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_19M3_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673079496
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "naeqpfx",
+            "type": "breaker",
+            "name": "19M4",
+            "x": 470,
+            "y": 1650,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID55",
+              "sourceType": "disjuntor",
+              "sourceReference": "MESQ_19M4",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "last": 1796680603636,
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            }
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nf21y6d",
+            "type": "disc",
+            "name": "19M5",
+            "x": 470,
+            "y": 1610,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID442",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_19M5_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673079827
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nsvcobb",
+            "type": "disc",
+            "name": "17M5",
+            "x": 470,
+            "y": 1530,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID59",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_17M5_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673080183
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "n25aj1y",
+            "type": "breaker",
+            "name": "17M4",
+            "x": 470,
+            "y": 1490,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID82",
+              "sourceType": "disjuntor",
+              "sourceReference": "MESQ_17M4",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "last": 1796680604520,
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            }
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nkb63w1",
+            "type": "disc",
+            "name": "17M3",
+            "x": 470,
+            "y": 1450,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID58",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_17M3_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "last": 1796673080568,
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            }
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nvvzf3m",
+            "type": "disc",
+            "name": "16M5",
+            "x": 470,
+            "y": 1370,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID52",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_16M5_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673081301
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nptt708",
+            "type": "breaker",
+            "name": "16M4",
+            "x": 470,
+            "y": 1330,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID53",
+              "sourceType": "disjuntor",
+              "sourceReference": "MESQ_16M4",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "last": 1796680605448,
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            }
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "n1crewx",
+            "type": "disc",
+            "name": "16M3",
+            "x": 470,
+            "y": 1290,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID51",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_16M3_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673081681
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nqbgk87",
+            "type": "breaker",
+            "name": "8M4",
+            "x": -20,
+            "y": 1330,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID715",
+              "sourceType": "disjuntor",
+              "sourceReference": "MESQ_8M4",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796680610512
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nwfkggv",
+            "type": "disc",
+            "name": "8M3",
+            "x": -20,
+            "y": 1290,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID716",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_8M3_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673073590
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "noh3ncj",
+            "type": "disc",
+            "name": "6M3",
+            "x": -180,
+            "y": 1850,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID367",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_6M3_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673070823
+          },
+          {
+            "closed": false,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nrx5o1m",
+            "type": "breaker",
+            "name": "6M4",
+            "x": -180,
+            "y": 1810,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID361",
+              "sourceType": "disjuntor",
+              "sourceReference": "MESQ_6M4",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796680725448
+          },
+          {
+            "closed": false,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nxj4xeg",
+            "type": "breaker",
+            "name": "4M4",
+            "x": -180,
+            "y": 1330,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID365",
+              "sourceType": "disjuntor",
+              "sourceReference": "MESQ_4M4",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796680724468
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nd4tq3x",
+            "type": "disc",
+            "name": "4M3",
+            "x": -180,
+            "y": 1290,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID363",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_4M3_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673072503
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nxbduh2",
+            "type": "disc",
+            "name": "6M5",
+            "x": -180,
+            "y": 1770,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID360",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_6M5_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673071223
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "ncnkz1z",
+            "type": "disc",
+            "name": "4M5",
+            "x": -180,
+            "y": 1370,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID364",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_4M5_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673072853
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nxfdhjh",
+            "type": "disc",
+            "name": "8M5",
+            "x": -20,
+            "y": 1370,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID898",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_8M5_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673074515
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nwwrgwv",
+            "type": "disc",
+            "name": "10M3",
+            "x": -20,
+            "y": 1850,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID960",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_10M3_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673077647
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "n6sllmw",
+            "type": "breaker",
+            "name": "10M4",
+            "x": -20,
+            "y": 1810,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID961",
+              "sourceType": "disjuntor",
+              "sourceReference": "MESQ_10M4",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796680607241
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "n3frs41",
+            "type": "disc",
+            "name": "10M5",
+            "x": -20,
+            "y": 1770,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID962",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_10M5_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673077131
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nd11l0w",
+            "type": "disc",
+            "name": "11M3",
+            "x": -20,
+            "y": 1690,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID963",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_11M3_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673076538
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "n3101m4",
+            "type": "breaker",
+            "name": "11M4",
+            "x": -20,
+            "y": 1650,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID964",
+              "sourceType": "disjuntor",
+              "sourceReference": "MESQ_11M4",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796680608552
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nqsehbf",
+            "type": "disc",
+            "name": "11M5",
+            "x": -20,
+            "y": 1610,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID965",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_11M5_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673075847
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "n8ofutg",
+            "type": "disc",
+            "name": "9M5",
+            "x": -20,
+            "y": 1530,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID966",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_9M5_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673075367
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "nv17ztt",
+            "type": "breaker",
+            "name": "9M4",
+            "x": -20,
+            "y": 1490,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID967",
+              "sourceType": "disjuntor",
+              "sourceReference": "MESQ_9M4",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796680609844
+          },
+          {
+            "closed": true,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "n9aog99",
+            "type": "disc",
+            "name": "9M3",
+            "x": -20,
+            "y": 1450,
+            "meas": [],
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID968",
+              "sourceType": "chavedistrib",
+              "sourceReference": "MESQ_9M3_AF",
+              "recognitionRule": "TIPO_EXPLICITO",
+              "importerVersion": "2.0.0"
+            },
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            },
+            "last": 1796673074955
+          },
+          {
+            "kv": 138,
+            "len": 2100,
+            "hor": true,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "n1bwl8d",
+            "type": "bus",
+            "name": "B2",
+            "x": 800,
+            "y": 1887,
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID238",
+              "sourceType": "LT",
+              "sourceReference": "B2",
+              "recognitionRule": "LT_LONGA_GROSSA_COM_NOME_DE_BARRA",
+              "importerVersion": "2.0.0"
+            }
+          },
+          {
+            "id": "n0mb9hy",
+            "type": "bus",
+            "name": "B1",
+            "x": 185,
+            "y": 1250,
+            "rot": 0,
+            "kv": 138,
+            "len": 870,
+            "hor": true,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID1111",
+              "sourceType": "LT",
+              "sourceReference": "B1",
+              "recognitionRule": "LT_LONGA_GROSSA_COM_NOME_DE_BARRA",
+              "importerVersion": "2.0.0"
+            }
+          },
+          {
+            "id": "n053twb",
+            "type": "bus",
+            "name": "B3",
+            "x": 1246,
+            "y": 1250,
+            "rot": 0,
+            "kv": 138,
+            "len": 1168,
+            "hor": true,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "sourceData": {
+              "format": "SAGE_VISBASE",
+              "sourceId": "ID1111",
+              "sourceType": "LT",
+              "sourceReference": "B1",
+              "recognitionRule": "LT_LONGA_GROSSA_COM_NOME_DE_BARRA",
+              "importerVersion": "2.0.0"
+            }
+          },
+          {
+            "id": "nk8sgns",
+            "type": "sectionMark",
+            "name": "undefined-01",
+            "x": 641,
+            "y": 1250,
+            "rot": 0,
+            "kv": 0,
+            "meas": [],
+            "passive": true,
+            "sectionIndicator": true,
+            "showLabel": false
+          },
+          {
+            "id": "ne3pp8l",
+            "type": "line",
+            "name": "IPAT1-3",
+            "x": -80,
+            "y": 2090,
+            "rot": 90,
+            "kv": "230",
+            "live": true,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            }
+          },
+          {
+            "id": "n5jkrmi",
+            "type": "junction",
+            "name": "PC-01",
+            "x": -20,
+            "y": 1410,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "n9aom1w",
+            "type": "junction",
+            "name": "PC-02",
+            "x": -20,
+            "y": 1570,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "nli5kdy",
+            "type": "junction",
+            "name": "PC-03",
+            "x": -20,
+            "y": 1730,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "n0vgnfh",
+            "type": "junction",
+            "name": "PC-04",
+            "x": 470,
+            "y": 1410,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "nhrri91",
+            "type": "junction",
+            "name": "PC-05",
+            "x": 470,
+            "y": 1570,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "n97il0l",
+            "type": "junction",
+            "name": "PC-06",
+            "x": 470,
+            "y": 1730,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "n9tkscw",
+            "type": "junction",
+            "name": "PC-07",
+            "x": 1020,
+            "y": 1730,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "nahl5wz",
+            "type": "junction",
+            "name": "PC-08",
+            "x": 1020,
+            "y": 1570,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "nmxhcd2",
+            "type": "junction",
+            "name": "PC-09",
+            "x": 1020,
+            "y": 1410,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "n9oow5h",
+            "type": "junction",
+            "name": "PC-10",
+            "x": 1750,
+            "y": 1410,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "ns2txbl",
+            "type": "junction",
+            "name": "PC-11",
+            "x": 1750,
+            "y": 1730,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "nru97cd",
+            "type": "junction",
+            "name": "PC-12",
+            "x": -180,
+            "y": 1410,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "nt5koj9",
+            "type": "junction",
+            "name": "PC-13",
+            "x": -80,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "n2ca49n",
+            "type": "earth",
+            "name": "AT-01",
+            "x": 20,
+            "y": 1990,
+            "rot": 90,
+            "closed": false,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "autoRotationInfo": {
+              "orientation": "horizontal",
+              "rotation": 90,
+              "reason": "Todas as ligações saem horizontalmente."
+            }
+          },
+          {
+            "id": "nx36zkw",
+            "type": "disc",
+            "name": "SC-35",
+            "x": -30,
+            "y": 1990,
+            "rot": 0,
+            "closed": false,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "nj4sfbe",
+            "type": "disc",
+            "name": "SC-36",
+            "x": -80,
+            "y": 1950,
+            "rot": 90,
+            "closed": true,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "last": 1796673337678
+          },
+          {
+            "id": "npzjock",
+            "type": "junction",
+            "name": "PC-14",
+            "x": -80,
+            "y": 1920,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "nnk83dh",
+            "type": "line",
+            "name": "UHPORT",
+            "x": 110,
+            "y": 2090,
+            "rot": 90,
+            "kv": "230",
+            "live": true,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            }
+          },
+          {
+            "id": "n9emwk3",
+            "type": "junction",
+            "name": "PC-15",
+            "x": 110,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "n3uwa1e",
+            "type": "earth",
+            "name": "AT-02",
+            "x": 210,
+            "y": 1990,
+            "rot": 90,
+            "closed": false,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "autoRotationInfo": {
+              "orientation": "horizontal",
+              "rotation": 90,
+              "reason": "Todas as ligações saem horizontalmente."
+            }
+          },
+          {
+            "id": "n23ecum",
+            "type": "disc",
+            "name": "SC-37",
+            "x": 160,
+            "y": 1990,
+            "rot": 0,
+            "closed": false,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "nzsetmg",
+            "type": "disc",
+            "name": "SC-38",
+            "x": 110,
+            "y": 1950,
+            "rot": 90,
+            "closed": true,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "last": 1796673336682
+          },
+          {
+            "id": "nqu3now",
+            "type": "junction",
+            "name": "PC-16",
+            "x": 110,
+            "y": 1920,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "mw": 10,
+            "fp": 0.92,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "n6aace0",
+            "x": 330,
+            "y": 2090,
+            "operationTag": null,
+            "type": "load",
+            "name": "USIM-1",
+            "kv": 230,
+            "autoRotationLocked": false,
+            "autoRotationUpdatedAt": 1796673210719
+          },
+          {
+            "id": "nzsmj8p",
+            "type": "junction",
+            "name": "PC-17",
+            "x": 330,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "nq4o38e",
+            "type": "earth",
+            "name": "AT-03",
+            "x": 430,
+            "y": 1990,
+            "rot": 90,
+            "closed": false,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "autoRotationInfo": {
+              "orientation": "horizontal",
+              "rotation": 90,
+              "reason": "Todas as ligações saem horizontalmente."
+            }
+          },
+          {
+            "id": "ncz3dgd",
+            "type": "disc",
+            "name": "SC-39",
+            "x": 380,
+            "y": 1990,
+            "rot": 0,
+            "closed": false,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "n1lceer",
+            "type": "disc",
+            "name": "SC-40",
+            "x": 330,
+            "y": 1950,
+            "rot": 90,
+            "closed": true,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "last": 1796673335992
+          },
+          {
+            "id": "n9g6o4u",
+            "type": "junction",
+            "name": "PC-18",
+            "x": 330,
+            "y": 1920,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "mw": 10,
+            "fp": 0.92,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "id": "n9nam7n",
+            "x": 590,
+            "y": 2090,
+            "operationTag": null,
+            "type": "load",
+            "name": "USIM-2",
+            "kv": 230,
+            "autoRotationLocked": false,
+            "autoRotationUpdatedAt": 1796673232424
+          },
+          {
+            "id": "nmyq5ud",
+            "type": "junction",
+            "name": "PC-19",
+            "x": 590,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "nnmi8hg",
+            "type": "earth",
+            "name": "AT-04",
+            "x": 690,
+            "y": 1990,
+            "rot": 90,
+            "closed": false,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "autoRotationInfo": {
+              "orientation": "horizontal",
+              "rotation": 90,
+              "reason": "Todas as ligações saem horizontalmente."
+            }
+          },
+          {
+            "id": "nzizsp6",
+            "type": "disc",
+            "name": "SC-41",
+            "x": 640,
+            "y": 1990,
+            "rot": 0,
+            "closed": false,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "nutejet",
+            "type": "disc",
+            "name": "SC-42",
+            "x": 590,
+            "y": 1950,
+            "rot": 90,
+            "closed": true,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "last": 1796673335306
+          },
+          {
+            "id": "nbdtebd",
+            "type": "junction",
+            "name": "PC-20",
+            "x": 590,
+            "y": 1920,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "n0oul2q",
+            "type": "line",
+            "name": "IPAT1-2",
+            "x": 860,
+            "y": 2090,
+            "rot": 90,
+            "kv": "230",
+            "live": true,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            }
+          },
+          {
+            "id": "nbr6s9f",
+            "type": "junction",
+            "name": "PC-21",
+            "x": 860,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "nklmdjl",
+            "type": "earth",
+            "name": "AT-05",
+            "x": 960,
+            "y": 1990,
+            "rot": 90,
+            "closed": false,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "autoRotationInfo": {
+              "orientation": "horizontal",
+              "rotation": 90,
+              "reason": "Todas as ligações saem horizontalmente."
+            }
+          },
+          {
+            "id": "nmblb4a",
+            "type": "disc",
+            "name": "SC-43",
+            "x": 910,
+            "y": 1990,
+            "rot": 0,
+            "closed": false,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "nkbqr2r",
+            "type": "disc",
+            "name": "SC-44",
+            "x": 860,
+            "y": 1950,
+            "rot": 90,
+            "closed": true,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "last": 1796673332168
+          },
+          {
+            "id": "ndhvtez",
+            "type": "junction",
+            "name": "PC-22",
+            "x": 860,
+            "y": 1920,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "n84vmoj",
+            "type": "line",
+            "name": "BAGU",
+            "x": 1110,
+            "y": 2090,
+            "rot": 90,
+            "kv": "230",
+            "live": true,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            }
+          },
+          {
+            "id": "nzeqsr9",
+            "type": "junction",
+            "name": "PC-23",
+            "x": 1110,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "nxk627i",
+            "type": "earth",
+            "name": "AT-06",
+            "x": 1210,
+            "y": 1990,
+            "rot": 90,
+            "closed": false,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "autoRotationInfo": {
+              "orientation": "horizontal",
+              "rotation": 90,
+              "reason": "Todas as ligações saem horizontalmente."
+            }
+          },
+          {
+            "id": "nsxc7gq",
+            "type": "disc",
+            "name": "SC-45",
+            "x": 1160,
+            "y": 1990,
+            "rot": 0,
+            "closed": false,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "nwnut2y",
+            "type": "disc",
+            "name": "SC-46",
+            "x": 1110,
+            "y": 1950,
+            "rot": 90,
+            "closed": true,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "last": 1796673332890
+          },
+          {
+            "id": "nk244cz",
+            "type": "junction",
+            "name": "PC-24",
+            "x": 1110,
+            "y": 1920,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "n5gdvnl",
+            "type": "line",
+            "name": "TIMOT2",
+            "x": 1640,
+            "y": 2090,
+            "rot": 90,
+            "kv": "230",
+            "live": true,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            }
+          },
+          {
+            "id": "n7yukgz",
+            "type": "junction",
+            "name": "PC-25",
+            "x": 1640,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "n6aogju",
+            "type": "earth",
+            "name": "AT-07",
+            "x": 1740,
+            "y": 1990,
+            "rot": 90,
+            "closed": false,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "autoRotationInfo": {
+              "orientation": "horizontal",
+              "rotation": 90,
+              "reason": "Todas as ligações saem horizontalmente."
+            }
+          },
+          {
+            "id": "n3p0j9n",
+            "type": "disc",
+            "name": "SC-47",
+            "x": 1690,
+            "y": 1990,
+            "rot": 0,
+            "closed": false,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "nfkyu9n",
+            "type": "disc",
+            "name": "SC-48",
+            "x": 1640,
+            "y": 1950,
+            "rot": 90,
+            "closed": true,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "last": 1796673334346
+          },
+          {
+            "id": "n1428qy",
+            "type": "junction",
+            "name": "PC-26",
+            "x": 1640,
+            "y": 1920,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "n1kgiuv",
+            "type": "line",
+            "name": "GVAL6",
+            "x": 1370,
+            "y": 2090,
+            "rot": 90,
+            "kv": "230",
+            "live": true,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "autoRotationInfo": {
+              "orientation": "vertical",
+              "rotation": 90,
+              "reason": "Todas as ligações saem verticalmente."
+            }
+          },
+          {
+            "id": "nxcake7",
+            "type": "junction",
+            "name": "PC-27",
+            "x": 1370,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "n8fhmto",
+            "type": "earth",
+            "name": "AT-08",
+            "x": 1470,
+            "y": 1990,
+            "rot": 90,
+            "closed": false,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "autoRotationInfo": {
+              "orientation": "horizontal",
+              "rotation": 90,
+              "reason": "Todas as ligações saem horizontalmente."
+            }
+          },
+          {
+            "id": "ncnxzso",
+            "type": "disc",
+            "name": "SC-49",
+            "x": 1420,
+            "y": 1990,
+            "rot": 0,
+            "closed": false,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "n52m7to",
+            "type": "disc",
+            "name": "SC-50",
+            "x": 1370,
+            "y": 1950,
+            "rot": 90,
+            "closed": true,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "last": 1796673333602
+          },
+          {
+            "id": "ne3a4dv",
+            "type": "junction",
+            "name": "PC-28",
+            "x": 1370,
+            "y": 1920,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "nlbh2xu",
+            "type": "junction",
+            "name": "PC-41",
+            "x": 1110,
+            "y": 1730,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
+          },
+          {
+            "id": "nl7ah0h",
+            "type": "junction",
+            "name": "PC-42",
+            "x": 1370,
+            "y": 1570,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto"
           }
         ],
         "links": [
@@ -4213,836 +4233,6 @@
             "points": []
           },
           {
-            "a": "npg1z0f",
-            "b": "n1lrdpt",
-            "points": []
-          },
-          {
-            "a": "n1lrdpt",
-            "b": "nkimoyc",
-            "points": []
-          },
-          {
-            "a": "nb85f87",
-            "b": "nqcufjw",
-            "points": []
-          },
-          {
-            "a": "nzkiz06",
-            "b": "nqcufjw",
-            "points": []
-          },
-          {
-            "a": "nbrymk8",
-            "b": "ncjle3b",
-            "points": []
-          },
-          {
-            "a": "nl5tnjy",
-            "b": "ncjle3b",
-            "points": []
-          },
-          {
-            "a": "nl5tnjy",
-            "b": "n7m3lvy",
-            "points": []
-          },
-          {
-            "a": "n7m3lvy",
-            "b": "nzkiz06",
-            "points": []
-          },
-          {
-            "a": "nbrymk8",
-            "b": "nhewdtr",
-            "points": []
-          },
-          {
-            "a": "nd7an5i",
-            "b": "nhewdtr",
-            "points": []
-          },
-          {
-            "a": "nd7an5i",
-            "b": "nrqd1ac",
-            "points": []
-          },
-          {
-            "a": "nv7x90v",
-            "b": "nd6y89q",
-            "points": []
-          },
-          {
-            "a": "nd6y89q",
-            "b": "nel7b6a",
-            "points": []
-          },
-          {
-            "a": "nv7x90v",
-            "b": "n4hwgdz",
-            "points": []
-          },
-          {
-            "a": "nzovagl",
-            "b": "n4hwgdz",
-            "points": []
-          },
-          {
-            "a": "nzovagl",
-            "b": "nt4fhh0",
-            "points": []
-          },
-          {
-            "a": "nt4fhh0",
-            "b": "n7edbm5",
-            "points": []
-          },
-          {
-            "a": "n7edbm5",
-            "b": "ndaz3h3",
-            "points": []
-          },
-          {
-            "a": "ne0c8og",
-            "b": "ndaz3h3",
-            "points": []
-          },
-          {
-            "a": "nb85f87",
-            "b": "npg1z0f",
-            "points": []
-          },
-          {
-            "a": "n99ihnt",
-            "b": "npg1z0f",
-            "points": []
-          },
-          {
-            "a": "n99ihnt",
-            "b": "n0fgxwd",
-            "points": []
-          },
-          {
-            "a": "nizftte",
-            "b": "n0fgxwd",
-            "points": []
-          },
-          {
-            "a": "nizftte",
-            "b": "nn8iie9",
-            "points": []
-          },
-          {
-            "a": "nn8iie9",
-            "b": "ne0c8og",
-            "points": []
-          },
-          {
-            "a": "nel7b6a",
-            "b": "nrqd1ac",
-            "points": []
-          },
-          {
-            "a": "nc0f36h",
-            "b": "nhewdtr",
-            "points": []
-          },
-          {
-            "a": "nc0f36h",
-            "b": "nmkiv2z",
-            "points": []
-          },
-          {
-            "a": "njh6se4",
-            "b": "nmkiv2z",
-            "points": []
-          },
-          {
-            "a": "nw0j9q9",
-            "b": "n6pdp0a",
-            "points": []
-          },
-          {
-            "a": "n6pdp0a",
-            "b": "njh6se4",
-            "points": []
-          },
-          {
-            "a": "nw0j9q9",
-            "b": "n4vf33p",
-            "points": []
-          },
-          {
-            "a": "nl1ufxh",
-            "b": "n4vf33p",
-            "points": []
-          },
-          {
-            "a": "nw2pven",
-            "b": "n0yg4zz",
-            "points": []
-          },
-          {
-            "a": "n0yg4zz",
-            "b": "nl1ufxh",
-            "points": []
-          },
-          {
-            "a": "nw2pven",
-            "b": "n9ga6lu",
-            "points": []
-          },
-          {
-            "a": "nak3gsn",
-            "b": "n9ga6lu",
-            "points": []
-          },
-          {
-            "a": "n29hbeg",
-            "b": "nswaier",
-            "points": []
-          },
-          {
-            "a": "nswaier",
-            "b": "nak3gsn",
-            "points": []
-          },
-          {
-            "a": "n29hbeg",
-            "b": "nry8qd7",
-            "points": []
-          },
-          {
-            "a": "n7q1hxi",
-            "b": "nry8qd7",
-            "points": []
-          },
-          {
-            "a": "n7q1hxi",
-            "b": "npg1z0f",
-            "points": []
-          },
-          {
-            "a": "nhvzrp9",
-            "b": "nhewdtr",
-            "points": []
-          },
-          {
-            "a": "nhvzrp9",
-            "b": "nf7etor",
-            "points": []
-          },
-          {
-            "a": "n0y1dlz",
-            "b": "nf7etor",
-            "points": []
-          },
-          {
-            "a": "nbr9223",
-            "b": "nb1079w",
-            "points": []
-          },
-          {
-            "a": "nb1079w",
-            "b": "n0y1dlz",
-            "points": []
-          },
-          {
-            "a": "nbr9223",
-            "b": "nnjle3e",
-            "points": []
-          },
-          {
-            "a": "n46lpq0",
-            "b": "nnjle3e",
-            "points": []
-          },
-          {
-            "a": "nbha3o7",
-            "b": "nzy63aw",
-            "points": []
-          },
-          {
-            "a": "nzy63aw",
-            "b": "n46lpq0",
-            "points": []
-          },
-          {
-            "a": "nyjce0q",
-            "b": "nbha3o7",
-            "points": []
-          },
-          {
-            "a": "nskp5pv",
-            "b": "nyjce0q",
-            "points": []
-          },
-          {
-            "a": "n6s5qsg",
-            "b": "nw15kz4",
-            "points": []
-          },
-          {
-            "a": "nw15kz4",
-            "b": "nskp5pv",
-            "points": []
-          },
-          {
-            "a": "n6s5qsg",
-            "b": "npj9kn7",
-            "points": []
-          },
-          {
-            "a": "nf32tze",
-            "b": "npj9kn7",
-            "points": []
-          },
-          {
-            "a": "nf32tze",
-            "b": "nkimoyc",
-            "points": []
-          },
-          {
-            "a": "nv664zp",
-            "b": "nhewdtr",
-            "points": []
-          },
-          {
-            "a": "nv664zp",
-            "b": "nboljt3",
-            "points": []
-          },
-          {
-            "a": "nl35izy",
-            "b": "nboljt3",
-            "points": []
-          },
-          {
-            "a": "n9fqrfk",
-            "b": "nkimoyc",
-            "points": []
-          },
-          {
-            "a": "nif1bsp",
-            "b": "no9ndxx",
-            "points": []
-          },
-          {
-            "a": "n9fqrfk",
-            "b": "no9ndxx",
-            "points": []
-          },
-          {
-            "a": "ne015ep",
-            "b": "noouvz4",
-            "points": []
-          },
-          {
-            "a": "njjan8s",
-            "b": "noouvz4",
-            "points": []
-          },
-          {
-            "a": "njjan8s",
-            "b": "n7or4ur",
-            "points": []
-          },
-          {
-            "a": "n7or4ur",
-            "b": "nif1bsp",
-            "points": []
-          },
-          {
-            "a": "ne015ep",
-            "b": "n04odou",
-            "points": []
-          },
-          {
-            "a": "n04odou",
-            "b": "nl35izy",
-            "points": []
-          },
-          {
-            "a": "n4ih0mk",
-            "b": "nesqo58",
-            "points": []
-          },
-          {
-            "a": "nesqo58",
-            "b": "npbavna",
-            "points": []
-          },
-          {
-            "a": "npbavna",
-            "b": "nhryju9",
-            "points": []
-          },
-          {
-            "a": "nhryju9",
-            "b": "nd6y89q",
-            "points": [
-              {
-                "x": -30,
-                "y": 1900
-              }
-            ]
-          },
-          {
-            "a": "n4bqwus",
-            "b": "nuxwbmw",
-            "points": [
-              {
-                "x": 70,
-                "y": 2160
-              }
-            ]
-          },
-          {
-            "a": "nuxwbmw",
-            "b": "nesqo58",
-            "points": []
-          },
-          {
-            "a": "nygaz6o",
-            "b": "nntxfug",
-            "points": []
-          },
-          {
-            "a": "nntxfug",
-            "b": "nxwfj8v",
-            "points": []
-          },
-          {
-            "a": "nxwfj8v",
-            "b": "neyjrod",
-            "points": []
-          },
-          {
-            "a": "nj7au6q",
-            "b": "nxu0zcb",
-            "points": [
-              {
-                "x": 260,
-                "y": 2160
-              }
-            ]
-          },
-          {
-            "a": "nxu0zcb",
-            "b": "nntxfug",
-            "points": []
-          },
-          {
-            "a": "neyjrod",
-            "b": "nt4fhh0",
-            "points": [
-              {
-                "x": 160,
-                "y": 1740
-              }
-            ]
-          },
-          {
-            "a": "nvuo9yw",
-            "b": "n60saqz",
-            "points": []
-          },
-          {
-            "a": "n60saqz",
-            "b": "n4msy1p",
-            "points": []
-          },
-          {
-            "a": "n4msy1p",
-            "b": "n42popr",
-            "points": []
-          },
-          {
-            "a": "n9xqh32",
-            "b": "n97yd4r",
-            "points": [
-              {
-                "x": 480,
-                "y": 2160
-              }
-            ]
-          },
-          {
-            "a": "n97yd4r",
-            "b": "n60saqz",
-            "points": []
-          },
-          {
-            "a": "n42popr",
-            "b": "n6pdp0a",
-            "points": [
-              {
-                "x": 380,
-                "y": 1900
-              }
-            ]
-          },
-          {
-            "a": "nuz1a8q",
-            "b": "n2ix3v2",
-            "points": []
-          },
-          {
-            "a": "n2ix3v2",
-            "b": "no5apw3",
-            "points": []
-          },
-          {
-            "a": "no5apw3",
-            "b": "nvt0ag4",
-            "points": []
-          },
-          {
-            "a": "ndxaje7",
-            "b": "nraqsoo",
-            "points": [
-              {
-                "x": 740,
-                "y": 2160
-              }
-            ]
-          },
-          {
-            "a": "nraqsoo",
-            "b": "n2ix3v2",
-            "points": []
-          },
-          {
-            "a": "nvt0ag4",
-            "b": "n0yg4zz",
-            "points": [
-              {
-                "x": 640,
-                "y": 1740
-              }
-            ]
-          },
-          {
-            "a": "naju4zv",
-            "b": "n7007oy",
-            "points": []
-          },
-          {
-            "a": "n7007oy",
-            "b": "nvj5bqz",
-            "points": []
-          },
-          {
-            "a": "nvj5bqz",
-            "b": "nyiy7rt",
-            "points": []
-          },
-          {
-            "a": "n1piu6g",
-            "b": "n6fzi5c",
-            "points": [
-              {
-                "x": 1010,
-                "y": 2160
-              }
-            ]
-          },
-          {
-            "a": "n6fzi5c",
-            "b": "n7007oy",
-            "points": []
-          },
-          {
-            "a": "np66q9z",
-            "b": "nnvwns8",
-            "points": []
-          },
-          {
-            "a": "nnvwns8",
-            "b": "nyz9mhg",
-            "points": []
-          },
-          {
-            "a": "nyz9mhg",
-            "b": "n14uvw4",
-            "points": []
-          },
-          {
-            "a": "n9egkwb",
-            "b": "nwq1t6l",
-            "points": [
-              {
-                "x": 1260,
-                "y": 2160
-              }
-            ]
-          },
-          {
-            "a": "nwq1t6l",
-            "b": "nnvwns8",
-            "points": []
-          },
-          {
-            "a": "n64apzj",
-            "b": "nf7bknz",
-            "points": []
-          },
-          {
-            "a": "nf7bknz",
-            "b": "na62w8x",
-            "points": []
-          },
-          {
-            "a": "na62w8x",
-            "b": "nfstynk",
-            "points": []
-          },
-          {
-            "a": "n41s0ik",
-            "b": "nj65yea",
-            "points": [
-              {
-                "x": 1790,
-                "y": 2160
-              }
-            ]
-          },
-          {
-            "a": "nj65yea",
-            "b": "nf7bknz",
-            "points": []
-          },
-          {
-            "a": "nfstynk",
-            "b": "n7or4ur",
-            "points": [
-              {
-                "x": 1690,
-                "y": 1580
-              }
-            ]
-          },
-          {
-            "a": "nyiy7rt",
-            "b": "nswaier",
-            "points": [
-              {
-                "x": 910,
-                "y": 1580
-              }
-            ]
-          },
-          {
-            "a": "nlf06ph",
-            "b": "n0xagxm",
-            "points": []
-          },
-          {
-            "a": "n0xagxm",
-            "b": "nmp5sti",
-            "points": []
-          },
-          {
-            "a": "nmp5sti",
-            "b": "ne5zfrr",
-            "points": []
-          },
-          {
-            "a": "npxb4cs",
-            "b": "ns2cf6l",
-            "points": [
-              {
-                "x": 1520,
-                "y": 2160
-              }
-            ]
-          },
-          {
-            "a": "ns2cf6l",
-            "b": "n0xagxm",
-            "points": []
-          },
-          {
-            "a": "npg1z0f",
-            "b": "n1lrdpt",
-            "points": []
-          },
-          {
-            "a": "n1lrdpt",
-            "b": "nkimoyc",
-            "points": []
-          },
-          {
-            "a": "nbrymk8",
-            "b": "nhewdtr",
-            "points": []
-          },
-          {
-            "a": "nd7an5i",
-            "b": "nhewdtr",
-            "points": []
-          },
-          {
-            "a": "nb85f87",
-            "b": "npg1z0f",
-            "points": []
-          },
-          {
-            "a": "n99ihnt",
-            "b": "npg1z0f",
-            "points": []
-          },
-          {
-            "a": "nc0f36h",
-            "b": "nhewdtr",
-            "points": []
-          },
-          {
-            "a": "n7q1hxi",
-            "b": "npg1z0f",
-            "points": []
-          },
-          {
-            "a": "nhvzrp9",
-            "b": "nhewdtr",
-            "points": []
-          },
-          {
-            "a": "nf32tze",
-            "b": "nkimoyc",
-            "points": []
-          },
-          {
-            "a": "nv664zp",
-            "b": "nhewdtr",
-            "points": []
-          },
-          {
-            "a": "n9fqrfk",
-            "b": "nkimoyc",
-            "points": []
-          },
-          {
-            "a": "nfggn3e",
-            "b": "n7m3lvy",
-            "aPort": "S",
-            "bPort": null,
-            "points": [
-              {
-                "x": 210,
-                "y": 1260
-              },
-              {
-                "x": -60,
-                "y": 1260
-              },
-              {
-                "x": -60,
-                "y": 1580
-              }
-            ],
-            "terminalData": {
-              "system": "TRAFO_PST",
-              "version": 1,
-              "createdAt": "2026-12-07T19:56:22.472Z"
-            }
-          },
-          {
-            "a": "nrv41s9",
-            "b": "nn8iie9",
-            "aPort": "S",
-            "bPort": null,
-            "points": [
-              {
-                "x": 730,
-                "y": 1360
-              },
-              {
-                "x": 170,
-                "y": 1360
-              },
-              {
-                "x": 170,
-                "y": 1580
-              }
-            ],
-            "terminalData": {
-              "system": "TRAFO_PST",
-              "version": 1,
-              "createdAt": "2026-12-07T19:56:54.474Z"
-            }
-          },
-          {
-            "a": "n14uvw4",
-            "b": "nb1079w",
-            "points": [
-              {
-                "x": 1160,
-                "y": 1900
-              }
-            ]
-          },
-          {
-            "a": "ne5zfrr",
-            "b": "nzy63aw",
-            "points": [
-              {
-                "x": 1420,
-                "y": 1740
-              }
-            ]
-          },
-          {
-            "a": "njjihsp",
-            "b": "nw15kz4",
-            "aPort": "S",
-            "bPort": null,
-            "points": [
-              {
-                "x": 920,
-                "y": 1360
-              },
-              {
-                "x": 1200,
-                "y": 1360
-              },
-              {
-                "x": 1200,
-                "y": 1580
-              }
-            ],
-            "terminalData": {
-              "system": "TRAFO_PST",
-              "version": 1,
-              "createdAt": "2026-12-07T19:58:21.063Z"
-            }
-          },
-          {
-            "a": "nomw7av",
-            "b": "n04odou",
-            "aPort": "S",
-            "bPort": null,
-            "points": [
-              {
-                "x": 1220,
-                "y": 1230
-              },
-              {
-                "x": 1940,
-                "y": 1230
-              },
-              {
-                "x": 1940,
-                "y": 1900
-              }
-            ],
-            "terminalData": {
-              "system": "TRAFO_PST",
-              "version": 1,
-              "createdAt": "2026-12-07T19:59:08.475Z"
-            }
-          },
-          {
             "a": "nrjeqkt",
             "b": "nrv41s9",
             "points": [
@@ -5061,13 +4251,923 @@
             "a": "nj6s8mj",
             "b": "nw3bh2a",
             "points": []
+          },
+          {
+            "a": "n0mb9hy",
+            "b": "nk8sgns",
+            "points": []
+          },
+          {
+            "a": "nk8sgns",
+            "b": "n053twb",
+            "points": []
+          },
+          {
+            "a": "nd4tq3x",
+            "b": "nxj4xeg",
+            "points": []
+          },
+          {
+            "a": "ncnkz1z",
+            "b": "nxj4xeg",
+            "points": []
+          },
+          {
+            "a": "noh3ncj",
+            "b": "nrx5o1m",
+            "points": []
+          },
+          {
+            "a": "nxbduh2",
+            "b": "nrx5o1m",
+            "points": []
+          },
+          {
+            "a": "nxbduh2",
+            "b": "nru97cd",
+            "points": []
+          },
+          {
+            "a": "nru97cd",
+            "b": "ncnkz1z",
+            "points": []
+          },
+          {
+            "a": "noh3ncj",
+            "b": "n1bwl8d",
+            "points": []
+          },
+          {
+            "a": "nwwrgwv",
+            "b": "n1bwl8d",
+            "points": []
+          },
+          {
+            "a": "nwwrgwv",
+            "b": "n6sllmw",
+            "points": []
+          },
+          {
+            "a": "nd11l0w",
+            "b": "nli5kdy",
+            "points": []
+          },
+          {
+            "a": "nli5kdy",
+            "b": "n3frs41",
+            "points": []
+          },
+          {
+            "a": "nd11l0w",
+            "b": "n3101m4",
+            "points": []
+          },
+          {
+            "a": "nqsehbf",
+            "b": "n3101m4",
+            "points": []
+          },
+          {
+            "a": "nqsehbf",
+            "b": "n9aom1w",
+            "points": []
+          },
+          {
+            "a": "n9aom1w",
+            "b": "n8ofutg",
+            "points": []
+          },
+          {
+            "a": "n8ofutg",
+            "b": "nv17ztt",
+            "points": []
+          },
+          {
+            "a": "n9aog99",
+            "b": "nv17ztt",
+            "points": []
+          },
+          {
+            "a": "nd4tq3x",
+            "b": "n0mb9hy",
+            "points": []
+          },
+          {
+            "a": "nwfkggv",
+            "b": "n0mb9hy",
+            "points": []
+          },
+          {
+            "a": "nwfkggv",
+            "b": "nqbgk87",
+            "points": []
+          },
+          {
+            "a": "nxfdhjh",
+            "b": "nqbgk87",
+            "points": []
+          },
+          {
+            "a": "nxfdhjh",
+            "b": "n5jkrmi",
+            "points": []
+          },
+          {
+            "a": "n5jkrmi",
+            "b": "n9aog99",
+            "points": []
+          },
+          {
+            "a": "n3frs41",
+            "b": "n6sllmw",
+            "points": []
+          },
+          {
+            "a": "nmogm51",
+            "b": "n1bwl8d",
+            "points": []
+          },
+          {
+            "a": "nmogm51",
+            "b": "n7zvhzb",
+            "points": []
+          },
+          {
+            "a": "noyvo3p",
+            "b": "n7zvhzb",
+            "points": []
+          },
+          {
+            "a": "n6ksth4",
+            "b": "n97il0l",
+            "points": []
+          },
+          {
+            "a": "n97il0l",
+            "b": "noyvo3p",
+            "points": []
+          },
+          {
+            "a": "n6ksth4",
+            "b": "naeqpfx",
+            "points": []
+          },
+          {
+            "a": "nf21y6d",
+            "b": "naeqpfx",
+            "points": []
+          },
+          {
+            "a": "nsvcobb",
+            "b": "nhrri91",
+            "points": []
+          },
+          {
+            "a": "nhrri91",
+            "b": "nf21y6d",
+            "points": []
+          },
+          {
+            "a": "nsvcobb",
+            "b": "n25aj1y",
+            "points": []
+          },
+          {
+            "a": "nkb63w1",
+            "b": "n25aj1y",
+            "points": []
+          },
+          {
+            "a": "nvvzf3m",
+            "b": "n0vgnfh",
+            "points": []
+          },
+          {
+            "a": "n0vgnfh",
+            "b": "nkb63w1",
+            "points": []
+          },
+          {
+            "a": "nvvzf3m",
+            "b": "nptt708",
+            "points": []
+          },
+          {
+            "a": "n1crewx",
+            "b": "nptt708",
+            "points": []
+          },
+          {
+            "a": "n1crewx",
+            "b": "n0mb9hy",
+            "points": []
+          },
+          {
+            "a": "nt1u6at",
+            "b": "n1bwl8d",
+            "points": []
+          },
+          {
+            "a": "nt1u6at",
+            "b": "n4zcg5o",
+            "points": []
+          },
+          {
+            "a": "nqc1pmn",
+            "b": "n4zcg5o",
+            "points": []
+          },
+          {
+            "a": "ny4rdeg",
+            "b": "n9tkscw",
+            "points": []
+          },
+          {
+            "a": "n9tkscw",
+            "b": "nqc1pmn",
+            "points": []
+          },
+          {
+            "a": "ny4rdeg",
+            "b": "na85n1h",
+            "points": []
+          },
+          {
+            "a": "nsmna11",
+            "b": "na85n1h",
+            "points": []
+          },
+          {
+            "a": "n09fzey",
+            "b": "nahl5wz",
+            "points": []
+          },
+          {
+            "a": "nahl5wz",
+            "b": "nsmna11",
+            "points": []
+          },
+          {
+            "a": "n98tlq7",
+            "b": "n09fzey",
+            "points": []
+          },
+          {
+            "a": "n6hgj7k",
+            "b": "n98tlq7",
+            "points": []
+          },
+          {
+            "a": "nen0spa",
+            "b": "nmxhcd2",
+            "points": []
+          },
+          {
+            "a": "nmxhcd2",
+            "b": "n6hgj7k",
+            "points": []
+          },
+          {
+            "a": "nen0spa",
+            "b": "nyoqfbb",
+            "points": []
+          },
+          {
+            "a": "ne3tabf",
+            "b": "nyoqfbb",
+            "points": []
+          },
+          {
+            "a": "ne3tabf",
+            "b": "n053twb",
+            "points": []
+          },
+          {
+            "a": "nvx4bb8",
+            "b": "n1bwl8d",
+            "points": []
+          },
+          {
+            "a": "nvx4bb8",
+            "b": "n9yw3zh",
+            "points": []
+          },
+          {
+            "a": "ngm6fte",
+            "b": "n9yw3zh",
+            "points": []
+          },
+          {
+            "a": "n57nt55",
+            "b": "n053twb",
+            "points": []
+          },
+          {
+            "a": "nvbz1p6",
+            "b": "ncoe6z5",
+            "points": []
+          },
+          {
+            "a": "n57nt55",
+            "b": "ncoe6z5",
+            "points": []
+          },
+          {
+            "a": "n00nhwo",
+            "b": "nwcyri2",
+            "points": []
+          },
+          {
+            "a": "nui1uv3",
+            "b": "nwcyri2",
+            "points": []
+          },
+          {
+            "a": "nui1uv3",
+            "b": "n9oow5h",
+            "points": []
+          },
+          {
+            "a": "n9oow5h",
+            "b": "nvbz1p6",
+            "points": []
+          },
+          {
+            "a": "n00nhwo",
+            "b": "ns2txbl",
+            "points": []
+          },
+          {
+            "a": "ns2txbl",
+            "b": "ngm6fte",
+            "points": []
+          },
+          {
+            "a": "ne3pp8l",
+            "b": "nt5koj9",
+            "points": []
+          },
+          {
+            "a": "nt5koj9",
+            "b": "nj4sfbe",
+            "points": []
+          },
+          {
+            "a": "nj4sfbe",
+            "b": "npzjock",
+            "points": []
+          },
+          {
+            "a": "npzjock",
+            "b": "nli5kdy",
+            "points": [
+              {
+                "x": -80,
+                "y": 1730
+              }
+            ]
+          },
+          {
+            "a": "n2ca49n",
+            "b": "nx36zkw",
+            "points": [
+              {
+                "x": 20,
+                "y": 1990
+              }
+            ]
+          },
+          {
+            "a": "nx36zkw",
+            "b": "nt5koj9",
+            "points": []
+          },
+          {
+            "a": "nnk83dh",
+            "b": "n9emwk3",
+            "points": []
+          },
+          {
+            "a": "n9emwk3",
+            "b": "nzsetmg",
+            "points": []
+          },
+          {
+            "a": "nzsetmg",
+            "b": "nqu3now",
+            "points": []
+          },
+          {
+            "a": "n3uwa1e",
+            "b": "n23ecum",
+            "points": [
+              {
+                "x": 210,
+                "y": 1990
+              }
+            ]
+          },
+          {
+            "a": "n23ecum",
+            "b": "n9emwk3",
+            "points": []
+          },
+          {
+            "a": "nqu3now",
+            "b": "n9aom1w",
+            "points": [
+              {
+                "x": 110,
+                "y": 1570
+              }
+            ]
+          },
+          {
+            "a": "n6aace0",
+            "b": "nzsmj8p",
+            "points": []
+          },
+          {
+            "a": "nzsmj8p",
+            "b": "n1lceer",
+            "points": []
+          },
+          {
+            "a": "n1lceer",
+            "b": "n9g6o4u",
+            "points": []
+          },
+          {
+            "a": "nq4o38e",
+            "b": "ncz3dgd",
+            "points": [
+              {
+                "x": 430,
+                "y": 1990
+              }
+            ]
+          },
+          {
+            "a": "ncz3dgd",
+            "b": "nzsmj8p",
+            "points": []
+          },
+          {
+            "a": "n9g6o4u",
+            "b": "n97il0l",
+            "points": [
+              {
+                "x": 330,
+                "y": 1730
+              }
+            ]
+          },
+          {
+            "a": "n9nam7n",
+            "b": "nmyq5ud",
+            "points": []
+          },
+          {
+            "a": "nmyq5ud",
+            "b": "nutejet",
+            "points": []
+          },
+          {
+            "a": "nutejet",
+            "b": "nbdtebd",
+            "points": []
+          },
+          {
+            "a": "nnmi8hg",
+            "b": "nzizsp6",
+            "points": [
+              {
+                "x": 690,
+                "y": 1990
+              }
+            ]
+          },
+          {
+            "a": "nzizsp6",
+            "b": "nmyq5ud",
+            "points": []
+          },
+          {
+            "a": "nbdtebd",
+            "b": "nhrri91",
+            "points": [
+              {
+                "x": 590,
+                "y": 1570
+              }
+            ]
+          },
+          {
+            "a": "n0oul2q",
+            "b": "nbr6s9f",
+            "points": []
+          },
+          {
+            "a": "nbr6s9f",
+            "b": "nkbqr2r",
+            "points": []
+          },
+          {
+            "a": "nkbqr2r",
+            "b": "ndhvtez",
+            "points": []
+          },
+          {
+            "a": "nklmdjl",
+            "b": "nmblb4a",
+            "points": [
+              {
+                "x": 960,
+                "y": 1990
+              }
+            ]
+          },
+          {
+            "a": "nmblb4a",
+            "b": "nbr6s9f",
+            "points": []
+          },
+          {
+            "a": "n84vmoj",
+            "b": "nzeqsr9",
+            "points": []
+          },
+          {
+            "a": "nzeqsr9",
+            "b": "nwnut2y",
+            "points": []
+          },
+          {
+            "a": "nwnut2y",
+            "b": "nk244cz",
+            "points": []
+          },
+          {
+            "a": "nxk627i",
+            "b": "nsxc7gq",
+            "points": [
+              {
+                "x": 1210,
+                "y": 1990
+              }
+            ]
+          },
+          {
+            "a": "nsxc7gq",
+            "b": "nzeqsr9",
+            "points": []
+          },
+          {
+            "a": "nk244cz",
+            "b": "nlbh2xu",
+            "points": []
+          },
+          {
+            "a": "n5gdvnl",
+            "b": "n7yukgz",
+            "points": []
+          },
+          {
+            "a": "n7yukgz",
+            "b": "nfkyu9n",
+            "points": []
+          },
+          {
+            "a": "nfkyu9n",
+            "b": "n1428qy",
+            "points": []
+          },
+          {
+            "a": "n6aogju",
+            "b": "n3p0j9n",
+            "points": [
+              {
+                "x": 1740,
+                "y": 1990
+              }
+            ]
+          },
+          {
+            "a": "n3p0j9n",
+            "b": "n7yukgz",
+            "points": []
+          },
+          {
+            "a": "n1428qy",
+            "b": "n9oow5h",
+            "points": [
+              {
+                "x": 1640,
+                "y": 1410
+              }
+            ]
+          },
+          {
+            "a": "ndhvtez",
+            "b": "n0vgnfh",
+            "points": [
+              {
+                "x": 860,
+                "y": 1410
+              }
+            ]
+          },
+          {
+            "a": "n1kgiuv",
+            "b": "nxcake7",
+            "points": []
+          },
+          {
+            "a": "nxcake7",
+            "b": "n52m7to",
+            "points": []
+          },
+          {
+            "a": "n52m7to",
+            "b": "ne3a4dv",
+            "points": []
+          },
+          {
+            "a": "n8fhmto",
+            "b": "ncnxzso",
+            "points": [
+              {
+                "x": 1470,
+                "y": 1990
+              }
+            ]
+          },
+          {
+            "a": "ncnxzso",
+            "b": "nxcake7",
+            "points": []
+          },
+          {
+            "a": "ne3a4dv",
+            "b": "nl7ah0h",
+            "points": []
+          },
+          {
+            "a": "n0mb9hy",
+            "b": "nk8sgns",
+            "points": []
+          },
+          {
+            "a": "nk8sgns",
+            "b": "n053twb",
+            "points": []
+          },
+          {
+            "a": "noh3ncj",
+            "b": "n1bwl8d",
+            "points": []
+          },
+          {
+            "a": "nwwrgwv",
+            "b": "n1bwl8d",
+            "points": []
+          },
+          {
+            "a": "nd4tq3x",
+            "b": "n0mb9hy",
+            "points": []
+          },
+          {
+            "a": "nwfkggv",
+            "b": "n0mb9hy",
+            "points": []
+          },
+          {
+            "a": "nmogm51",
+            "b": "n1bwl8d",
+            "points": []
+          },
+          {
+            "a": "n1crewx",
+            "b": "n0mb9hy",
+            "points": []
+          },
+          {
+            "a": "nt1u6at",
+            "b": "n1bwl8d",
+            "points": []
+          },
+          {
+            "a": "ne3tabf",
+            "b": "n053twb",
+            "points": []
+          },
+          {
+            "a": "nvx4bb8",
+            "b": "n1bwl8d",
+            "points": []
+          },
+          {
+            "a": "n57nt55",
+            "b": "n053twb",
+            "points": []
+          },
+          {
+            "a": "nfggn3e",
+            "b": "nru97cd",
+            "aPort": "S",
+            "bPort": null,
+            "points": [
+              {
+                "x": 210,
+                "y": 1160
+              },
+              {
+                "x": -110,
+                "y": 1160
+              },
+              {
+                "x": -110,
+                "y": 1410
+              }
+            ],
+            "terminalData": {
+              "system": "TRAFO_PST",
+              "version": 1,
+              "createdAt": "2026-12-07T21:53:25.107Z"
+            }
+          },
+          {
+            "a": "nlbh2xu",
+            "b": "n9tkscw",
+            "points": []
+          },
+          {
+            "a": "nl7ah0h",
+            "b": "nahl5wz",
+            "points": []
+          },
+          {
+            "a": "nomw7av",
+            "b": "ns2txbl",
+            "aPort": "S",
+            "bPort": null,
+            "points": [
+              {
+                "x": 1230,
+                "y": 1180
+              },
+              {
+                "x": 1870,
+                "y": 1180
+              },
+              {
+                "x": 1870,
+                "y": 1730
+              }
+            ],
+            "terminalData": {
+              "system": "TRAFO_PST",
+              "version": 1,
+              "createdAt": "2026-12-07T21:54:30.500Z"
+            }
+          },
+          {
+            "a": "njjihsp",
+            "b": "nmxhcd2",
+            "aPort": "S",
+            "bPort": null,
+            "points": [
+              {
+                "x": 920,
+                "y": 1160
+              },
+              {
+                "x": 1100,
+                "y": 1160
+              },
+              {
+                "x": 1100,
+                "y": 1410
+              }
+            ],
+            "terminalData": {
+              "system": "TRAFO_PST",
+              "version": 1,
+              "createdAt": "2026-12-07T21:55:00.685Z"
+            }
+          },
+          {
+            "a": "nrv41s9",
+            "b": "n5jkrmi",
+            "aPort": "S",
+            "bPort": null,
+            "points": [
+              {
+                "x": 730,
+                "y": 1170
+              },
+              {
+                "x": 310,
+                "y": 1170
+              },
+              {
+                "x": 310,
+                "y": 1410
+              }
+            ],
+            "terminalData": {
+              "system": "TRAFO_PST",
+              "version": 1,
+              "createdAt": "2026-12-07T21:55:32.920Z"
+            }
           }
         ],
         "view": {
-          "zoom": 0.7089328924315209,
-          "panX": -17.373165694564022,
-          "panY": -299.3864156378359
+          "zoom": 0.2593768470996277,
+          "panX": 328.8380782388123,
+          "panY": -134.03133739148464
         },
+        "notes": [
+          {
+            "id": "nxhnohc",
+            "kind": "box",
+            "x": 890,
+            "y": 170,
+            "text": "",
+            "size": 12,
+            "color": null,
+            "bold": false,
+            "w": 710,
+            "h": 230,
+            "style": "dash",
+            "lw": 2,
+            "fill": null
+          },
+          {
+            "id": "n3ii285",
+            "kind": "text",
+            "x": 1510,
+            "y": 180,
+            "text": "ESTE \nCOT TBE",
+            "size": 14,
+            "color": "#00dbe6",
+            "bold": true,
+            "align": "left"
+          },
+          {
+            "id": "n89qnc8",
+            "kind": "box",
+            "x": 170,
+            "y": 410,
+            "text": "",
+            "size": 12,
+            "color": null,
+            "bold": false,
+            "w": 710,
+            "h": 150,
+            "style": "dash",
+            "lw": 2,
+            "fill": null
+          },
+          {
+            "id": "nzs05nj",
+            "kind": "text",
+            "x": 180,
+            "y": 410,
+            "text": "IEMG\nCOT - ISA ENERGIA",
+            "size": 14,
+            "color": "#00dbe6",
+            "bold": true,
+            "align": "left"
+          },
+          {
+            "id": "n55lvv3",
+            "kind": "box",
+            "x": 890,
+            "y": 410,
+            "text": "",
+            "size": 12,
+            "color": null,
+            "bold": false,
+            "w": 720,
+            "h": 150,
+            "style": "dash",
+            "lw": 2,
+            "fill": null
+          },
+          {
+            "id": "n6xix4n",
+            "kind": "text",
+            "x": 1520,
+            "y": 420,
+            "text": "MGE / IEMG\nCOTESA",
+            "size": 14,
+            "color": "#00dbe6",
+            "bold": true,
+            "align": "left"
+          }
+        ],
         "sageSvgLayer": {
           "enabled": true,
           "visible": false,
@@ -5157,87 +5257,7 @@
           },
           "svgRemoved": false,
           "svgRemovedAt": null
-        },
-        "notes": [
-          {
-            "id": "nxhnohc",
-            "kind": "box",
-            "x": 890,
-            "y": 170,
-            "w": 710,
-            "h": 230,
-            "text": "",
-            "size": 12,
-            "color": null,
-            "bold": false,
-            "style": "dash",
-            "lw": 2,
-            "fill": null
-          },
-          {
-            "id": "n3ii285",
-            "kind": "text",
-            "x": 1510,
-            "y": 180,
-            "text": "ESTE \nCOT TBE",
-            "size": 14,
-            "color": "#00dbe6",
-            "bold": true,
-            "align": "left"
-          },
-          {
-            "id": "n89qnc8",
-            "kind": "box",
-            "x": 170,
-            "y": 410,
-            "w": 710,
-            "h": 150,
-            "text": "",
-            "size": 12,
-            "color": null,
-            "bold": false,
-            "style": "dash",
-            "lw": 2,
-            "fill": null
-          },
-          {
-            "id": "nzs05nj",
-            "kind": "text",
-            "x": 180,
-            "y": 410,
-            "text": "IEMG\nCOT - ISA ENERGIA",
-            "size": 14,
-            "color": "#00dbe6",
-            "bold": true,
-            "align": "left"
-          },
-          {
-            "id": "n55lvv3",
-            "kind": "box",
-            "x": 890,
-            "y": 410,
-            "w": 720,
-            "h": 150,
-            "text": "",
-            "size": 12,
-            "color": null,
-            "bold": false,
-            "style": "dash",
-            "lw": 2,
-            "fill": null
-          },
-          {
-            "id": "n6xix4n",
-            "kind": "text",
-            "x": 1520,
-            "y": 420,
-            "text": "MGE / IEMG\nCOTESA",
-            "size": 14,
-            "color": "#00dbe6",
-            "bold": true,
-            "align": "left"
-          }
-        ]
+        }
       },
       {
         "id": "nj4liez",
@@ -5248,7 +5268,8 @@
           "zoom": 1,
           "panX": 0,
           "panY": 0
-        }
+        },
+        "notes": []
       },
       {
         "id": "njdbgfx",
@@ -8056,10 +8077,11 @@
           }
         ],
         "view": {
-          "zoom": 0.5680245309277288,
-          "panX": 122.54741279148402,
-          "panY": 20.983968025650597
+          "zoom": 0.3354128052675146,
+          "panX": 105.33733177924341,
+          "panY": -51.07835672053358
         },
+        "notes": [],
         "sageSvgLayer": {
           "enabled": true,
           "visible": false,
