@@ -85874,6 +85874,312 @@ function sectioningExactPointSelfTest() {
   return result;
 }
 
+/* ===========================================================
+   PADRONIZACAO GLOBAL - BLOCO COMPLETO
+   SIMULADOR DE MANOBRAS
+
+   INSTRUCAO:
+   Copie todo o conteudo deste arquivo e cole uma unica vez
+   dentro do <script> principal, imediatamente antes do
+   ultimo do arquivo HTML.
+
+   O BLOCO INCLUI:
+   1. Montagem e validacao do pacote global.
+   2. Publicacao no GitHub com backup.
+   3. Aplicacao das configuracoes, bays e arranjos.
+   4. Sincronizacao automatica para os usuarios.
+   5. Menu administrativo de padronizacao global.
+   =========================================================== */
+
+
+/* ===========================================================
+   ETAPA 1 - MONTAR E VALIDAR PACOTE
+   =========================================================== */
+
+/* ETAPA 1 - PACOTE GLOBAL */
+const GLOBAL_STANDARD = {
+  schemaVersion: 1,
+  filePath: 'config/global-settings.json',
+  historyDir: 'config/history',
+  localRevisionKey: 'sim_global_standard_revision_v1',
+  localPackageKey: 'sim_global_standard_package_v1'
+};
+
+function gsClone(value){
+  if(value === undefined) return undefined;
+  try { return structuredClone(value); }
+  catch(e){ return JSON.parse(JSON.stringify(value)); }
+}
+
+function gsReadJSON(key, fallback){
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? gsClone(fallback) : JSON.parse(raw);
+  } catch(e){
+    console.warn('[GLOBAL STANDARD] Falha ao ler', key, e);
+    return gsClone(fallback);
+  }
+}
+
+function gsCleanSettings(){
+  const excluded = new Set(['token','user','session','currentProject','currentScenario','lastFile','lastProject','recentFiles']);
+  const clean = {};
+  Object.keys(SETTINGS || {}).forEach(key => {
+    if(excluded.has(key)) return;
+    const value = SETTINGS[key];
+    if(typeof value === 'function' || value === undefined) return;
+    clean[key] = gsClone(value);
+  });
+  clean.bypass = false;
+  return clean;
+}
+
+function gsVoltageLevels(){
+  if(typeof voltLevels === 'function') return gsClone(voltLevels());
+  if(Array.isArray(VOLTAGE_COLORS)) return VOLTAGE_COLORS.map(([kv,color]) => ({kv:Number(kv),color:String(color)}));
+  return [];
+}
+
+function gsBuildPackage(){
+  const visualLibrary = typeof VISUAL_TEMPLATE_LIBRARY !== 'undefined'
+    ? gsClone(VISUAL_TEMPLATE_LIBRARY)
+    : gsReadJSON(typeof VISUAL_TEMPLATE_STORAGE_KEY !== 'undefined' ? VISUAL_TEMPLATE_STORAGE_KEY : '', {version:1,templates:{}});
+  const customMeta = typeof CUSTOM_TEMPLATE_META !== 'undefined'
+    ? gsClone(CUSTOM_TEMPLATE_META)
+    : gsReadJSON('sim_visual_template_custom_meta_v1', {version:1,items:[]});
+  const templateSettings = typeof TEMPLATE_SETTINGS !== 'undefined'
+    ? gsClone(TEMPLATE_SETTINGS)
+    : {bays:[],arrangements:[]};
+
+  const packageData = {
+    schemaVersion: GLOBAL_STANDARD.schemaVersion,
+    revision: Date.now(),
+    publishedAt: null,
+    publishedBy: ADMIN && ADMIN.user ? {login:ADMIN.user.login || '', name:ADMIN.user.name || ''} : null,
+    settings: gsCleanSettings(),
+    voltageLevels: gsVoltageLevels(),
+    operationTags: typeof OPERATION_TAG_SETTINGS !== 'undefined' ? gsClone(OPERATION_TAG_SETTINGS) : gsReadJSON('sim_operation_tag_settings', {}),
+    equipmentScales: typeof EQUIPMENT_TYPE_SCALE !== 'undefined' ? gsClone(EQUIPMENT_TYPE_SCALE) : {},
+    templates: {
+      settings: templateSettings,
+      customMeta,
+      visualLibrary
+    },
+    interfacePreferences: {
+      editSections: gsReadJSON('sim_edit_panel_sections', {}),
+      editAccordion: gsReadJSON('sim_edit_auto_accordion', {}),
+      globalAccordion: gsReadJSON('sim_global_menu_accordion', {})
+    }
+  };
+  localStorage.setItem(GLOBAL_STANDARD.localPackageKey, JSON.stringify(packageData));
+  return packageData;
+}
+
+function gsValidatePackage(pkg){
+  const errors = [];
+  if(!pkg || typeof pkg !== 'object') errors.push('Pacote inválido.');
+  if(pkg && pkg.schemaVersion !== GLOBAL_STANDARD.schemaVersion) errors.push('Versão de esquema incompatível.');
+  if(pkg && (!pkg.settings || pkg.settings.bypass !== false)) errors.push('Bypass deve permanecer desativado.');
+  if(pkg && (!pkg.templates || !pkg.templates.visualLibrary)) errors.push('Biblioteca visual ausente.');
+  return {valid: errors.length === 0, errors};
+}
+
+
+/* ===========================================================
+   ETAPA 2 - PUBLICAR E CRIAR BACKUP NO GITHUB
+   =========================================================== */
+
+/* ETAPA 2 - PUBLICACAO NO GITHUB */
+async function gsPublishGlobalPackage(){
+  const pkg = gsBuildPackage();
+  const validation = gsValidatePackage(pkg);
+  if(!validation.valid){ toast('Pacote inválido: ' + validation.errors.join(' | ')); return false; }
+  if(!confirm('Publicar a configuração atual para todos os usuários?')) return false;
+
+  let previous = null;
+  try { previous = await admReadFile(GLOBAL_STANDARD.filePath); }
+  catch(e){ if(!/404/.test(String(e.message))) throw e; }
+
+  if(previous){
+    const stamp = new Date().toISOString().replace(/[:.]/g,'-');
+    await admWriteFile(
+      GLOBAL_STANDARD.historyDir + '/global-settings-' + stamp + '.json',
+      JSON.stringify(previous, null, 2)
+    );
+  }
+
+  pkg.publishedAt = new Date().toISOString();
+  await admWriteFile(GLOBAL_STANDARD.filePath, JSON.stringify(pkg, null, 2));
+  localStorage.setItem(GLOBAL_STANDARD.localRevisionKey, String(pkg.revision));
+  toast('Configuração global publicada. Revisão ' + pkg.revision + '.');
+  return true;
+}
+
+async function gsReadPublishedPackage(){
+  return await admReadFile(GLOBAL_STANDARD.filePath);
+}
+
+async function gsRestorePublishedPackage(){
+  const pkg = await gsReadPublishedPackage();
+  const validation = gsValidatePackage(pkg);
+  if(!validation.valid){ toast('Pacote publicado inválido.'); return false; }
+  return gsApplyPackage(pkg, {reload:true, force:true});
+}
+
+
+/* ===========================================================
+   ETAPA 3 - APLICAR CONFIGURACOES, BAYS E ARRANJOS
+   =========================================================== */
+
+/* ETAPA 3 - APLICAR PACOTE NOS USUARIOS */
+function gsApplyObject(target, source){
+  if(!target || !source) return;
+  Object.keys(target).forEach(key => { if(!(key in source)) delete target[key]; });
+  Object.keys(source).forEach(key => { target[key] = gsClone(source[key]); });
+}
+
+function gsApplyPackage(pkg, options={}){
+  const validation = gsValidatePackage(pkg);
+  if(!validation.valid){ console.error(validation.errors); return false; }
+
+  gsApplyObject(SETTINGS, pkg.settings || {});
+  SETTINGS.bypass = false;
+  localStorage.setItem('sim_config', JSON.stringify({...SETTINGS,bypass:false}));
+
+  if(Array.isArray(pkg.voltageLevels)){
+    if(typeof voltApply === 'function') voltApply(pkg.voltageLevels);
+    if(typeof voltPersist === 'function') voltPersist();
+    localStorage.setItem('sim_voltages', JSON.stringify(pkg.voltageLevels.map(x => Number(x.kv))));
+  }
+
+  if(typeof OPERATION_TAG_SETTINGS !== 'undefined' && pkg.operationTags){
+    gsApplyObject(OPERATION_TAG_SETTINGS, pkg.operationTags);
+    localStorage.setItem('sim_operation_tag_settings', JSON.stringify(OPERATION_TAG_SETTINGS));
+  }
+
+  if(typeof EQUIPMENT_TYPE_SCALE !== 'undefined' && pkg.equipmentScales){
+    gsApplyObject(EQUIPMENT_TYPE_SCALE, pkg.equipmentScales);
+  }
+
+  if(typeof TEMPLATE_SETTINGS !== 'undefined' && pkg.templates && pkg.templates.settings){
+    gsApplyObject(TEMPLATE_SETTINGS, pkg.templates.settings);
+    if(typeof templateSaveSettings === 'function') templateSaveSettings();
+  }
+
+  if(typeof CUSTOM_TEMPLATE_META !== 'undefined' && pkg.templates && pkg.templates.customMeta){
+    gsApplyObject(CUSTOM_TEMPLATE_META, pkg.templates.customMeta);
+    if(typeof customTemplateSaveMeta === 'function') customTemplateSaveMeta();
+  }
+
+  if(typeof VISUAL_TEMPLATE_LIBRARY !== 'undefined' && pkg.templates && pkg.templates.visualLibrary){
+    gsApplyObject(VISUAL_TEMPLATE_LIBRARY, pkg.templates.visualLibrary);
+    if(typeof visualTemplateSaveLibrary === 'function') visualTemplateSaveLibrary();
+  }
+
+  const ui = pkg.interfacePreferences || {};
+  if(ui.editSections) localStorage.setItem('sim_edit_panel_sections', JSON.stringify(ui.editSections));
+  if(ui.editAccordion) localStorage.setItem('sim_edit_auto_accordion', JSON.stringify(ui.editAccordion));
+  if(ui.globalAccordion) localStorage.setItem('sim_global_menu_accordion', JSON.stringify(ui.globalAccordion));
+
+  localStorage.setItem(GLOBAL_STANDARD.localRevisionKey, String(pkg.revision || 0));
+  localStorage.setItem(GLOBAL_STANDARD.localPackageKey, JSON.stringify(pkg));
+
+  if(typeof customTemplateMergeSettings === 'function') customTemplateMergeSettings();
+  if(typeof updateElectricalModel === 'function') updateElectricalModel();
+  if(typeof draw === 'function') draw();
+
+  if(options.reload){ location.reload(); }
+  else toast('Configuração global aplicada. Revisão ' + (pkg.revision || 0) + '.');
+  return true;
+}
+
+
+/* ===========================================================
+   ETAPA 4 - SINCRONIZAR AUTOMATICAMENTE PARA USUARIOS
+   =========================================================== */
+
+/* ETAPA 4 - SINCRONIZACAO AUTOMATICA */
+async function gsFetchPublicPackage(){
+  const url = new URL(GLOBAL_STANDARD.filePath, document.baseURI);
+  url.searchParams.set('_', Date.now());
+  const response = await fetch(url.toString(), {cache:'no-store'});
+  if(response.status === 404) return null;
+  if(!response.ok) throw new Error('Configuração global: HTTP ' + response.status);
+  return await response.json();
+}
+
+async function gsSyncGlobalPackage(options={}){
+  try {
+    const pkg = await gsFetchPublicPackage();
+    if(!pkg) return {updated:false, reason:'not-published'};
+    const validation = gsValidatePackage(pkg);
+    if(!validation.valid) return {updated:false, reason:'invalid', errors:validation.errors};
+
+    const localRevision = Number(localStorage.getItem(GLOBAL_STANDARD.localRevisionKey) || 0);
+    const remoteRevision = Number(pkg.revision || 0);
+    if(!options.force && remoteRevision <= localRevision) return {updated:false, reason:'current', revision:localRevision};
+
+    gsApplyPackage(pkg, {reload:false, force:true});
+    if(options.reload !== false) location.reload();
+    return {updated:true, revision:remoteRevision};
+  } catch(error){
+    console.warn('[GLOBAL STANDARD] Sincronização não realizada:', error);
+    return {updated:false, reason:'error', error:String(error.message || error)};
+  }
+}
+
+window.addEventListener('DOMContentLoaded', function(){
+  setTimeout(function(){ gsSyncGlobalPackage({reload:true}); }, 700);
+}, {once:true});
+
+
+/* ===========================================================
+   ETAPA 5 - ADICIONAR OPCOES AO MENU ADMINISTRADOR
+   =========================================================== */
+
+/* ETAPA 5 - MENU ADMINISTRATIVO */
+function admOpenGlobalStandard(){
+  const panel = $('adminPanel') || createAdminPanel();
+  const pkg = gsBuildPackage();
+  const validation = gsValidatePackage(pkg);
+  const bays = pkg.templates?.customMeta?.items?.filter(x => x.category !== 'arrangement').length || 0;
+  const arrangements = pkg.templates?.customMeta?.items?.filter(x => x.category === 'arrangement').length || 0;
+
+  panel.querySelector('.adm-body').innerHTML = `
+    <h3 style="margin-top:0">🌐 Padronização global</h3>
+    <p>Publica configurações, níveis de tensão, etiquetas, escalas, bays e arranjos personalizados.</p>
+    <div class="adm-hint">Pacote: ${validation.valid ? 'válido' : 'inválido'} · Bays: ${bays} · Arranjos: ${arrangements} · Revisão: ${pkg.revision}</div>
+    ${validation.errors.length ? `<div class="adm-err">${validation.errors.map(x => esc(x)).join('<br>')}</div>` : ''}
+    <button type="button" class="adm-choice" onclick="gsPublishGlobalPackage()">⬆ Publicar configuração atual para todos<small>Cria backup da versão anterior e atualiza config/global-settings.json.</small></button>
+    <button type="button" class="adm-choice" onclick="gsRestorePublishedPackage()">⬇ Aplicar configuração publicada neste navegador<small>Substitui o padrão local e recarrega o aplicativo.</small></button>
+    <button type="button" class="adm-choice" onclick="gsSyncGlobalPackage({force:true,reload:true})">↻ Forçar sincronização<small>Baixa novamente o pacote público, mesmo com a mesma revisão.</small></button>
+    <details><summary>Visualizar JSON</summary><textarea readonly style="width:100%;min-height:320px">${esc(JSON.stringify(pkg,null,2))}</textarea></details>
+  `;
+  panel.querySelector('.adm-foot').innerHTML = '<button type="button" onclick="admShowMenu()">Voltar</button>';
+  panel.classList.add('show');
+}
+
+const admShowMenuBeforeGlobalStandard = admShowMenu;
+admShowMenu = function(){
+  const result = admShowMenuBeforeGlobalStandard();
+  const body = $('adminPanel')?.querySelector('.adm-body');
+  if(body && !body.querySelector('[data-global-standard]')){
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'adm-choice';
+    button.dataset.globalStandard = 'true';
+    button.innerHTML = '🌐 Padronização global<small>Publicar e sincronizar configurações, bays e arranjos para todos os usuários.</small>';
+    button.addEventListener('click', admOpenGlobalStandard);
+    body.appendChild(button);
+  }
+  return result;
+};
+
+/* ===========================================================
+   FIM DO BLOCO COMPLETO DE PADRONIZACAO GLOBAL
+   =========================================================== */
+
+
 </script>
 
 </body>
