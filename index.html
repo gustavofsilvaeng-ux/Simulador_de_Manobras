@@ -101192,6 +101192,137 @@ trafoTerminalBalanceV3State = function (transformer, terminal) {
 
 </script>
 
+
+
+<!-- FERRAMENTA EQUILIBRAR DEMANDAS + LIMITES DE LINHA CORRIGIDOS -->
+<script>
+(function installDemandBalancerV2(){
+ 'use strict';
+ const CFG={minMW:1,avgLoadMW:10,wMin:.65,wMax:1.35,fpMin:.92,fpMax:.98,margin:1.25};
+ const num=(v,f=0)=>Number.isFinite(Number(v))?Number(v):f;
+ const round=(v,d=3)=>Math.round((Number(v)||0)*10**d)/10**d;
+ const random=(a,b)=>a+Math.random()*(b-a);
+
+ function allocate(total,items){
+  if(!items.length)return [];
+  total=Math.max(total,CFG.minMW*items.length);
+  const rest=Math.max(0,total-CFG.minMW*items.length);
+  const weights=items.map(()=>random(CFG.wMin,CFG.wMax));
+  const sum=weights.reduce((a,b)=>a+b,0)||1;
+  let used=0;
+  return weights.map((w,i)=>{
+   if(i===weights.length-1)return round(total-used,3);
+   const value=round(CFG.minMW+rest*w/sum,3);
+   used+=value;
+   return value;
+  });
+ }
+
+ function reactive(p,fp){return round(p*Math.tan(Math.acos(Math.max(.01,Math.min(1,fp)))),3);}
+ function current(p,q,kv){kv=Math.abs(num(kv));return kv?round(Math.hypot(p,q)*1000/(Math.sqrt(3)*kv),1):0;}
+
+ /*
+  * REGRA UNICA DA LINHA:
+  * - isSupplyEntry fica sempre true e oculto.
+  * - capacityEnabled e o unico comando visivel de limitacao.
+  * - desmarcado: linha sem limite de disponibilidade.
+  * - marcado: ratingMW/ratingMvar/ratingA viram os limites efetivos.
+  */
+ function syncLineLimit(line){
+  if(!line||line.type!=='line')return false;
+  let changed=false;
+  if(line.isSupplyEntry!==true){line.isSupplyEntry=true;changed=true;}
+  const enabled=Boolean(line.capacityEnabled);
+  if(line.supplyLimitEnabled!==enabled){line.supplyLimitEnabled=enabled;changed=true;}
+  if(enabled){
+   const mw=Math.max(0,num(line.ratingMW,0));
+   const mv=Math.max(0,num(line.ratingMvar,0));
+   const a=Math.max(0,num(line.ratingA,0));
+   if(line.availableMW!==mw){line.availableMW=mw;changed=true;}
+   if(line.availableMvar!==mv){line.availableMvar=mv;changed=true;}
+   if(line.availableA!==a){line.availableA=a;changed=true;}
+  }
+  return changed;
+ }
+
+ function syncAllLines(){let changed=false;(S?.nodes||[]).forEach(n=>{if(syncLineLimit(n))changed=true;});return changed;}
+
+ const normalizeBefore=powerLimitsV1NormalizeNode;
+ powerLimitsV1NormalizeNode=function(node){
+  const changed=normalizeBefore(node);
+  return Boolean(changed||syncLineLimit(node));
+ };
+
+ /* Garante sincronizacao antes de cada calculo, inclusive apos desmarcar. */
+ const updateBeforeDemandV2=updateElectricalModel;
+ updateElectricalModel=function(){syncAllLines();return updateBeforeDemandV2();};
+
+ function balance(){
+  const nodes=Array.isArray(S?.nodes)?S.nodes:[];
+  const loads=nodes.filter(n=>n&&n.type==='load');
+  const sources=nodes.filter(n=>n&&n.type==='source');
+  const lines=nodes.filter(n=>n&&n.type==='line');
+  const supplies=sources.concat(lines);
+  if(!loads.length){toast('Equilibrar demandas: adicione pelo menos uma carga.');return;}
+  if(!supplies.length){toast('Equilibrar demandas: adicione um gerador ou uma linha.');return;}
+  push();
+  const fp=round(random(CFG.fpMin,CFG.fpMax),3);
+  const total=round(Math.max(supplies.length*CFG.minMW,loads.length*CFG.avgLoadMW*random(.8,1.2)),3);
+  const loadValues=allocate(total,loads);
+  const supplyValues=allocate(total,supplies);
+
+  loads.forEach((load,i)=>{
+   const p=loadValues[i];
+   load.mw=p;load.fp=fp;load.balanceAssignedMW=p;load.balanceAssignedMvar=reactive(p,fp);
+   load.minimumServicePercent=0;load.shedEnabled=true;
+   if(!Number.isFinite(Number(load.priority)))load.priority=3;
+  });
+
+  supplies.forEach((eq,i)=>{
+   const p=supplyValues[i],q=reactive(p,fp),a=current(p,q,eq.kv);
+   eq.balanceAssignedMW=p;eq.balanceAssignedMvar=q;
+   if(eq.type==='source'){
+    eq.mw=p;eq.fp=fp;eq.availableMW=p;eq.availableMvar=q;eq.availableA=a;eq.limitEnabled=true;
+   }else{
+    eq.isSupplyEntry=true;
+    /* O balanceamento define valores de referencia, mas NAO ativa o limite. */
+    eq.ratingMW=Math.max(num(eq.ratingMW),round(p*CFG.margin,3));
+    eq.ratingMvar=Math.max(num(eq.ratingMvar),round(q*CFG.margin,3));
+    eq.ratingA=Math.max(num(eq.ratingA),round(a*CFG.margin,1));
+    syncLineLimit(eq);
+   }
+  });
+
+  draw();
+  const loadTotal=round(loadValues.reduce((a,b)=>a+b,0),3);
+  const supplyTotal=round(supplyValues.reduce((a,b)=>a+b,0),3);
+  addLog(`Demandas equilibradas: ${supplyTotal.toFixed(3)} MW fornecidos e ${loadTotal.toFixed(3)} MW consumidos.`,'ok');
+  toast(`Demandas equilibradas: ${supplyTotal.toFixed(1)} MW = ${loadTotal.toFixed(1)} MW`);
+ }
+
+ BAR_ACTIONS.balanceDemands={
+  icon:'⚖',label:'Equilibrar demandas',
+  desc:'Distribui valores aleatorios entre geradores, linhas e cargas e fecha o balanco em MW.',
+  enabled:()=>mode==='edit'?true:'Ative o modo Edicao para equilibrar as demandas.',run:balance
+ };
+ if(!BAR_MENUS.tools.items.includes('balanceDemands')){
+  const i=BAR_MENUS.tools.items.indexOf('optimize');
+  BAR_MENUS.tools.items.splice(i>=0?i:BAR_MENUS.tools.items.length,0,'balanceDemands');
+ }
+
+ /* Oculta somente a secao redundante Entrada de suprimento. */
+ const style=document.createElement('style');
+ style.id='lineSupplyEntryHiddenV2';
+ style.textContent=`
+  #edit .menu-v16-group:has([data-menu-v16-key="isSupplyEntry"]),
+  #edit label:has([data-menu-v16-key="isSupplyEntry"]),
+  #edit label:has([data-k="isSupplyEntry"]) {display:none!important;}
+ `;
+ document.getElementById(style.id)?.remove();document.head.appendChild(style);
+ syncAllLines();
+})();
+</script>
+
 </body>
 
 </html>
