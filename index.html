@@ -8599,7 +8599,7 @@ let LIB = {
  fetching:false, loadingId:null,
  current:null,                     /* {id,nome,categoria,versao,training} */
  baseline:null,                    /* projeto validado = estado inicial do cenário */
- filters:{q:'', cat:'', dif:'', kv:'', train:false, progress:'', sort:'category'}
+ filters:{q:'', dif:[], kv:[], sort:'category'}
 };
 
 const libAdm = () => typeof admIsLogged === 'function' && admIsLogged();
@@ -8789,22 +8789,78 @@ async function libLoad(id){
 /* I1.6 · Janela */
 
 const LIB_CSS = `
-#libModal .modal-head b{display:flex;align-items:center;gap:8px}
-#libModal .lib-cur{flex:1;margin-left:4px;color:var(--zero,#8b98a5);font-size:12px;font-weight:400}
-#libModal .lib-f1{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;margin-bottom:8px}
-#libModal .lib-f2{display:flex;align-items:center;gap:14px;margin-bottom:10px}
-#libModal .lib-f2 .grow{flex:1}
-#libModal .lib-sort{display:flex;align-items:center;gap:8px;font-size:12px}
-#libModal .lib-count{min-width:90px;text-align:right;color:var(--zero,#8b98a5);font-size:12px}
-#libModal .lib-list{min-height:250px;max-height:48vh;overflow-y:auto;border:0;border-top:1px solid var(--line,#222b36);border-radius:0}
-#libModal .lib-empty{padding:60px 20px;text-align:center;color:var(--zero,#8b98a5)}
-#libModal .modal-foot{align-items:center;gap:10px}
-#libStatus{flex:1;font-size:12px;line-height:1.4}
-@media (max-width:700px){#libModal .lib-f1{grid-template-columns:1fr 1fr}#libModal .lib-f1 input{grid-column:1/-1}#libModal .lib-f2{flex-wrap:wrap}}
+#libModal .modal-box{--w:880px}
+#libModal .modal-head b{flex:none;display:flex;align-items:center;gap:8px}
+#libModal .lib-cur{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--zero);font-size:12px}
+#libModal [hidden]{display:none!important}
+
+/* filtros: uma única linha */
+#libModal .lib-filters{position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;padding:10px 14px;background:var(--bar);border-bottom:1px solid var(--line)}
+#libModal .lib-ms{position:relative}
+#libModal .lib-msb{width:100%;min-width:150px;justify-content:space-between;gap:10px}
+#libModal .lib-msb.has{border-color:var(--accent);background:rgba(255,152,0,.12);font-weight:600}
+#libModal .lib-msb i{font-size:9px;font-style:normal;opacity:.7}
+#libModal .lib-msp{display:none;position:absolute;left:0;top:calc(100% + 4px);min-width:240px;max-height:300px;overflow-y:auto;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}
+#libModal .lib-ms.open .lib-msp{display:block}
+#libModal .lib-opt{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:5px;font-size:13px;cursor:pointer}
+#libModal .lib-opt:hover{background:var(--hover)}
+#libModal .lib-opt input{width:15px;height:15px;margin:0}
+#libModal .lib-opt span{flex:1;white-space:nowrap}
+#libModal .lib-opt em{color:var(--zero);font-size:11px;font-style:normal}
+#libModal .lib-opt.zero{opacity:.55}
+#libModal .lib-st{color:#ffb300;letter-spacing:1px}
+#libModal .lib-dot{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;vertical-align:middle}
+#libModal .lib-clr{display:block;width:100%;margin-top:4px;padding:6px;background:none;border:0;border-top:1px solid var(--line);color:var(--info);font:inherit;font-size:12px;cursor:pointer}
+#libModal .lib-none{padding:10px;color:var(--zero);font-size:12px}
+
+/* lista */
+#libModal .modal-body{display:flex;flex-direction:column;padding:0;overflow:hidden}
+#libModal .lib-list{height:min(54vh,480px);overflow-y:auto}
+#libModal .lib-empty{padding:70px 20px;text-align:center;color:var(--zero)}
+#libModal .lib-cat{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:6px 16px;background:var(--bar);border-bottom:1px solid var(--line);color:var(--zero);font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+#libModal .lib-cat em{padding:0 7px;background:var(--line);border-radius:9px;color:var(--txt);font-style:normal;letter-spacing:0}
+#libModal .lib-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+#libModal .lib-card:last-child{border-bottom:0}
+#libModal .lib-card:hover{background:var(--hover)}
+#libModal .lib-card.cur{background:rgba(255,152,0,.07);box-shadow:inset 3px 0 0 var(--accent)}
+#libModal .lib-name{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:14px;font-weight:700}
+#libModal .lib-name .badge{margin-left:4px}
+#libModal .lib-desc{margin-top:3px;color:var(--zero);font-size:12.5px;line-height:1.4}
+#libModal .lib-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#libModal .lib-chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;background:var(--bg);border:1px solid var(--line);border-radius:999px;font-size:11.5px;white-space:nowrap}
+#libModal .lib-stars{color:var(--line);letter-spacing:1px}
+#libModal .lib-stars b{color:#ffb300;font-weight:400}
+#libModal .lib-kv::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c)}
+#libModal .lib-act{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#libModal .lib-load{min-width:108px}
+#libModal .lib-adm{display:flex;gap:4px}
+
+/* rodapé */
+#libModal .modal-foot{gap:10px 14px}
+#libModal .lib-status{flex:1;min-width:200px;font-size:12px;font-weight:600;line-height:1.35}
+#libModal .lib-status.ok{color:#69f0ae}
+#libModal .lib-status.err{color:#ff5252}
+#libModal .lib-status.warn{color:#ffd54f}
+#libModal .lib-status.load{color:var(--zero);font-weight:400}
+body.light #libModal .lib-status.ok{color:#2e7d32}
+body.light #libModal .lib-status.err{color:#c62828}
+body.light #libModal .lib-status.warn{color:#b26a00}
+#libModal .lib-count{font-size:12px;color:var(--zero);white-space:nowrap}
+#libModal .lib-count b{color:var(--txt)}
+#libModal .lib-sort{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--zero)}
+#libModal .lib-sort .inp{width:auto}
+
+@media (max-width:700px){
+ #libModal .lib-filters{grid-template-columns:1fr 1fr}
+ #libModal .lib-filters #libQ{grid-column:1/-1}
+ #libModal .lib-card{grid-template-columns:1fr}
+ #libModal .lib-act{flex-direction:row;align-items:center;justify-content:space-between}
+}
 `;
 
-
 const LIB_SORTS = {category:'Categoria e dificuldade', name:'Nome', dif:'Dificuldade', kv:'Tensão'};
+const LIB_DIF = {1:'Muito fácil', 2:'Fácil', 3:'Média', 4:'Difícil', 5:'Muito difícil'};
+const LIB_MS = [['dif', 'Dificuldade'], ['kv', 'Tensão']];
 
 function openScenarioLibrary(){
  closeBarMenu(); closeCtx(); hideTip();
@@ -8815,32 +8871,49 @@ function openScenarioLibrary(){
   m = document.createElement('div');
   m.id = 'libModal';
   m.className = 'modal top';
-  const sel = (id, opts) => `<select class="inp" id="${id}">${opts}</select>`;
+  const ms = ([k, t]) =>
+   `<div class="lib-ms" data-box="${k}"><button type="button" class="btn lib-msb" data-msb="${k}"><span class="lib-msl">${t}</span><i>▼</i></button>` +
+   `<div class="lib-msp" id="libP_${k}"></div></div>`;
   m.innerHTML =
-   `<div class="modal-box" style="--w:800px" role="dialog" aria-label="Biblioteca de cenários">` +
+   `<div class="modal-box" role="dialog" aria-label="Biblioteca de cenários">` +
    `<div class="modal-head"><b><span>📚</span> Biblioteca de cenários</b><span id="libCur" class="lib-cur"></span>` +
    `<button class="btn icon" data-l="close" aria-label="Fechar">✕</button></div>` +
-   `<div class="modal-body"><div class="lib-f1">` +
+   `<div class="lib-filters">` +
     `<input class="inp" id="libQ" type="search" placeholder="Buscar por nome, descrição, tags ou categoria">` +
-    sel('libCat', '') +
-    sel('libDif', `<option value="">Qualquer dificuldade</option>` + [1, 2, 3, 4, 5].map(n => `<option value="${n}">${'★'.repeat(n)}</option>`).join('')) +
-    sel('libKv', '') + `</div>` +
-   `<div class="lib-f2">` +
-    sel('libProg', `<option value="">Qualquer progresso</option><option value="new">Ainda não carregados</option><option value="done">Já carregados</option>`) +
-    `<label class="check"><input type="checkbox" id="libTr"> Só treinamento</label><span class="grow"></span>` +
-    `<label class="lib-sort">Ordenar: ${sel('libSort', Object.keys(LIB_SORTS).map(k => `<option value="${k}">${LIB_SORTS[k]}</option>`).join(''))}</label>` +
-    `<span class="lib-count" id="libCount"></span></div>` +
-   `<div class="lib-list" id="libList"></div></div>` +
-   `<div class="modal-foot"><span id="libStatus"></span><span id="libAdmBtns"></span>` +
-   `<button class="btn" data-l="refresh" id="libRef">↻ Atualizar lista</button><button class="btn" data-l="close">Fechar</button></div></div>`;
+    LIB_MS.map(ms).join('') +
+    `<button class="btn" type="button" id="libClr" data-l="clear" hidden>✕ Limpar</button></div>` +
+   `<div class="modal-body"><div class="lib-list" id="libList"></div></div>` +
+   `<div class="modal-foot">` +
+    `<span id="libStatus" class="lib-status"></span>` +
+    `<span class="lib-count" id="libCount"></span>` +
+    `<label class="lib-sort">Ordenar <select class="inp" id="libSort">` +
+     Object.keys(LIB_SORTS).map(k => `<option value="${k}">${LIB_SORTS[k]}</option>`).join('') + `</select></label>` +
+    `<span id="libAdmBtns"></span>` +
+    `<button class="btn" data-l="refresh" id="libRef">↻ Atualizar lista</button>` +
+    `<button class="btn" data-l="close">Fechar</button></div></div>`;
   document.body.appendChild(m);
 
-  m.addEventListener('mousedown', e => { if(e.target === m) libClose(); });
+  m.addEventListener('mousedown', e => {
+   if(e.target === m){ libClose(); return; }
+   if(!e.target.closest('.lib-ms')) libCloseMs();
+  });
+
   m.addEventListener('click', e => {
+   const msb = e.target.closest('[data-msb]');
+   if(msb){
+    const box = msb.closest('.lib-ms'), was = box.classList.contains('open');
+    libCloseMs();
+    if(!was) box.classList.add('open');
+    return;
+   }
+   const clr = e.target.closest('[data-msclear]');
+   if(clr){ LIB.filters[clr.dataset.msclear] = []; libRenderOptions(); libRenderList(); return; }
+
    const l = e.target.closest('[data-l]')?.dataset.l, ld = e.target.closest('[data-load]'), ad = e.target.closest('[data-adm]');
    if(l === 'close') libClose();
    else if(l === 'refresh') libFetchIndex();
    else if(l === 'new') admNewScenario();
+   else if(l === 'clear'){ Object.assign(LIB.filters, {q:'', dif:[], kv:[]}); $('libQ').value = ''; libRenderOptions(); libRenderList(); }
    else if(ld && !ld.disabled) libLoad(ld.dataset.load);
    else if(ad){
     const id = ad.closest('[data-id]').dataset.id, a = ad.dataset.adm;
@@ -8848,10 +8921,18 @@ function openScenarioLibrary(){
     else if(a === 'delete') admDelete(id); else if(a === 'diagram') admReplaceDiagram(id);
    }
   });
-  const F = LIB.filters, bind = (id, key, ev = 'change', val = el => el.value) =>
-   $(id).addEventListener(ev, e => { F[key] = val(e.target); libRenderList(); });
-  bind('libQ', 'q', 'input'); bind('libCat', 'cat'); bind('libDif', 'dif'); bind('libKv', 'kv');
-  bind('libProg', 'progress'); bind('libSort', 'sort'); bind('libTr', 'train', 'change', el => el.checked);
+
+  m.addEventListener('change', e => {
+   const cb = e.target.closest('input[data-ms]');
+   if(!cb) return;
+   const k = cb.dataset.ms, v = Number(cb.value), cur = LIB.filters[k];
+   LIB.filters[k] = cb.checked ? unique([...cur, v]) : cur.filter(x => x !== v);
+   libRenderMsLabels();
+   libRenderList();
+  });
+
+  $('libQ').addEventListener('input', e => { LIB.filters.q = e.target.value; libRenderMsLabels(); libRenderList(); });
+  $('libSort').addEventListener('change', e => { LIB.filters.sort = e.target.value; libRenderList(); });
  }
 
  m.classList.add('show');
@@ -8860,13 +8941,22 @@ function openScenarioLibrary(){
  setTimeout(() => $('libQ')?.focus(), 50);
 }
 
-function libClose(){ $('libModal')?.classList.remove('show'); }
+function libCloseMs(){ $('libModal')?.querySelectorAll('.lib-ms.open').forEach(b => b.classList.remove('open')); }
+function libClose(){ libCloseMs(); $('libModal')?.classList.remove('show'); }
 
 window.addEventListener('keydown', e => {
- if(e.key === 'Escape' && $('libModal')?.classList.contains('show') && !$('formDialog')) libClose();
+ if(e.key !== 'Escape') return;
+ const m = $('libModal');
+ if(!m?.classList.contains('show') || $('formDialog')) return;
+ if(m.querySelector('.lib-ms.open')){ libCloseMs(); return; }
+ libClose();
 });
 
 /* I1.7 · Exibição */
+const libVisible = () => LIB.items.filter(i => !i.rascunho || libAdm());
+const libActive = () => !!(LIB.filters.q.trim() || LIB.filters.dif.length || LIB.filters.kv.length);
+const libOffApp = () => location.protocol === 'file:';
+
 function libRender(){
  if(!$('libModal')) return;
  $('libCur').textContent = libHasCurrent() ? `Carregado: ${LIB.current.nome}` : 'Nenhum cenário da biblioteca carregado';
@@ -8876,26 +8966,42 @@ function libRender(){
  libRenderAdminButtons();
 }
 
-/* categorias e tensões vêm do próprio índice */
+/* opções dos menus de múltipla escolha (com a quantidade de cenários de cada uma) */
 function libRenderOptions(){
- const F = LIB.filters, vis = LIB.items.filter(i => !i.rascunho || libAdm());
- const cats = unique(vis.map(i => i.categoria)).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+ const F = LIB.filters, vis = libVisible();
  const kvs = unique(vis.map(i => i.tensao).filter(Boolean)).sort((a, b) => a - b);
- if(F.cat && !cats.includes(F.cat)) F.cat = '';
- if(F.kv && !kvs.includes(Number(F.kv))) F.kv = '';
- $('libCat').innerHTML = `<option value="">Todas as categorias</option>` +
-  cats.map(c => `<option value="${esc(c)}"${c === F.cat ? ' selected' : ''}>${esc(c)}</option>`).join('');
- $('libKv').innerHTML = `<option value="">Qualquer tensão</option>` +
-  kvs.map(k => `<option value="${k}"${String(k) === String(F.kv) ? ' selected' : ''}>${String(k).replace('.', ',')} kV</option>`).join('');
- $('libDif').value = F.dif; $('libProg').value = F.progress; $('libSort').value = F.sort; $('libTr').checked = F.train;
+ F.kv = F.kv.filter(k => kvs.includes(k));
+
+ const rows = {
+  dif:[1, 2, 3, 4, 5].map(n => [n, `<span class="lib-st">${'★'.repeat(n)}</span> ${LIB_DIF[n]}`, vis.filter(i => i.dificuldade === n).length]),
+  kv:kvs.map(k => [k, `<span class="lib-dot" style="background:${esc(vColor(k))}"></span>${String(k).replace('.', ',')} kV`, vis.filter(i => i.tensao === k).length])
+ };
+ LIB_MS.forEach(([k]) => {
+  $('libP_' + k).innerHTML = rows[k].length
+   ? rows[k].map(([v, label, n]) =>
+      `<label class="lib-opt${n ? '' : ' zero'}"><input type="checkbox" data-ms="${k}" value="${esc(v)}"${F[k].includes(v) ? ' checked' : ''}>` +
+      `<span>${label}</span><em>${n}</em></label>`).join('') +
+     `<button type="button" class="lib-clr" data-msclear="${k}">Limpar seleção</button>`
+   : `<div class="lib-none">Nenhuma opção disponível.</div>`;
+ });
+ $('libSort').value = F.sort;
+ libRenderMsLabels();
+}
+
+function libRenderMsLabels(){
+ LIB_MS.forEach(([k, t]) => {
+  const n = LIB.filters[k].length, box = $('libModal').querySelector(`.lib-ms[data-box="${k}"]`);
+  box.querySelector('.lib-msl').textContent = n ? `${t} (${n})` : t;
+  box.querySelector('.lib-msb').classList.toggle('has', n > 0);
+ });
+ $('libClr').hidden = !libActive();
 }
 
 function libFiltered(){
- const F = LIB.filters, q = normText(F.q), prog = libProgress(), adm = libAdm();
- const arr = LIB.items.filter(i =>
-  (adm || !i.rascunho) && (!F.cat || i.categoria === F.cat) && (!F.dif || i.dificuldade === Number(F.dif)) &&
-  (!F.kv || i.tensao === Number(F.kv)) && (!F.train || i.treinamento) &&
-  (!F.progress || (F.progress === 'done') === (i.id in prog)) &&
+ const F = LIB.filters, q = normText(F.q);
+ const arr = libVisible().filter(i =>
+  (!F.dif.length || F.dif.includes(i.dificuldade)) &&
+  (!F.kv.length || F.kv.includes(i.tensao)) &&
   (!q || normText(`${i.nome} ${i.descricao} ${i.categoria} ${i.id} ${i.tags.join(' ')}`).includes(q)));
  const byName = (a, b) => a.nome.localeCompare(b.nome, 'pt-BR');
  const cmp = {
@@ -8909,30 +9015,40 @@ function libFiltered(){
 
 function libCardHTML(i, adm){
  const cur = libHasCurrent() && LIB.current.id === i.id, b = libBadge(i), busy = !!LIB.loadingId;
- const tag = (c, t) => `<span class="lib-b ${c}">${t}</span>`;
- const label = LIB.loadingId === i.id ? '⏳ Carregando' : cur ? 'Recarregar' : 'Carregar';
- const load = `<button class="btn primary" data-load="${esc(i.id)}"${busy ? ' disabled' : ''}>${label}</button>`;
- const act = (a, t) => `<button class="btn" data-adm="${a}">${t}</button>`;
+ const badge = (c, t) => `<span class="badge ${c}">${t}</span>`;
+ const label = LIB.loadingId === i.id ? '⏳ Carregando' : cur ? '↻ Recarregar' : '▶ Carregar';
+ const load = `<button class="btn primary lib-load" data-load="${esc(i.id)}"${busy ? ' disabled' : ''}>${label}</button>`;
+ const act = (a, ico, tip, cls = '') =>
+  `<button class="btn icon${cls}" data-adm="${a}" title="${tip}" aria-label="${tip}">${ico}</button>`;
 
- return `<div class="lib-card${cur ? ' cur' : ''}" data-id="${esc(i.id)}"><div class="lib-info"><div class="lib-name">${esc(i.nome)}` +
-  (cur ? tag('cur', 'CARREGADO') : '') + (b === 'new' ? tag('new', 'NOVO') : '') + (b === 'upd' ? tag('upd', 'ATUALIZADO') : '') +
-  (i.treinamento ? tag('', '⏱ Treinamento') : '') + (i.rascunho ? tag('draft', 'RASCUNHO') : '') + `</div>` +
-  (i.descricao ? `<div class="lib-desc">${esc(i.descricao)}</div>` : '') +
-  `<div class="lib-meta">${'★'.repeat(i.dificuldade)}${'☆'.repeat(5 - i.dificuldade)} · ` +
-  `${i.tensao ? String(i.tensao).replace('.', ',') + ' kV · ' : ''}v${i.versao}${i.autor ? ' · ' + esc(i.autor) : ''}</div></div>` +
-  (adm ? `<div class="adm-actions">${load}${act('edit', '✏ Editar')}${act('diagram', '🔄 Diagrama')}` +
-         `${act('draft', i.rascunho ? '📤 Publicar' : '📥 Rascunho')}${act('delete', '🗑 Excluir')}</div>` : load) + `</div>`;
+ const stars = `<span class="lib-chip lib-stars" title="Dificuldade ${i.dificuldade} de 5"><b>${'★'.repeat(i.dificuldade)}</b>${'★'.repeat(5 - i.dificuldade)}</span>`;
+ const kv = i.tensao ? `<span class="lib-chip lib-kv" style="--c:${esc(vColor(i.tensao))}">${String(i.tensao).replace('.', ',')} kV</span>` : '';
+ const ver = `<span class="lib-chip" title="Versão do cenário">v${i.versao}</span>`;
+ const autor = i.autor ? `<span class="lib-chip" title="Autor">👤 ${esc(i.autor)}</span>` : '';
+
+ return `<div class="lib-card${cur ? ' cur' : ''}" data-id="${esc(i.id)}">` +
+  `<div class="lib-info"><div class="lib-name"><span>${esc(i.nome)}</span>` +
+   (cur ? badge('cur', 'CARREGADO') : '') + (b === 'new' ? badge('new', 'NOVO') : '') + (b === 'upd' ? badge('upd', 'ATUALIZADO') : '') +
+   (i.treinamento ? badge('', '⏱ Treinamento') : '') + (i.rascunho ? badge('draft', 'RASCUNHO') : '') + `</div>` +
+   (i.descricao ? `<div class="lib-desc">${esc(i.descricao)}</div>` : '') +
+   `<div class="lib-meta">${stars}${kv}${ver}${autor}</div></div>` +
+  `<div class="lib-act">${load}` +
+   (adm ? `<div class="lib-adm">${act('edit', '✏', 'Editar dados')}${act('diagram', '🔄', 'Substituir diagrama pelo da tela')}` +
+          `${act('draft', i.rascunho ? '📤' : '📥', i.rascunho ? 'Publicar' : 'Mover para rascunho')}${act('delete', '🗑', 'Excluir', ' danger')}</div>` : '') +
+  `</div></div>`;
 }
 
 function libRenderList(){
  const el = $('libList');
  if(!el) return;
- const arr = libFiltered(), adm = libAdm(), byCat = LIB.filters.sort === 'category';
+ const arr = libFiltered(), adm = libAdm(), byCat = LIB.filters.sort === 'category', total = libVisible().length;
 
- $('libCount').textContent = LIB.items.length ? `${arr.length} cenário(s) listado(s)` : '';
+ $('libCount').innerHTML = LIB.items.length ? `<b>${total}</b> disponíveis · <b>${arr.length}</b> filtrados` : '';
+ $('libClr').hidden = !libActive();
+
  if(!arr.length){
   el.innerHTML = `<div class="lib-empty">${
-   LIB.status === 'loading' && !LIB.items.length ? '⏳ Carregando lista' :
+   LIB.status === 'loading' && !LIB.items.length ? '⏳ Carregando lista…' :
    LIB.status === 'error' ? 'Biblioteca indisponível.' :
    LIB.items.length ? 'Nenhum cenário encontrado com esses filtros.' : 'A biblioteca ainda não tem cenários.'}</div>`;
   return;
@@ -8942,22 +9058,24 @@ function libRenderList(){
  arr.forEach(i => { count[i.categoria] = (count[i.categoria] || 0) + 1; });
  let html = '', last = null;
  arr.forEach(i => {
-  if(byCat && i.categoria !== last){ last = i.categoria; html += `<div class="lib-cat">${esc(i.categoria)} (${count[i.categoria]})</div>`; }
+  if(byCat && i.categoria !== last){ last = i.categoria; html += `<div class="lib-cat">${esc(i.categoria)} <em>${count[i.categoria]}</em></div>`; }
   html += libCardHTML(i, adm);
  });
  el.innerHTML = html;
 }
 
+/* status da base: verde = online · vermelho = offline, erro ou fora do aplicativo */
 function libRenderStatus(){
  const el = $('libStatus');
  if(!el) return;
  let cls = '', txt = '';
- if(LIB.note){ cls = LIB.note.cls; txt = LIB.note.text; }
- else if(LIB.status === 'loading') txt = '⏳ Atualizando lista';
- else if(LIB.status === 'ok'){ cls = 'ok'; txt = `🌐 Base online · ${LIB.items.filter(i => !i.rascunho || libAdm()).length} cenário(s)`; }
- else if(LIB.status === 'cache'){ cls = 'warn'; txt = `⚠ Sem conexão com a base. Exibindo a última lista guardada (${fmtDT(LIB.cachedAt)}).`; }
- else if(LIB.status === 'error'){ cls = 'err'; txt = '✖ Não foi possível acessar a base de cenários. ' + LIB.error; }
- el.className = cls;
+ if(libOffApp()){ cls = 'err'; txt = '● Fora do aplicativo: este endereço não é o do link publicado. Abra o simulador pelo link.'; }
+ else if(LIB.note){ cls = LIB.note.cls; txt = LIB.note.text; }
+ else if(LIB.status === 'loading'){ cls = 'load'; txt = '⏳ Atualizando lista…'; }
+ else if(LIB.status === 'ok'){ cls = 'ok'; txt = '● Base online'; }
+ else if(LIB.status === 'cache'){ cls = 'err'; txt = `● Base offline · exibindo a última lista guardada (${fmtDT(LIB.cachedAt)})`; }
+ else if(LIB.status === 'error'){ cls = 'err'; txt = '● Erro ao acessar a base de cenários. ' + String(LIB.error || '').slice(0, 160); }
+ el.className = 'lib-status ' + cls;
  el.textContent = txt;
  $('libRef').disabled = LIB.fetching;
 }
