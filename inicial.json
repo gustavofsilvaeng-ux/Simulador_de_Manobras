@@ -1,2160 +1,3692 @@
 {
   "app": "Simulador de Manobras",
   "tipo": "diagrama-inicial",
-  "atualizadoEm": "2026-12-01T18:42:38.435Z",
+  "atualizadoEm": "2026-12-12T14:30:44.611Z",
   "project": {
     "subs": [
       {
-        "id": "s1",
-        "name": "SE 1",
+        "id": "nrekub9",
+        "name": "Diagrama em branco",
+        "nodes": [],
+        "links": [],
+        "notes": [],
+        "view": {
+          "zoom": 1,
+          "panX": 0,
+          "panY": 0
+        }
+      },
+      {
+        "id": "nb5j69m",
+        "name": "Mesquita",
         "nodes": [
           {
-            "kv": 500,
-            "len": 500,
-            "hor": false,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "ndljpaf",
-            "type": "bus",
-            "name": "B1",
-            "x": -1110,
-            "y": -40
-          },
-          {
-            "kv": 500,
-            "len": 495,
-            "hor": false,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nkpx8rn",
-            "type": "bus",
-            "name": "B2",
-            "x": -540,
-            "y": -40
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "above",
-            "measurePos": "auto",
-            "id": "npfnu2z",
-            "type": "breaker",
-            "name": "7U4",
-            "x": -1020,
-            "y": 140,
-            "last": 1796065142586
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nexh0mh",
             "type": "disc",
-            "name": "7U5",
-            "x": -980,
-            "y": 140,
-            "last": 1796062370430
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nm9wawb",
-            "type": "disc",
-            "name": "7U3",
-            "x": -1060,
-            "y": 140,
-            "last": 1796062369750
-          },
-          {
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n0yfbdw",
-            "type": "junction",
-            "name": "PC-01",
-            "x": -940,
-            "y": 140
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nmuf4ax",
-            "type": "disc",
-            "name": "8U3",
-            "x": -900,
-            "y": 140,
-            "last": 1796062371021
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "above",
-            "measurePos": "auto",
-            "id": "n00d3bo",
-            "type": "breaker",
-            "name": "8U4",
-            "x": -840,
-            "y": 140,
-            "last": 1796066432789
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nmbh58d",
-            "type": "disc",
-            "name": "8U5",
-            "x": -790,
-            "y": 140,
-            "last": 1796062371533
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "ndgc33o",
-            "type": "disc",
-            "name": "9U5",
-            "x": -690,
-            "y": 140,
-            "last": 1796062371958
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "above",
-            "measurePos": "auto",
-            "id": "nw2ixy2",
-            "type": "breaker",
-            "name": "9U4",
-            "x": -640,
-            "y": 140,
-            "last": 1796066432213
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nb7cf9w",
-            "type": "disc",
-            "name": "9U3",
-            "x": -590,
-            "y": 140,
-            "last": 1796062372397
-          },
-          {
-            "kv": 500,
-            "len": 500,
-            "hor": false,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n7k42v2",
-            "type": "bus",
-            "name": "B3",
             "x": 600,
-            "y": -40
-          },
-          {
-            "kv": 500,
-            "len": 495,
-            "hor": false,
-            "rot": 0,
+            "y": 310,
+            "rot": 90,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "ndqccpf",
-            "type": "bus",
-            "name": "B4",
-            "x": 1180,
-            "y": -40
+            "closed": false,
+            "name": "11U3",
+            "meas": [],
+            "last": 1796673619338,
+            "id": "naevmkd"
           },
           {
-            "closed": true,
-            "rot": 0,
+            "type": "breaker",
+            "x": 640,
+            "y": 310,
+            "rot": 90,
             "labelPos": "above",
             "measurePos": "auto",
-            "id": "ndlig0z",
-            "type": "breaker",
-            "name": "7U4",
-            "x": 690,
-            "y": 140,
-            "last": 1796066429485
+            "closed": true,
+            "name": "11U4",
+            "meas": [],
+            "operationTag": {
+              "type": "unavailable",
+              "description": "",
+              "interlock": "both"
+            },
+            "last": 1796673619995,
+            "id": "nilph2v"
           },
           {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n731i92",
             "type": "disc",
-            "name": "SC-07",
-            "x": 730,
-            "y": 140,
-            "last": 1796066427822
-          },
-          {
-            "closed": true,
-            "rot": 0,
+            "x": 680,
+            "y": 310,
+            "rot": 90,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "n8catyb",
+            "closed": false,
+            "name": "11U5",
+            "meas": [],
+            "last": 1796673619731,
+            "id": "ncg9ezo"
+          },
+          {
             "type": "disc",
-            "name": "SC-08",
-            "x": 650,
-            "y": 140,
-            "last": 1796066429063
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n0i50l2",
-            "type": "disc",
-            "name": "SC-09",
-            "x": 810,
-            "y": 140,
-            "last": 1796062379077
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "above",
-            "measurePos": "auto",
-            "id": "n71m4gb",
-            "type": "breaker",
-            "name": "8U4",
-            "x": 870,
-            "y": 140,
-            "last": 1796066430141
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "ns3rlb1",
-            "type": "disc",
-            "name": "SC-10",
-            "x": 920,
-            "y": 140,
-            "last": 1796062380238
-          },
-          {
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n9tsnsm",
-            "type": "junction",
-            "name": "PC-04",
-            "x": 970,
-            "y": 140
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n2yvcvq",
-            "type": "disc",
-            "name": "SC-11",
-            "x": 1020,
-            "y": 140,
-            "last": 1796062379837
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "above",
-            "measurePos": "auto",
-            "id": "n0dpha1",
-            "type": "breaker",
-            "name": "9U4",
-            "x": 1070,
-            "y": 140,
-            "last": 1796065306685
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nmo0b7h",
-            "type": "disc",
-            "name": "SC-12",
-            "x": 1120,
-            "y": 140,
-            "last": 1796062380814
-          },
-          {
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n96omlr",
-            "type": "junction",
-            "name": "PC-03",
-            "x": -740,
-            "y": 140
-          },
-          {
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nvxnndt",
-            "type": "junction",
-            "name": "PC-05",
             "x": 770,
-            "y": 140
+            "y": 310,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": false,
+            "name": "10U5",
+            "meas": [],
+            "last": 1796673618496,
+            "id": "nl0fni1"
           },
           {
-            "kv": 500,
-            "live": false,
-            "rot": 0,
-            "labelPos": "above",
-            "measurePos": "auto",
-            "id": "naq053i",
-            "type": "line",
-            "name": "SUBESTAÇÃO 2",
-            "x": -240,
-            "y": 240
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "above",
-            "measurePos": "auto",
-            "id": "nky5ea5",
             "type": "breaker",
-            "name": "4U4",
-            "x": -1020,
-            "y": -40,
-            "last": 1796065144330
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n2pf1pe",
-            "type": "disc",
-            "name": "4U5",
-            "x": -980,
-            "y": -40,
-            "last": 1796065143844
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n2wo2s4",
-            "type": "disc",
-            "name": "4U3",
-            "x": -1060,
-            "y": -40,
-            "last": 1796062369750
-          },
-          {
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nj64ls4",
-            "type": "junction",
-            "name": "PC-06",
-            "x": -940,
-            "y": -40
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nliskdg",
-            "type": "disc",
-            "name": "5U3",
-            "x": -900,
-            "y": -40,
-            "last": 1796062371021
-          },
-          {
-            "closed": true,
-            "rot": 0,
+            "x": 820,
+            "y": 310,
+            "rot": 90,
             "labelPos": "above",
             "measurePos": "auto",
-            "id": "n1iaorx",
-            "type": "breaker",
-            "name": "5U4",
-            "x": -840,
-            "y": -40,
-            "last": 1796065144778
+            "closed": true,
+            "name": "10U4",
+            "meas": [],
+            "operationTag": {
+              "type": "unavailable",
+              "description": "",
+              "interlock": "both"
+            },
+            "last": 1796673644246,
+            "id": "nkq4ytq"
           },
           {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "ndn0u4k",
             "type": "disc",
-            "name": "5U5",
-            "x": -790,
-            "y": -40,
-            "last": 1796062371533
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "ndnfdpq",
-            "type": "disc",
-            "name": "6U5",
-            "x": -690,
-            "y": -40,
-            "last": 1796062371958
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "above",
-            "measurePos": "auto",
-            "id": "nwzm1we",
-            "type": "breaker",
-            "name": "6U4",
-            "x": -640,
-            "y": -40,
-            "last": 1796065145475
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "ndsmx0s",
-            "type": "disc",
-            "name": "6U5",
-            "x": -590,
-            "y": -40,
-            "last": 1796062372397
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "above",
-            "measurePos": "auto",
-            "id": "nj9k86o",
-            "type": "breaker",
-            "name": "4U4",
-            "x": 690,
-            "y": -40,
-            "last": 1796062620830
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nj65lr8",
-            "type": "disc",
-            "name": "2K5",
-            "x": 730,
-            "y": -40,
-            "last": 1796062382100
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "ny1rohf",
-            "type": "disc",
-            "name": "2K3",
-            "x": 650,
-            "y": -40,
-            "last": 1796062378078
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nlb2igg",
-            "type": "disc",
-            "name": "2K5",
-            "x": 810,
-            "y": -40,
-            "last": 1796062379077
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "above",
-            "measurePos": "auto",
-            "id": "nvfyhx4",
-            "type": "breaker",
-            "name": "5U4",
             "x": 860,
-            "y": -40,
-            "last": 1796065308013
-          },
-          {
-            "closed": true,
-            "rot": 0,
+            "y": 310,
+            "rot": 90,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "n8kmxht",
+            "closed": false,
+            "name": "10U3",
+            "meas": [],
+            "last": 1796673620635,
+            "id": "n01peyr"
+          },
+          {
             "type": "disc",
-            "name": "2K5",
-            "x": 920,
-            "y": -40,
-            "last": 1796062380238
-          },
-          {
-            "rot": 0,
+            "x": 960,
+            "y": 310,
+            "rot": 90,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nvgzh58",
-            "type": "junction",
-            "name": "PC-07",
-            "x": 970,
-            "y": -40
+            "closed": true,
+            "name": "9U5",
+            "meas": [],
+            "last": 1796671639412,
+            "id": "njwwwqa"
           },
           {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nw62ckt",
-            "type": "disc",
-            "name": "2K5",
-            "x": 1020,
-            "y": -40,
-            "last": 1796062379837
-          },
-          {
-            "closed": true,
-            "rot": 0,
+            "type": "breaker",
+            "x": 1000,
+            "y": 310,
+            "rot": 90,
             "labelPos": "above",
             "measurePos": "auto",
-            "id": "nlk54fs",
+            "closed": true,
+            "name": "9U4",
+            "meas": [],
+            "last": 1796673624417,
+            "id": "nz4kkyl"
+          },
+          {
+            "type": "disc",
+            "x": 1040,
+            "y": 310,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "9U3",
+            "meas": [],
+            "last": 1796671640012,
+            "id": "ndn3r8j"
+          },
+          {
+            "type": "disc",
+            "x": 600,
+            "y": 500,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "8U3",
+            "meas": [],
+            "last": 1796671741295,
+            "id": "nw47o81"
+          },
+          {
             "type": "breaker",
+            "x": 640,
+            "y": 500,
+            "rot": 90,
+            "labelPos": "above",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "8U4",
+            "meas": [],
+            "last": 1796813707886,
+            "id": "new2sd3"
+          },
+          {
+            "type": "disc",
+            "x": 680,
+            "y": 500,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "8U5",
+            "meas": [],
+            "last": 1796671741563,
+            "id": "nrdll1y"
+          },
+          {
+            "type": "disc",
+            "x": 780,
+            "y": 500,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "7U5",
+            "meas": [],
+            "last": 1796671760418,
+            "id": "n1k4th7"
+          },
+          {
+            "type": "breaker",
+            "x": 820,
+            "y": 500,
+            "rot": 90,
+            "labelPos": "above",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "7U4",
+            "meas": [],
+            "last": 1796813708748,
+            "id": "netg3wg"
+          },
+          {
+            "type": "disc",
+            "x": 860,
+            "y": 500,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "7U3",
+            "meas": [],
+            "last": 1796671759710,
+            "id": "ni5fzsh"
+          },
+          {
+            "type": "disc",
+            "x": 940,
+            "y": 500,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "6U5",
+            "meas": [],
+            "last": 1796671759191,
+            "id": "ncuansq"
+          },
+          {
+            "type": "breaker",
+            "x": 980,
+            "y": 500,
+            "rot": 90,
+            "labelPos": "above",
+            "measurePos": "auto",
+            "closed": true,
             "name": "6U4",
-            "x": 1070,
-            "y": -40,
-            "last": 1796065308877
+            "meas": [],
+            "last": 1796813710349,
+            "id": "nwf4g2e"
           },
           {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nquyjxf",
             "type": "disc",
-            "name": "2K3",
-            "x": 1120,
-            "y": -40,
-            "last": 1796062380814
-          },
-          {
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "ni2ef5f",
-            "type": "junction",
-            "name": "PC-08",
-            "x": -740,
-            "y": -40
-          },
-          {
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n9y2sk6",
-            "type": "junction",
-            "name": "PC-09",
-            "x": 770,
-            "y": -40
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "above",
-            "measurePos": "auto",
-            "id": "n3k9pp4",
-            "type": "breaker",
-            "name": "1U4",
-            "x": -1020,
-            "y": -200,
-            "last": 1796065147594
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n19rod5",
-            "type": "disc",
-            "name": "1U5",
-            "x": -980,
-            "y": -200,
-            "last": 1796062370430
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nx0tx45",
-            "type": "disc",
-            "name": "1U3",
-            "x": -1060,
-            "y": -200,
-            "last": 1796062369750
-          },
-          {
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "npu76wr",
-            "type": "junction",
-            "name": "PC-10",
-            "x": -940,
-            "y": -200
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nj0izwz",
-            "type": "disc",
-            "name": "2U3",
-            "x": -900,
-            "y": -200,
-            "last": 1796062371021
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "above",
-            "measurePos": "auto",
-            "id": "nqfee8i",
-            "type": "breaker",
-            "name": "2U4",
-            "x": -840,
-            "y": -200,
-            "last": 1796065146890
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n3d231s",
-            "type": "disc",
-            "name": "2U5",
-            "x": -790,
-            "y": -200,
-            "last": 1796062371533
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nmb4skt",
-            "type": "disc",
-            "name": "3U5",
-            "x": -690,
-            "y": -200,
-            "last": 1796062371958
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "above",
-            "measurePos": "auto",
-            "id": "n27gszg",
-            "type": "breaker",
-            "name": "3U4",
-            "x": -640,
-            "y": -200,
-            "last": 1796065146379
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n9447cf",
-            "type": "disc",
-            "name": "3U3",
-            "x": -590,
-            "y": -200,
-            "last": 1796062372397
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "above",
-            "measurePos": "auto",
-            "id": "nka61kz",
-            "type": "breaker",
-            "name": "1U4",
-            "x": 690,
-            "y": -200,
-            "last": 1796062620830
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nfa1a5z",
-            "type": "disc",
-            "name": "1K5",
-            "x": 730,
-            "y": -200,
-            "last": 1796062382100
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nhobqy8",
-            "type": "disc",
-            "name": "1K3",
-            "x": 650,
-            "y": -200,
-            "last": 1796062378078
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n912cj5",
-            "type": "disc",
-            "name": "1K5",
-            "x": 810,
-            "y": -200,
-            "last": 1796062379077
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "above",
-            "measurePos": "auto",
-            "id": "nopox5y",
-            "type": "breaker",
-            "name": "2U4",
-            "x": 870,
-            "y": -200,
-            "last": 1796065309997
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nk3joh3",
-            "type": "disc",
-            "name": "1K5",
-            "x": 920,
-            "y": -200,
-            "last": 1796062380238
-          },
-          {
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n8aiydk",
-            "type": "junction",
-            "name": "PC-11",
-            "x": 970,
-            "y": -200
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nyxkjhu",
-            "type": "disc",
-            "name": "1K5",
             "x": 1020,
-            "y": -200,
-            "last": 1796062379837
+            "y": 500,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "6U3",
+            "meas": [],
+            "last": 1796671758897,
+            "id": "nb6jojt"
           },
           {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "above",
+            "type": "disc",
+            "x": 600,
+            "y": 680,
+            "rot": 90,
+            "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nsw58hf",
+            "closed": true,
+            "name": "5U3",
+            "meas": [],
+            "last": 1796671800072,
+            "id": "n5ohasv"
+          },
+          {
             "type": "breaker",
+            "x": 640,
+            "y": 680,
+            "rot": 90,
+            "labelPos": "above",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "5U4",
+            "meas": [],
+            "last": 1796680726954,
+            "id": "nem1jhp"
+          },
+          {
+            "type": "disc",
+            "x": 680,
+            "y": 680,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "5U5",
+            "meas": [],
+            "last": 1796671800541,
+            "id": "nrw254f"
+          },
+          {
+            "type": "disc",
+            "x": 780,
+            "y": 680,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "4U5",
+            "meas": [],
+            "last": 1796671828181,
+            "id": "n51n4ns"
+          },
+          {
+            "type": "breaker",
+            "x": 820,
+            "y": 680,
+            "rot": 90,
+            "labelPos": "above",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "4U4",
+            "meas": [],
+            "last": 1796680727870,
+            "id": "n5kn76p"
+          },
+          {
+            "type": "disc",
+            "x": 860,
+            "y": 680,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "4U3",
+            "meas": [],
+            "last": 1796671828471,
+            "id": "nc48hod"
+          },
+          {
+            "type": "disc",
+            "x": 940,
+            "y": 680,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "3U5",
+            "meas": [],
+            "last": 1796671840975,
+            "id": "nn64wmn"
+          },
+          {
+            "type": "breaker",
+            "x": 980,
+            "y": 680,
+            "rot": 90,
+            "labelPos": "above",
+            "measurePos": "auto",
+            "closed": true,
             "name": "3U4",
-            "x": 1070,
-            "y": -200,
-            "last": 1796065310701
+            "meas": [],
+            "last": 1796674281903,
+            "id": "niwnts3"
           },
           {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n1fwm3t",
             "type": "disc",
-            "name": "1K3",
-            "x": 1120,
-            "y": -200,
-            "last": 1796062380814
-          },
-          {
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nv8dl9y",
-            "type": "junction",
-            "name": "PC-12",
-            "x": -740,
-            "y": -200
-          },
-          {
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nwu4hfn",
-            "type": "junction",
-            "name": "PC-13",
-            "x": 770,
-            "y": -200
-          },
-          {
-            "kv": 500,
-            "live": true,
-            "rot": 180,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "niontbt",
-            "type": "line",
-            "name": "LT-02",
-            "x": -240,
-            "y": 50
-          },
-          {
-            "kv": 500,
-            "live": true,
-            "rot": 0,
-            "labelPos": "above",
-            "measurePos": "auto",
-            "id": "n5ycexe",
-            "type": "line",
-            "name": "LT-03",
-            "x": -1500,
-            "y": 240
-          },
-          {
-            "kv": 500,
-            "live": true,
-            "rot": 0,
-            "labelPos": "above",
-            "measurePos": "auto",
-            "id": "n1lxnl9",
-            "type": "line",
-            "name": "LT-04",
-            "x": -1510,
-            "y": 50
-          },
-          {
-            "kv": 500,
-            "live": false,
-            "rot": 180,
-            "labelPos": "above",
-            "measurePos": "auto",
-            "id": "n484qzz",
-            "type": "line",
-            "name": "LT-01",
-            "x": -240,
-            "y": -140
-          },
-          {
-            "mw": 200,
-            "fp": 0.92,
-            "rot": 90,
-            "labelPos": "above",
-            "measurePos": "auto",
-            "id": "nlgfliu",
-            "type": "load",
-            "name": "VALE",
-            "x": -1510,
-            "y": -140
-          },
-          {
-            "kv": 500,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "njs0e3w",
-            "type": "source",
-            "name": "UG3",
-            "x": 1430,
-            "y": 240
-          },
-          {
-            "kv": 500,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n6vu478",
-            "type": "source",
-            "name": "UG2",
-            "x": 1440,
-            "y": 40
-          },
-          {
-            "kv": 500,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nbd4f0k",
-            "type": "source",
-            "name": "UG1",
-            "x": 1440,
-            "y": -140
-          },
-          {
-            "mw": 200,
-            "fp": 0.92,
+            "x": 1020,
+            "y": 680,
             "rot": 90,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nipi8vu",
-            "type": "load",
-            "name": "REGAP",
-            "x": 280,
-            "y": 40
-          },
-          {
             "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
+            "name": "3U3",
+            "meas": [],
+            "last": 1796671841376,
+            "id": "n4kg6mj"
+          },
+          {
+            "type": "breaker",
+            "x": 963.2,
+            "y": 787.5,
+            "rot": 90,
+            "labelPos": "above",
             "measurePos": "auto",
-            "id": "ni4u8z7",
+            "closed": true,
+            "name": "1U4",
+            "meas": [],
+            "last": 1796680630845,
+            "id": "n6fkfzg"
+          },
+          {
             "type": "disc",
-            "name": "9U8",
-            "x": -470,
-            "y": 240,
-            "last": 1796066437999
+            "x": 1023.7,
+            "y": 787.5,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "1UT1",
+            "meas": [],
+            "last": 1796672020094,
+            "id": "n9qwquh"
           },
           {
+            "type": "disc",
+            "x": 1260,
+            "y": 460,
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nxdama7",
-            "type": "junction",
-            "name": "PC-14",
-            "x": -420,
-            "y": 240
-          },
-          {
             "closed": false,
+            "name": "6US6",
+            "meas": [],
+            "last": 1796672028133,
+            "id": "nnjm4ie"
+          },
+          {
+            "type": "disc",
+            "x": 1300,
+            "y": 430,
             "rot": 90,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nww31sp",
-            "type": "disc",
-            "name": "9U8T",
-            "x": -420,
-            "y": 310,
-            "last": 1796065914099
+            "closed": true,
+            "name": "6U8",
+            "meas": [],
+            "last": 1796672048252,
+            "id": "ntk1wi5"
           },
           {
-            "closed": true,
+            "type": "disc",
+            "x": 1350,
+            "y": 460,
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nbpclrq",
-            "type": "earth",
-            "name": "AT-01",
-            "x": -420,
-            "y": 390,
-            "last": 1796065515450
-          },
-          {
             "closed": false,
+            "name": "6U8T",
+            "meas": [],
+            "id": "nac23uv"
+          },
+          {
+            "type": "disc",
+            "x": 1150,
+            "y": 620,
             "rot": 90,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "ncbezwh",
-            "type": "disc",
-            "name": "7U8T",
-            "x": 440,
-            "y": 310,
-            "last": 1796065912971
-          },
-          {
             "closed": true,
+            "name": "3UT3",
+            "meas": [],
+            "last": 1796672049288,
+            "id": "nqwdg53"
+          },
+          {
+            "type": "breaker",
+            "x": 1110,
+            "y": 1030,
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "ncry9z6",
-            "type": "earth",
-            "name": "AT-02",
-            "x": 440,
-            "y": 390,
-            "last": 1796065514722
-          },
-          {
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nban5sn",
-            "type": "junction",
-            "name": "PC-15",
-            "x": 440,
-            "y": 240
-          },
-          {
             "closed": true,
+            "name": "10F4",
+            "meas": [],
+            "last": 1797085793299,
+            "id": "ndpoivj"
+          },
+          {
+            "type": "disc",
+            "x": 470,
+            "y": 430,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "8U8",
+            "meas": [],
+            "last": 1796672052482,
+            "id": "nobp9nm"
+          },
+          {
+            "type": "disc",
+            "x": 409.1,
+            "y": 274.3,
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "n6ztmy9",
+            "closed": false,
+            "name": "11U8T",
+            "meas": [],
+            "id": "njz2k94"
+          },
+          {
             "type": "disc",
-            "name": "7U8",
             "x": 480,
             "y": 240,
-            "last": 1796066430798
-          },
-          {
-            "closed": true,
-            "rot": 0,
+            "rot": 90,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nsapeea",
+            "closed": false,
+            "name": "11U8",
+            "meas": [],
+            "last": 1796673617543,
+            "id": "n1ffe8s"
+          },
+          {
             "type": "disc",
-            "name": "SC-41",
-            "x": -470,
-            "y": 50,
-            "last": 1796065140851
-          },
-          {
-            "closed": true,
-            "rot": 0,
+            "x": 470,
+            "y": 620,
+            "rot": 90,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nwauvqj",
+            "closed": true,
+            "name": "5UT4",
+            "meas": [],
+            "last": 1796680676103,
+            "id": "nnvyv76"
+          },
+          {
             "type": "disc",
-            "name": "SC-42",
-            "x": -480,
-            "y": -140,
-            "last": 1796065140379
-          },
-          {
-            "rot": 0,
+            "x": 1300,
+            "y": 240,
+            "rot": 90,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nq9mohn",
-            "type": "junction",
-            "name": "PC-16",
-            "x": -420,
-            "y": 50
-          },
-          {
             "closed": true,
+            "name": "9U8",
+            "meas": [],
+            "last": 1796673766223,
+            "id": "ncj8spe"
+          },
+          {
+            "type": "disc",
+            "x": 1341,
+            "y": 274.5,
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nmbhzlx",
+            "closed": false,
+            "name": "9U8T",
+            "meas": [],
+            "id": "niip048"
+          },
+          {
+            "type": "disc",
+            "x": 1248,
+            "y": 274.5,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": false,
+            "name": "9US9",
+            "meas": [],
+            "last": 1796673765491,
+            "id": "nl4bkyh"
+          },
+          {
+            "type": "disc",
+            "x": 409.1,
+            "y": 464.5,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": false,
+            "name": "8U8T",
+            "meas": [],
+            "id": "nxflz6b"
+          },
+          {
+            "type": "reactor",
+            "x": 1260,
+            "y": 510,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "kv": 138,
+            "mvar": 50,
+            "name": "RT1",
+            "id": "n0vq09g"
+          },
+          {
             "type": "earth",
+            "x": 1260,
+            "y": 550,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "AT-01",
+            "id": "n0pgkx6"
+          },
+          {
+            "type": "line",
+            "x": 1430,
+            "y": 430,
+            "rot": 270,
+            "labelPos": "right",
+            "measurePos": "auto",
+            "kv": 500,
+            "live": true,
+            "capacityEnabled": true,
+            "ratingMW": 30,
+            "ratingMvar": 99999,
+            "ratingA": 9999,
+            "emergencyMW": 0,
+            "emergencyMvar": 0,
+            "emergencyA": 0,
+            "name": "MUTUM",
+            "id": "nl23q4s"
+          },
+          {
+            "type": "load",
+            "x": 1410,
+            "y": 240,
+            "rot": 270,
+            "labelPos": "right",
+            "measurePos": "auto",
+            "mw": 120,
+            "fp": 0.937,
+            "priority": 3,
+            "minimumServicePercent": 0,
+            "shedEnabled": true,
+            "name": "JNEIV2",
+            "id": "n31gh7l"
+          },
+          {
+            "type": "line",
+            "x": 350,
+            "y": 240,
+            "rot": 90,
+            "labelPos": "left",
+            "measurePos": "auto",
+            "kv": 500,
+            "live": false,
+            "capacityEnabled": false,
+            "ratingMW": 3.84,
+            "ratingMvar": 1.469,
+            "ratingA": 4.8,
+            "emergencyMW": 114,
+            "emergencyMvar": 37.464,
+            "emergencyA": 600,
+            "name": "ITAB5-2",
+            "id": "ngizf3r"
+          },
+          {
+            "type": "line",
+            "x": 350,
+            "y": 430,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "kv": 500,
+            "live": true,
+            "capacityEnabled": true,
+            "ratingMW": 20,
+            "ratingMvar": 999999,
+            "ratingA": 99999,
+            "emergencyMW": 0,
+            "emergencyMvar": 0,
+            "emergencyA": 0,
+            "name": "ITAB5-1",
+            "id": "n6y8i7x"
+          },
+          {
+            "type": "junction",
+            "x": 410,
+            "y": 430,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-01",
+            "id": "nqdscbc"
+          },
+          {
+            "type": "junction",
+            "x": 410,
+            "y": 240,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-02",
+            "id": "ndyj6kk"
+          },
+          {
+            "type": "earth",
+            "x": 410,
+            "y": 300,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "AT-02",
+            "id": "n0fl79t"
+          },
+          {
+            "type": "earth",
+            "x": 410,
+            "y": 490,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
             "name": "AT-03",
-            "x": -420,
-            "y": 130
+            "id": "nl21nu6"
           },
           {
-            "closed": false,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "ngngsak",
-            "type": "disc",
-            "name": "SC-43",
-            "x": -420,
-            "y": 90
-          },
-          {
+            "type": "bus",
+            "x": 540,
+            "y": 500,
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "ndts7ns",
+            "kv": 500,
+            "len": 760,
+            "hor": false,
+            "name": "B2",
+            "id": "nw3bh2a"
+          },
+          {
+            "type": "bus",
+            "x": 1080,
+            "y": 500,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "kv": 500,
+            "len": 760,
+            "hor": false,
+            "name": "B1",
+            "id": "ngkvr82"
+          },
+          {
             "type": "junction",
-            "name": "PC-17",
-            "x": -420,
-            "y": -140
-          },
-          {
-            "closed": true,
+            "x": 730,
+            "y": 680,
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "ngjtclo",
+            "name": "PC-03",
+            "id": "nybhuwv"
+          },
+          {
+            "type": "junction",
+            "x": 900,
+            "y": 680,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-04",
+            "id": "nqkw41m"
+          },
+          {
+            "type": "junction",
+            "x": 800,
+            "y": 310,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-05",
+            "id": "nhjv2jv"
+          },
+          {
+            "type": "junction",
+            "x": 910,
+            "y": 310,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-06",
+            "id": "n30x9yo"
+          },
+          {
+            "type": "junction",
+            "x": 1250,
+            "y": 240,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-07",
+            "id": "nfos40g"
+          },
+          {
+            "type": "junction",
+            "x": 1340,
+            "y": 240,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-08",
+            "id": "nkvnish"
+          },
+          {
+            "type": "junction",
+            "x": 900,
+            "y": 500,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-09",
+            "id": "nxeo5wu"
+          },
+          {
+            "type": "junction",
+            "x": 1260,
+            "y": 430,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-10",
+            "id": "nphzoq1"
+          },
+          {
+            "type": "junction",
+            "x": 1350,
+            "y": 430,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-11",
+            "id": "no4619u"
+          },
+          {
+            "type": "reactor",
+            "x": 1250,
+            "y": 320,
+            "rot": 0,
+            "labelPos": "left",
+            "measurePos": "hidden",
+            "kv": 138,
+            "mvar": 50,
+            "name": "RT2",
+            "id": "n8brmix"
+          },
+          {
             "type": "earth",
+            "x": 1250,
+            "y": 360,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
             "name": "AT-04",
-            "x": -420,
-            "y": -60
+            "id": "nsd6eqi"
           },
           {
-            "closed": false,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "njnhgfk",
-            "type": "disc",
-            "name": "SC-44",
-            "x": -420,
-            "y": -100,
-            "last": 1796066272922
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "ning736",
-            "type": "disc",
-            "name": "SC-45",
-            "x": -1190,
-            "y": -140
-          },
-          {
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "ni2b2rx",
-            "type": "junction",
-            "name": "PC-18",
-            "x": -1230,
-            "y": -140
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nxftef1",
             "type": "earth",
+            "x": 1340,
+            "y": 300,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
             "name": "AT-05",
-            "x": -1230,
-            "y": -60
+            "id": "nal2coz"
           },
           {
-            "closed": false,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nes149m",
-            "type": "disc",
-            "name": "SC-46",
-            "x": -1230,
-            "y": -100
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "naz8vah",
-            "type": "disc",
-            "name": "SC-47",
-            "x": -1190,
-            "y": 50,
-            "last": 1796065139323
-          },
-          {
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n3vyxq1",
             "type": "junction",
-            "name": "PC-19",
-            "x": -1230,
-            "y": 50
-          },
-          {
-            "closed": true,
+            "x": 730,
+            "y": 500,
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "n121mjh",
+            "name": "PC-12",
+            "id": "npa5hzt"
+          },
+          {
             "type": "earth",
+            "x": 1350,
+            "y": 480,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
             "name": "AT-06",
-            "x": -1230,
-            "y": 130
+            "id": "n21l77r"
           },
           {
-            "closed": false,
+            "type": "synccomp",
+            "x": 1110,
+            "y": 1100,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "kv": 138,
+            "mw": 0,
+            "mvar": 60,
+            "name": "CS1",
+            "id": "ncgiddj"
+          },
+          {
+            "type": "breaker",
+            "x": 640,
+            "y": 790,
+            "rot": 90,
+            "labelPos": "above",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "DJ-30",
+            "last": 1796674261565,
+            "id": "nrjeqkt"
+          },
+          {
+            "type": "disc",
+            "x": 600,
+            "y": 790,
             "rot": 90,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "napykzz",
-            "type": "disc",
-            "name": "SC-48",
-            "x": -1230,
-            "y": 90
-          },
-          {
             "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nzqdpx5",
-            "type": "disc",
-            "name": "SC-49",
-            "x": -1190,
-            "y": 240,
-            "last": 1796065138717
+            "name": "SC-83",
+            "last": 1796674257561,
+            "id": "nj6s8mj"
           },
           {
+            "type": "breaker",
+            "x": 1020,
+            "y": 1810,
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nj18tn1",
+            "closed": true,
+            "name": "22M4",
+            "meas": [],
+            "last": 1797085722423,
+            "id": "n4zcg5o"
+          },
+          {
+            "type": "disc",
+            "x": 1020,
+            "y": 1690,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "23M3",
+            "meas": [],
+            "last": 1796814214678,
+            "id": "ny4rdeg"
+          },
+          {
+            "type": "disc",
+            "x": 1020,
+            "y": 1610,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "23M5",
+            "meas": [],
+            "last": 1796814214053,
+            "id": "nsmna11"
+          },
+          {
+            "type": "breaker",
+            "x": 1020,
+            "y": 1650,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "23M4",
+            "meas": [],
+            "last": 1797085723729,
+            "id": "na85n1h"
+          },
+          {
+            "type": "disc",
+            "x": 1020,
+            "y": 1530,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "21M5",
+            "meas": [],
+            "last": 1796673083996,
+            "id": "n09fzey"
+          },
+          {
+            "type": "breaker",
+            "x": 1020,
+            "y": 1490,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "21M4",
+            "meas": [],
+            "last": 1796680600505,
+            "id": "n98tlq7"
+          },
+          {
+            "type": "disc",
+            "x": 1020,
+            "y": 1450,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "21M3",
+            "meas": [],
+            "last": 1796673083663,
+            "id": "n6hgj7k"
+          },
+          {
+            "type": "disc",
+            "x": 1020,
+            "y": 1290,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": false,
+            "name": "20M3",
+            "meas": [],
+            "last": 1797085758474,
+            "id": "ne3tabf"
+          },
+          {
+            "type": "breaker",
+            "x": 1020,
+            "y": 1330,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": false,
+            "name": "20M4",
+            "meas": [],
+            "operationTag": {
+              "type": "unavailable",
+              "description": "",
+              "interlock": "both"
+            },
+            "last": 1797085757444,
+            "id": "nyoqfbb"
+          },
+          {
+            "type": "disc",
+            "x": 1020,
+            "y": 1770,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "22M5",
+            "meas": [],
+            "last": 1796673086349,
+            "id": "nqc1pmn"
+          },
+          {
+            "type": "disc",
+            "x": 1020,
+            "y": 1850,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "22M3",
+            "meas": [],
+            "last": 1796673086641,
+            "id": "nt1u6at"
+          },
+          {
+            "type": "disc",
+            "x": 1020,
+            "y": 1370,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": false,
+            "name": "20M5",
+            "meas": [],
+            "last": 1797085757887,
+            "id": "nen0spa"
+          },
+          {
+            "type": "disc",
+            "x": 1750,
+            "y": 1530,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "27M5",
+            "meas": [],
+            "last": 1796673089254,
+            "id": "n00nhwo"
+          },
+          {
+            "type": "breaker",
+            "x": 1750,
+            "y": 1490,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "27M4",
+            "meas": [],
+            "last": 1796680591750,
+            "id": "nwcyri2"
+          },
+          {
+            "type": "disc",
+            "x": 1750,
+            "y": 1450,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "27M3",
+            "meas": [],
+            "last": 1796673089694,
+            "id": "nui1uv3"
+          },
+          {
+            "type": "disc",
+            "x": 1750,
+            "y": 1290,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": false,
+            "name": "26M3",
+            "meas": [],
+            "last": 1797085761276,
+            "id": "n57nt55"
+          },
+          {
+            "type": "breaker",
+            "x": 1750,
+            "y": 1330,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": false,
+            "name": "26M4",
+            "meas": [],
+            "operationTag": {
+              "type": "unavailable",
+              "description": "",
+              "interlock": "both"
+            },
+            "last": 1797085772664,
+            "id": "ncoe6z5"
+          },
+          {
+            "type": "disc",
+            "x": 1750,
+            "y": 1370,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": false,
+            "name": "26M5",
+            "meas": [],
+            "last": 1797085760643,
+            "id": "nvbz1p6"
+          },
+          {
+            "type": "breaker",
+            "x": 1750,
+            "y": 1810,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "24M4",
+            "meas": [],
+            "last": 1796680592932,
+            "id": "n9yw3zh"
+          },
+          {
+            "type": "disc",
+            "x": 1750,
+            "y": 1850,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "24M3",
+            "meas": [],
+            "last": 1796673087276,
+            "id": "nvx4bb8"
+          },
+          {
+            "type": "disc",
+            "x": 1750,
+            "y": 1770,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "24M5",
+            "meas": [],
+            "last": 1796673088588,
+            "id": "ngm6fte"
+          },
+          {
+            "type": "disc",
+            "x": 470,
+            "y": 1850,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "18M3",
+            "meas": [],
+            "last": 1796673078730,
+            "id": "nmogm51"
+          },
+          {
+            "type": "breaker",
+            "x": 470,
+            "y": 1810,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "18M4",
+            "meas": [],
+            "last": 1796814938883,
+            "id": "n7zvhzb"
+          },
+          {
+            "type": "disc",
+            "x": 470,
+            "y": 1770,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "18M5",
+            "meas": [],
+            "last": 1796673079065,
+            "id": "noyvo3p"
+          },
+          {
+            "type": "disc",
+            "x": 470,
+            "y": 1690,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "19M3",
+            "meas": [],
+            "last": 1796673079496,
+            "id": "n6ksth4"
+          },
+          {
+            "type": "breaker",
+            "x": 470,
+            "y": 1650,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "19M4",
+            "meas": [],
+            "last": 1796814940338,
+            "id": "naeqpfx"
+          },
+          {
+            "type": "disc",
+            "x": 470,
+            "y": 1610,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "19M5",
+            "meas": [],
+            "last": 1796673079827,
+            "id": "nf21y6d"
+          },
+          {
+            "type": "disc",
+            "x": 470,
+            "y": 1530,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "17M5",
+            "meas": [],
+            "last": 1796673080183,
+            "id": "nsvcobb"
+          },
+          {
+            "type": "breaker",
+            "x": 470,
+            "y": 1490,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "17M4",
+            "meas": [],
+            "last": 1796680604520,
+            "id": "n25aj1y"
+          },
+          {
+            "type": "disc",
+            "x": 470,
+            "y": 1450,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "17M3",
+            "meas": [],
+            "last": 1796673080568,
+            "id": "nkb63w1"
+          },
+          {
+            "type": "disc",
+            "x": 470,
+            "y": 1370,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "16M5",
+            "meas": [],
+            "last": 1796673081301,
+            "id": "nvvzf3m"
+          },
+          {
+            "type": "breaker",
+            "x": 470,
+            "y": 1330,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "16M4",
+            "meas": [],
+            "last": 1796680605448,
+            "id": "nptt708"
+          },
+          {
+            "type": "disc",
+            "x": 470,
+            "y": 1290,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "16M3",
+            "meas": [],
+            "last": 1796673081681,
+            "id": "n1crewx"
+          },
+          {
+            "type": "breaker",
+            "x": -20,
+            "y": 1330,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "8M4",
+            "meas": [],
+            "last": 1796680610512,
+            "id": "nqbgk87"
+          },
+          {
+            "type": "disc",
+            "x": -20,
+            "y": 1290,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "8M3",
+            "meas": [],
+            "last": 1796673073590,
+            "id": "nwfkggv"
+          },
+          {
+            "type": "disc",
+            "x": -180,
+            "y": 1850,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "6M3",
+            "meas": [],
+            "last": 1796673070823,
+            "id": "noh3ncj"
+          },
+          {
+            "type": "breaker",
+            "x": -180,
+            "y": 1810,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "6M4",
+            "meas": [],
+            "last": 1796813716427,
+            "id": "nrx5o1m"
+          },
+          {
+            "type": "breaker",
+            "x": -180,
+            "y": 1330,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "4M4",
+            "meas": [],
+            "last": 1796813715165,
+            "id": "nxj4xeg"
+          },
+          {
+            "type": "disc",
+            "x": -180,
+            "y": 1290,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "4M3",
+            "meas": [],
+            "last": 1796673072503,
+            "id": "nd4tq3x"
+          },
+          {
+            "type": "disc",
+            "x": -180,
+            "y": 1770,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "6M5",
+            "meas": [],
+            "last": 1796673071223,
+            "id": "nxbduh2"
+          },
+          {
+            "type": "disc",
+            "x": -180,
+            "y": 1370,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "4M5",
+            "meas": [],
+            "last": 1796673072853,
+            "id": "ncnkz1z"
+          },
+          {
+            "type": "disc",
+            "x": -20,
+            "y": 1370,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "8M5",
+            "meas": [],
+            "last": 1796673074515,
+            "id": "nxfdhjh"
+          },
+          {
+            "type": "disc",
+            "x": -20,
+            "y": 1850,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "10M3",
+            "meas": [],
+            "last": 1796673077647,
+            "id": "nwwrgwv"
+          },
+          {
+            "type": "breaker",
+            "x": -20,
+            "y": 1810,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "10M4",
+            "meas": [],
+            "last": 1797085730625,
+            "id": "n6sllmw"
+          },
+          {
+            "type": "disc",
+            "x": -20,
+            "y": 1770,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "10M5",
+            "meas": [],
+            "last": 1796673077131,
+            "id": "n3frs41"
+          },
+          {
+            "type": "disc",
+            "x": -20,
+            "y": 1690,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "11M3",
+            "meas": [],
+            "last": 1796673076538,
+            "id": "nd11l0w"
+          },
+          {
+            "type": "breaker",
+            "x": -20,
+            "y": 1650,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "11M4",
+            "meas": [],
+            "last": 1797085729695,
+            "id": "n3101m4"
+          },
+          {
+            "type": "disc",
+            "x": -20,
+            "y": 1610,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "11M5",
+            "meas": [],
+            "last": 1796673075847,
+            "id": "nqsehbf"
+          },
+          {
+            "type": "disc",
+            "x": -20,
+            "y": 1530,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "9M5",
+            "meas": [],
+            "last": 1796673075367,
+            "id": "n8ofutg"
+          },
+          {
+            "type": "breaker",
+            "x": -20,
+            "y": 1490,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "9M4",
+            "meas": [],
+            "last": 1796680609844,
+            "id": "nv17ztt"
+          },
+          {
+            "type": "disc",
+            "x": -20,
+            "y": 1450,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "9M3",
+            "meas": [],
+            "last": 1796673074955,
+            "id": "n9aog99"
+          },
+          {
+            "type": "bus",
+            "x": 800,
+            "y": 1887,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "kv": 230,
+            "len": 2100,
+            "hor": true,
+            "name": "B2",
+            "id": "n1bwl8d"
+          },
+          {
+            "type": "bus",
+            "x": 185,
+            "y": 1250,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "kv": 230,
+            "len": 870,
+            "hor": true,
+            "name": "B1",
+            "id": "n0mb9hy"
+          },
+          {
+            "type": "bus",
+            "x": 1246,
+            "y": 1250,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "kv": 230,
+            "len": 1168,
+            "hor": true,
+            "name": "B3",
+            "id": "n053twb"
+          },
+          {
+            "type": "sectionMark",
+            "x": 641,
+            "y": 1250,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "",
+            "meas": [],
+            "id": "nk8sgns"
+          },
+          {
+            "type": "line",
+            "x": -80,
+            "y": 2090,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "kv": 230,
+            "live": true,
+            "capacityEnabled": true,
+            "ratingMW": 88,
+            "ratingMvar": 9999,
+            "ratingA": 9999,
+            "emergencyMW": 0,
+            "emergencyMvar": 0,
+            "emergencyA": 0,
+            "name": "IPAT1-3",
+            "id": "ne3pp8l"
+          },
+          {
             "type": "junction",
+            "x": -20,
+            "y": 1410,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-29",
+            "id": "n5jkrmi"
+          },
+          {
+            "type": "junction",
+            "x": -20,
+            "y": 1570,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-30",
+            "id": "n9aom1w"
+          },
+          {
+            "type": "junction",
+            "x": -20,
+            "y": 1730,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-31",
+            "id": "nli5kdy"
+          },
+          {
+            "type": "junction",
+            "x": 470,
+            "y": 1410,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-32",
+            "id": "n0vgnfh"
+          },
+          {
+            "type": "junction",
+            "x": 470,
+            "y": 1570,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-33",
+            "id": "nhrri91"
+          },
+          {
+            "type": "junction",
+            "x": 470,
+            "y": 1730,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-34",
+            "id": "n97il0l"
+          },
+          {
+            "type": "junction",
+            "x": 1020,
+            "y": 1570,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-36",
+            "id": "nahl5wz"
+          },
+          {
+            "type": "junction",
+            "x": 1020,
+            "y": 1410,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-37",
+            "id": "nmxhcd2"
+          },
+          {
+            "type": "junction",
+            "x": 1750,
+            "y": 1410,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-38",
+            "id": "n9oow5h"
+          },
+          {
+            "type": "junction",
+            "x": 1750,
+            "y": 1730,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-39",
+            "id": "ns2txbl"
+          },
+          {
+            "type": "junction",
+            "x": -180,
+            "y": 1410,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-40",
+            "id": "nru97cd"
+          },
+          {
+            "type": "junction",
+            "x": -80,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-13",
+            "id": "nt5koj9"
+          },
+          {
+            "type": "earth",
+            "x": 20,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "AT-01",
+            "id": "n2ca49n"
+          },
+          {
+            "type": "disc",
+            "x": -30,
+            "y": 1990,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": false,
+            "name": "SC-35",
+            "id": "nx36zkw"
+          },
+          {
+            "type": "disc",
+            "x": -80,
+            "y": 1950,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "SC-36",
+            "last": 1796673337678,
+            "id": "nj4sfbe"
+          },
+          {
+            "type": "junction",
+            "x": -80,
+            "y": 1920,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-14",
+            "id": "npzjock"
+          },
+          {
+            "type": "line",
+            "x": 110,
+            "y": 2090,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "kv": 230,
+            "live": true,
+            "capacityEnabled": false,
+            "ratingMW": 20,
+            "ratingMvar": 999,
+            "ratingA": 999,
+            "emergencyMW": 0,
+            "emergencyMvar": 0,
+            "emergencyA": 0,
+            "name": "UHPORT",
+            "id": "nnk83dh"
+          },
+          {
+            "type": "junction",
+            "x": 110,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-15",
+            "id": "n9emwk3"
+          },
+          {
+            "type": "earth",
+            "x": 210,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "AT-02",
+            "id": "n3uwa1e"
+          },
+          {
+            "type": "disc",
+            "x": 160,
+            "y": 1990,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": false,
+            "name": "SC-37",
+            "id": "n23ecum"
+          },
+          {
+            "type": "disc",
+            "x": 110,
+            "y": 1950,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "SC-38",
+            "last": 1797085661156,
+            "id": "nzsetmg"
+          },
+          {
+            "type": "junction",
+            "x": 110,
+            "y": 1920,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-16",
+            "id": "nqu3now"
+          },
+          {
+            "type": "load",
+            "x": 330,
+            "y": 2090,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "mw": 102,
+            "fp": 0.937,
+            "priority": 3,
+            "minimumServicePercent": 0,
+            "shedEnabled": true,
+            "name": "USIM-1",
+            "id": "n6aace0"
+          },
+          {
+            "type": "junction",
+            "x": 330,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-17",
+            "id": "nzsmj8p"
+          },
+          {
+            "type": "earth",
+            "x": 430,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "AT-03",
+            "id": "nq4o38e"
+          },
+          {
+            "type": "disc",
+            "x": 380,
+            "y": 1990,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": false,
+            "name": "SC-39",
+            "id": "ncz3dgd"
+          },
+          {
+            "type": "disc",
+            "x": 330,
+            "y": 1950,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "SC-40",
+            "last": 1796673335992,
+            "id": "n1lceer"
+          },
+          {
+            "type": "junction",
+            "x": 330,
+            "y": 1920,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-18",
+            "id": "n9g6o4u"
+          },
+          {
+            "type": "load",
+            "x": 590,
+            "y": 2090,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "mw": 104,
+            "fp": 0.937,
+            "priority": 3,
+            "minimumServicePercent": 0,
+            "shedEnabled": true,
+            "name": "USIM-2",
+            "id": "n9nam7n"
+          },
+          {
+            "type": "junction",
+            "x": 590,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-19",
+            "id": "nmyq5ud"
+          },
+          {
+            "type": "earth",
+            "x": 690,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "AT-04",
+            "id": "nnmi8hg"
+          },
+          {
+            "type": "disc",
+            "x": 640,
+            "y": 1990,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": false,
+            "name": "SC-41",
+            "id": "nzizsp6"
+          },
+          {
+            "type": "disc",
+            "x": 590,
+            "y": 1950,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "SC-42",
+            "last": 1796673335306,
+            "id": "nutejet"
+          },
+          {
+            "type": "junction",
+            "x": 590,
+            "y": 1920,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
             "name": "PC-20",
-            "x": -1230,
-            "y": 240
+            "id": "nbdtebd"
           },
           {
-            "closed": true,
+            "type": "line",
+            "x": 860,
+            "y": 2090,
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nko56hh",
-            "type": "earth",
-            "name": "AT-07",
-            "x": -1230,
-            "y": 320
+            "kv": 230,
+            "live": true,
+            "capacityEnabled": true,
+            "ratingMW": 70,
+            "ratingMvar": 9999,
+            "ratingA": 9999,
+            "emergencyMW": 0,
+            "emergencyMvar": 0,
+            "emergencyA": 0,
+            "name": "IPAT1-2",
+            "id": "n0oul2q"
           },
           {
-            "closed": false,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n18a6z0",
-            "type": "disc",
-            "name": "SC-50",
-            "x": -1230,
-            "y": 280
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n7iif32",
-            "type": "disc",
-            "name": "SC-51",
-            "x": 1260,
-            "y": 240,
-            "last": 1796065306127
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "ne2bte9",
-            "type": "disc",
-            "name": "SC-52",
-            "x": 1260,
-            "y": 40,
-            "last": 1796065305527
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "njn4f8z",
-            "type": "disc",
-            "name": "SC-53",
-            "x": 1260,
-            "y": -140,
-            "last": 1796065304768
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nqxi56e",
-            "type": "disc",
-            "name": "SC-54",
-            "x": 510,
-            "y": 40,
-            "last": 1796065275502
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nk710u2",
-            "type": "disc",
-            "name": "SC-55",
-            "x": 500,
-            "y": -140,
-            "last": 1796066313036
-          },
-          {
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nfkt2wj",
             "type": "junction",
+            "x": 860,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
             "name": "PC-21",
-            "x": 460,
-            "y": 40
+            "id": "nbr6s9f"
           },
           {
-            "closed": true,
+            "type": "earth",
+            "x": 960,
+            "y": 1990,
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "n51mi52",
-            "type": "earth",
-            "name": "AT-08",
-            "x": 460,
-            "y": 120
+            "name": "AT-05",
+            "id": "nklmdjl"
           },
           {
-            "closed": false,
+            "type": "disc",
+            "x": 910,
+            "y": 1990,
             "rot": 90,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nhtcmjm",
-            "type": "disc",
-            "name": "SC-56",
-            "x": 460,
-            "y": 80
+            "closed": false,
+            "name": "SC-43",
+            "id": "nmblb4a"
           },
           {
+            "type": "disc",
+            "x": 860,
+            "y": 1950,
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "n3e5kdh",
+            "closed": true,
+            "name": "SC-44",
+            "last": 1796673332168,
+            "id": "nkbqr2r"
+          },
+          {
             "type": "junction",
-            "name": "PC-22",
-            "x": 450,
-            "y": -140
-          },
-          {
-            "closed": true,
+            "x": 860,
+            "y": 1920,
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "n5i6nw6",
-            "type": "earth",
-            "name": "AT-09",
-            "x": 450,
-            "y": -50
+            "name": "PC-22",
+            "id": "ndhvtez"
           },
           {
-            "closed": false,
+            "type": "junction",
+            "x": 1110,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-23",
+            "id": "nzeqsr9"
+          },
+          {
+            "type": "earth",
+            "x": 1210,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "AT-06",
+            "id": "nxk627i"
+          },
+          {
+            "type": "disc",
+            "x": 1160,
+            "y": 1990,
             "rot": 90,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nssk271",
+            "closed": false,
+            "name": "SC-45",
+            "last": 1796814290957,
+            "id": "nsxc7gq"
+          },
+          {
             "type": "disc",
-            "name": "SC-57",
-            "x": 450,
-            "y": -90,
-            "last": 1796066308660
-          },
-          {
-            "kv": 500,
-            "live": false,
+            "x": 1110,
+            "y": 1950,
             "rot": 0,
-            "labelPos": "above",
+            "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nnth9db",
-            "type": "line",
-            "name": "SUBESTAÇÃO 1",
-            "x": 280,
-            "y": 240
+            "closed": true,
+            "name": "SC-46",
+            "last": 1796673332890,
+            "id": "nwnut2y"
           },
           {
-            "kv": 500,
-            "live": false,
-            "rot": 180,
-            "labelPos": "above",
+            "type": "junction",
+            "x": 1110,
+            "y": 1920,
+            "rot": 0,
+            "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nwq0nei",
+            "name": "PC-24",
+            "id": "nk244cz"
+          },
+          {
+            "type": "load",
+            "x": 1640,
+            "y": 2090,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "mw": 60,
+            "fp": 0.92,
+            "priority": 3,
+            "minimumServicePercent": 0,
+            "shedEnabled": true,
+            "name": "TIMOT2",
+            "id": "n5gdvnl"
+          },
+          {
+            "type": "junction",
+            "x": 1640,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-25",
+            "id": "n7yukgz"
+          },
+          {
+            "type": "earth",
+            "x": 1740,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "AT-07",
+            "id": "n6aogju"
+          },
+          {
+            "type": "disc",
+            "x": 1690,
+            "y": 1990,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": false,
+            "name": "SC-47",
+            "id": "n3p0j9n"
+          },
+          {
+            "type": "disc",
+            "x": 1640,
+            "y": 1950,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "SC-48",
+            "last": 1796673334346,
+            "id": "nfkyu9n"
+          },
+          {
+            "type": "junction",
+            "x": 1640,
+            "y": 1920,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-26",
+            "id": "n1428qy"
+          },
+          {
             "type": "line",
-            "name": "LT-05",
-            "x": 280,
-            "y": -140
+            "x": 1370,
+            "y": 2090,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "kv": 230,
+            "live": true,
+            "capacityEnabled": true,
+            "ratingMW": 70,
+            "ratingMvar": 9999,
+            "ratingA": 999,
+            "emergencyMW": 0,
+            "emergencyMvar": 0,
+            "emergencyA": 0,
+            "name": "GVAL6",
+            "id": "n1kgiuv"
+          },
+          {
+            "type": "junction",
+            "x": 1370,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-27",
+            "id": "nxcake7"
+          },
+          {
+            "type": "earth",
+            "x": 1470,
+            "y": 1990,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "AT-08",
+            "id": "n8fhmto"
+          },
+          {
+            "type": "disc",
+            "x": 1420,
+            "y": 1990,
+            "rot": 90,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": false,
+            "name": "SC-49",
+            "id": "ncnxzso"
+          },
+          {
+            "type": "disc",
+            "x": 1370,
+            "y": 1950,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "SC-50",
+            "last": 1796814415136,
+            "id": "n52m7to"
+          },
+          {
+            "type": "junction",
+            "x": 1370,
+            "y": 1920,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-28",
+            "id": "ne3a4dv"
+          },
+          {
+            "type": "trafo",
+            "x": 220,
+            "y": 910,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "kv": 500,
+            "kv2": 230,
+            "kv3": 13.8,
+            "windings": 2,
+            "trafoKind": "power",
+            "tertiarySide": "left",
+            "capacityEnabled": false,
+            "ratingMW": 0,
+            "ratingMvar": 0,
+            "ratingA": 0,
+            "emergencyMW": 0,
+            "emergencyMvar": 0,
+            "emergencyA": 0,
+            "name": "T1",
+            "id": "nb82vcj"
+          },
+          {
+            "type": "trafo",
+            "x": 760,
+            "y": 980,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "kv": 500,
+            "kv2": 230,
+            "kv3": 13.8,
+            "windings": 2,
+            "trafoKind": "power",
+            "tertiarySide": "left",
+            "capacityEnabled": true,
+            "ratingMW": 250,
+            "ratingMvar": 250,
+            "ratingA": 9999,
+            "emergencyMW": 0,
+            "emergencyMvar": 0,
+            "emergencyA": 0,
+            "name": "T2",
+            "id": "n2ucgry"
+          },
+          {
+            "type": "trafo",
+            "x": 900,
+            "y": 980,
+            "rot": 0,
+            "labelPos": "left",
+            "measurePos": "right",
+            "kv": 500,
+            "kv2": 230,
+            "kv3": 13.8,
+            "windings": 3,
+            "trafoKind": "power",
+            "tertiarySide": "right",
+            "capacityEnabled": false,
+            "ratingMW": 0,
+            "ratingMvar": 0,
+            "ratingA": 0,
+            "emergencyMW": 0,
+            "emergencyMvar": 0,
+            "emergencyA": 0,
+            "name": "T2",
+            "id": "nf74owh"
+          },
+          {
+            "type": "trafo",
+            "x": 1450,
+            "y": 920,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "kv": 500,
+            "kv2": 230,
+            "kv3": 13.8,
+            "windings": 2,
+            "trafoKind": "power",
+            "tertiarySide": "left",
+            "capacityEnabled": false,
+            "ratingMW": 0,
+            "ratingMvar": 0,
+            "ratingA": 0,
+            "emergencyMW": 0,
+            "emergencyMvar": 0,
+            "emergencyA": 0,
+            "name": "T2",
+            "id": "n6woaug"
+          },
+          {
+            "type": "line",
+            "x": 1110,
+            "y": 2090,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "kv": 230,
+            "live": true,
+            "capacityEnabled": true,
+            "ratingMW": 88,
+            "ratingMvar": 999,
+            "ratingA": 999,
+            "emergencyMW": 0,
+            "emergencyMvar": 0,
+            "emergencyA": 0,
+            "name": "BAGU",
+            "id": "nbpfe04"
+          },
+          {
+            "type": "junction",
+            "x": 1020,
+            "y": 1730,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-41",
+            "id": "n9s5q3t"
           }
         ],
         "links": [
           {
-            "a": "nkpx8rn",
-            "b": "nb7cf9w",
+            "a": "niwnts3",
+            "b": "n4kg6mj",
             "points": []
           },
           {
-            "a": "nb7cf9w",
-            "b": "nw2ixy2",
+            "a": "nn64wmn",
+            "b": "niwnts3",
             "points": []
           },
           {
-            "a": "nw2ixy2",
-            "b": "ndgc33o",
+            "a": "n6y8i7x",
+            "b": "nqdscbc",
             "points": []
           },
           {
-            "a": "nmbh58d",
-            "b": "n00d3bo",
+            "a": "nxflz6b",
+            "b": "nqdscbc",
             "points": []
           },
           {
-            "a": "n00d3bo",
-            "b": "nmuf4ax",
+            "a": "ndyj6kk",
+            "b": "ngizf3r",
             "points": []
           },
           {
-            "a": "nmuf4ax",
-            "b": "n0yfbdw",
+            "a": "njz2k94",
+            "b": "ndyj6kk",
             "points": []
           },
           {
-            "a": "n0yfbdw",
-            "b": "nexh0mh",
+            "a": "n0fl79t",
+            "b": "njz2k94",
             "points": []
           },
           {
-            "a": "nexh0mh",
-            "b": "npfnu2z",
+            "a": "nl21nu6",
+            "b": "nxflz6b",
             "points": []
           },
           {
-            "a": "npfnu2z",
-            "b": "nm9wawb",
+            "a": "n5ohasv",
+            "b": "nw3bh2a",
             "points": []
           },
           {
-            "a": "nm9wawb",
-            "b": "ndljpaf",
+            "a": "nem1jhp",
+            "b": "n5ohasv",
             "points": []
           },
           {
-            "a": "ndqccpf",
-            "b": "nmo0b7h",
+            "a": "nrw254f",
+            "b": "nem1jhp",
             "points": []
           },
           {
-            "a": "nmo0b7h",
-            "b": "n0dpha1",
+            "a": "nrw254f",
+            "b": "nybhuwv",
             "points": []
           },
           {
-            "a": "n0dpha1",
-            "b": "n2yvcvq",
+            "a": "nybhuwv",
+            "b": "n51n4ns",
             "points": []
           },
           {
-            "a": "n2yvcvq",
-            "b": "n9tsnsm",
+            "a": "n5kn76p",
+            "b": "n51n4ns",
             "points": []
           },
           {
-            "a": "n9tsnsm",
-            "b": "ns3rlb1",
+            "a": "nc48hod",
+            "b": "n5kn76p",
             "points": []
           },
           {
-            "a": "ns3rlb1",
-            "b": "n71m4gb",
+            "a": "nn64wmn",
+            "b": "nqkw41m",
             "points": []
           },
           {
-            "a": "n71m4gb",
-            "b": "n0i50l2",
+            "a": "nqkw41m",
+            "b": "nc48hod",
             "points": []
           },
           {
-            "a": "n731i92",
-            "b": "ndlig0z",
+            "a": "n4kg6mj",
+            "b": "ngkvr82",
             "points": []
           },
           {
-            "a": "ndlig0z",
-            "b": "n8catyb",
+            "a": "n9qwquh",
+            "b": "ngkvr82",
             "points": []
           },
           {
-            "a": "n8catyb",
-            "b": "n7k42v2",
+            "a": "n6fkfzg",
+            "b": "n9qwquh",
             "points": []
           },
           {
-            "a": "nmbh58d",
-            "b": "n96omlr",
-            "points": []
-          },
-          {
-            "a": "n96omlr",
-            "b": "ndgc33o",
-            "points": []
-          },
-          {
-            "a": "n731i92",
-            "b": "nvxnndt",
-            "points": []
-          },
-          {
-            "a": "nvxnndt",
-            "b": "n0i50l2",
-            "points": []
-          },
-          {
-            "a": "nban5sn",
-            "b": "n6ztmy9",
-            "points": []
-          },
-          {
-            "a": "n6ztmy9",
-            "b": "nvxnndt",
+            "a": "nybhuwv",
+            "b": "nnvyv76",
             "points": [
               {
-                "x": 770,
+                "x": 730,
+                "y": 620
+              }
+            ]
+          },
+          {
+            "a": "nqwdg53",
+            "b": "nqkw41m",
+            "points": [
+              {
+                "x": 900,
+                "y": 620
+              }
+            ]
+          },
+          {
+            "a": "nw47o81",
+            "b": "nw3bh2a",
+            "points": []
+          },
+          {
+            "a": "new2sd3",
+            "b": "nw47o81",
+            "points": []
+          },
+          {
+            "a": "nrdll1y",
+            "b": "new2sd3",
+            "points": []
+          },
+          {
+            "a": "nrdll1y",
+            "b": "npa5hzt",
+            "points": []
+          },
+          {
+            "a": "npa5hzt",
+            "b": "n1k4th7",
+            "points": []
+          },
+          {
+            "a": "netg3wg",
+            "b": "n1k4th7",
+            "points": []
+          },
+          {
+            "a": "ni5fzsh",
+            "b": "netg3wg",
+            "points": []
+          },
+          {
+            "a": "ni5fzsh",
+            "b": "nxeo5wu",
+            "points": []
+          },
+          {
+            "a": "nxeo5wu",
+            "b": "ncuansq",
+            "points": []
+          },
+          {
+            "a": "nb6jojt",
+            "b": "nwf4g2e",
+            "points": []
+          },
+          {
+            "a": "ncuansq",
+            "b": "nwf4g2e",
+            "points": []
+          },
+          {
+            "a": "nb6jojt",
+            "b": "ngkvr82",
+            "points": []
+          },
+          {
+            "a": "naevmkd",
+            "b": "nw3bh2a",
+            "points": []
+          },
+          {
+            "a": "nilph2v",
+            "b": "naevmkd",
+            "points": []
+          },
+          {
+            "a": "ncg9ezo",
+            "b": "nilph2v",
+            "points": []
+          },
+          {
+            "a": "nl0fni1",
+            "b": "ncg9ezo",
+            "points": []
+          },
+          {
+            "a": "nkq4ytq",
+            "b": "nhjv2jv",
+            "points": []
+          },
+          {
+            "a": "nhjv2jv",
+            "b": "nl0fni1",
+            "points": []
+          },
+          {
+            "a": "n30x9yo",
+            "b": "njwwwqa",
+            "points": []
+          },
+          {
+            "a": "njwwwqa",
+            "b": "nz4kkyl",
+            "points": []
+          },
+          {
+            "a": "nz4kkyl",
+            "b": "ndn3r8j",
+            "points": []
+          },
+          {
+            "a": "ndn3r8j",
+            "b": "ngkvr82",
+            "points": []
+          },
+          {
+            "a": "ncj8spe",
+            "b": "nfos40g",
+            "points": []
+          },
+          {
+            "a": "nl4bkyh",
+            "b": "nfos40g",
+            "points": []
+          },
+          {
+            "a": "ncj8spe",
+            "b": "nkvnish",
+            "points": []
+          },
+          {
+            "a": "nkvnish",
+            "b": "n31gh7l",
+            "points": []
+          },
+          {
+            "a": "niip048",
+            "b": "nkvnish",
+            "points": []
+          },
+          {
+            "a": "nxeo5wu",
+            "b": "nphzoq1",
+            "points": [
+              {
+                "x": 900,
+                "y": 430
+              }
+            ]
+          },
+          {
+            "a": "no4619u",
+            "b": "nac23uv",
+            "points": []
+          },
+          {
+            "a": "ntk1wi5",
+            "b": "no4619u",
+            "points": []
+          },
+          {
+            "a": "ntk1wi5",
+            "b": "nphzoq1",
+            "points": []
+          },
+          {
+            "a": "no4619u",
+            "b": "nl23q4s",
+            "points": []
+          },
+          {
+            "a": "n8brmix",
+            "b": "nl4bkyh",
+            "points": []
+          },
+          {
+            "a": "nsd6eqi",
+            "b": "n8brmix",
+            "points": []
+          },
+          {
+            "a": "nal2coz",
+            "b": "niip048",
+            "points": []
+          },
+          {
+            "a": "n30x9yo",
+            "b": "nfos40g",
+            "points": [
+              {
+                "x": 910,
                 "y": 240
               }
             ]
           },
           {
-            "a": "naq053i",
-            "b": "nxdama7",
+            "a": "n1ffe8s",
+            "b": "ndyj6kk",
             "points": []
           },
           {
-            "a": "nxdama7",
-            "b": "ni4u8z7",
-            "points": []
-          },
-          {
-            "a": "ni4u8z7",
-            "b": "n96omlr",
+            "a": "n1ffe8s",
+            "b": "nhjv2jv",
             "points": [
               {
-                "x": -740,
+                "x": 800,
                 "y": 240
               }
             ]
           },
           {
-            "a": "ndsmx0s",
-            "b": "nwzm1we",
+            "a": "n30x9yo",
+            "b": "n01peyr",
             "points": []
           },
           {
-            "a": "nwzm1we",
-            "b": "ndnfdpq",
+            "a": "n01peyr",
+            "b": "nkq4ytq",
             "points": []
           },
           {
-            "a": "ndn0u4k",
-            "b": "n1iaorx",
+            "a": "nobp9nm",
+            "b": "nqdscbc",
             "points": []
           },
           {
-            "a": "n1iaorx",
-            "b": "nliskdg",
-            "points": []
-          },
-          {
-            "a": "nliskdg",
-            "b": "nj64ls4",
-            "points": []
-          },
-          {
-            "a": "nj64ls4",
-            "b": "n2pf1pe",
-            "points": []
-          },
-          {
-            "a": "n2pf1pe",
-            "b": "nky5ea5",
-            "points": []
-          },
-          {
-            "a": "nky5ea5",
-            "b": "n2wo2s4",
-            "points": []
-          },
-          {
-            "a": "nquyjxf",
-            "b": "nlk54fs",
-            "points": []
-          },
-          {
-            "a": "nlk54fs",
-            "b": "nw62ckt",
-            "points": []
-          },
-          {
-            "a": "nw62ckt",
-            "b": "nvgzh58",
-            "points": []
-          },
-          {
-            "a": "nvgzh58",
-            "b": "n8kmxht",
-            "points": []
-          },
-          {
-            "a": "n8kmxht",
-            "b": "nvfyhx4",
-            "points": []
-          },
-          {
-            "a": "nvfyhx4",
-            "b": "nlb2igg",
-            "points": []
-          },
-          {
-            "a": "nj65lr8",
-            "b": "nj9k86o",
-            "points": []
-          },
-          {
-            "a": "nj9k86o",
-            "b": "ny1rohf",
-            "points": []
-          },
-          {
-            "a": "ndn0u4k",
-            "b": "ni2ef5f",
-            "points": []
-          },
-          {
-            "a": "ni2ef5f",
-            "b": "ndnfdpq",
-            "points": []
-          },
-          {
-            "a": "nj65lr8",
-            "b": "n9y2sk6",
-            "points": []
-          },
-          {
-            "a": "n9y2sk6",
-            "b": "nlb2igg",
-            "points": []
-          },
-          {
-            "a": "nkpx8rn",
-            "b": "ndsmx0s",
-            "points": []
-          },
-          {
-            "a": "n2wo2s4",
-            "b": "ndljpaf",
-            "points": []
-          },
-          {
-            "a": "ndqccpf",
-            "b": "nquyjxf",
-            "points": []
-          },
-          {
-            "a": "ny1rohf",
-            "b": "n7k42v2",
-            "points": []
-          },
-          {
-            "a": "n9447cf",
-            "b": "n27gszg",
-            "points": []
-          },
-          {
-            "a": "n27gszg",
-            "b": "nmb4skt",
-            "points": []
-          },
-          {
-            "a": "n3d231s",
-            "b": "nqfee8i",
-            "points": []
-          },
-          {
-            "a": "nqfee8i",
-            "b": "nj0izwz",
-            "points": []
-          },
-          {
-            "a": "nj0izwz",
-            "b": "npu76wr",
-            "points": []
-          },
-          {
-            "a": "npu76wr",
-            "b": "n19rod5",
-            "points": []
-          },
-          {
-            "a": "n19rod5",
-            "b": "n3k9pp4",
-            "points": []
-          },
-          {
-            "a": "n3k9pp4",
-            "b": "nx0tx45",
-            "points": []
-          },
-          {
-            "a": "n1fwm3t",
-            "b": "nsw58hf",
-            "points": []
-          },
-          {
-            "a": "nsw58hf",
-            "b": "nyxkjhu",
-            "points": []
-          },
-          {
-            "a": "nyxkjhu",
-            "b": "n8aiydk",
-            "points": []
-          },
-          {
-            "a": "n8aiydk",
-            "b": "nk3joh3",
-            "points": []
-          },
-          {
-            "a": "nk3joh3",
-            "b": "nopox5y",
-            "points": []
-          },
-          {
-            "a": "nopox5y",
-            "b": "n912cj5",
-            "points": []
-          },
-          {
-            "a": "nfa1a5z",
-            "b": "nka61kz",
-            "points": []
-          },
-          {
-            "a": "nka61kz",
-            "b": "nhobqy8",
-            "points": []
-          },
-          {
-            "a": "n3d231s",
-            "b": "nv8dl9y",
-            "points": []
-          },
-          {
-            "a": "nv8dl9y",
-            "b": "nmb4skt",
-            "points": []
-          },
-          {
-            "a": "nfa1a5z",
-            "b": "nwu4hfn",
-            "points": []
-          },
-          {
-            "a": "nwu4hfn",
-            "b": "n912cj5",
-            "points": []
-          },
-          {
-            "a": "nkpx8rn",
-            "b": "n9447cf",
-            "points": []
-          },
-          {
-            "a": "nx0tx45",
-            "b": "ndljpaf",
-            "points": []
-          },
-          {
-            "a": "ndqccpf",
-            "b": "n1fwm3t",
-            "points": []
-          },
-          {
-            "a": "nhobqy8",
-            "b": "n7k42v2",
-            "points": []
-          },
-          {
-            "a": "niontbt",
-            "b": "nq9mohn",
-            "points": []
-          },
-          {
-            "a": "nq9mohn",
-            "b": "nsapeea",
-            "points": []
-          },
-          {
-            "a": "nsapeea",
-            "b": "ni2ef5f",
+            "a": "npa5hzt",
+            "b": "nobp9nm",
             "points": [
               {
-                "x": -740,
-                "y": 50
+                "x": 730,
+                "y": 430
               }
             ]
           },
           {
-            "a": "n5ycexe",
-            "b": "nj18tn1",
+            "a": "n21l77r",
+            "b": "nac23uv",
             "points": []
           },
           {
-            "a": "nj18tn1",
-            "b": "nzqdpx5",
+            "a": "ncgiddj",
+            "b": "ndpoivj",
             "points": []
           },
           {
-            "a": "nzqdpx5",
-            "b": "n0yfbdw",
+            "a": "n0vq09g",
+            "b": "nnjm4ie",
+            "points": []
+          },
+          {
+            "a": "nnjm4ie",
+            "b": "nphzoq1",
+            "points": []
+          },
+          {
+            "a": "nrjeqkt",
+            "b": "nj6s8mj",
+            "points": []
+          },
+          {
+            "a": "nj6s8mj",
+            "b": "nw3bh2a",
+            "points": []
+          },
+          {
+            "a": "n0mb9hy",
+            "b": "nk8sgns",
+            "points": []
+          },
+          {
+            "a": "nk8sgns",
+            "b": "n053twb",
+            "points": []
+          },
+          {
+            "a": "nd4tq3x",
+            "b": "nxj4xeg",
+            "points": []
+          },
+          {
+            "a": "ncnkz1z",
+            "b": "nxj4xeg",
+            "points": []
+          },
+          {
+            "a": "noh3ncj",
+            "b": "nrx5o1m",
+            "points": []
+          },
+          {
+            "a": "nxbduh2",
+            "b": "nrx5o1m",
+            "points": []
+          },
+          {
+            "a": "nxbduh2",
+            "b": "nru97cd",
+            "points": []
+          },
+          {
+            "a": "nru97cd",
+            "b": "ncnkz1z",
+            "points": []
+          },
+          {
+            "a": "noh3ncj",
+            "b": "n1bwl8d",
+            "points": []
+          },
+          {
+            "a": "nwwrgwv",
+            "b": "n1bwl8d",
+            "points": []
+          },
+          {
+            "a": "nwwrgwv",
+            "b": "n6sllmw",
+            "points": []
+          },
+          {
+            "a": "nd11l0w",
+            "b": "nli5kdy",
+            "points": []
+          },
+          {
+            "a": "nli5kdy",
+            "b": "n3frs41",
+            "points": []
+          },
+          {
+            "a": "nd11l0w",
+            "b": "n3101m4",
+            "points": []
+          },
+          {
+            "a": "nqsehbf",
+            "b": "n3101m4",
+            "points": []
+          },
+          {
+            "a": "nqsehbf",
+            "b": "n9aom1w",
+            "points": []
+          },
+          {
+            "a": "n9aom1w",
+            "b": "n8ofutg",
+            "points": []
+          },
+          {
+            "a": "n8ofutg",
+            "b": "nv17ztt",
+            "points": []
+          },
+          {
+            "a": "n9aog99",
+            "b": "nv17ztt",
+            "points": []
+          },
+          {
+            "a": "nd4tq3x",
+            "b": "n0mb9hy",
+            "points": []
+          },
+          {
+            "a": "nwfkggv",
+            "b": "n0mb9hy",
+            "points": []
+          },
+          {
+            "a": "nwfkggv",
+            "b": "nqbgk87",
+            "points": []
+          },
+          {
+            "a": "nxfdhjh",
+            "b": "nqbgk87",
+            "points": []
+          },
+          {
+            "a": "nxfdhjh",
+            "b": "n5jkrmi",
+            "points": []
+          },
+          {
+            "a": "n5jkrmi",
+            "b": "n9aog99",
+            "points": []
+          },
+          {
+            "a": "n3frs41",
+            "b": "n6sllmw",
+            "points": []
+          },
+          {
+            "a": "nmogm51",
+            "b": "n1bwl8d",
+            "points": []
+          },
+          {
+            "a": "nmogm51",
+            "b": "n7zvhzb",
+            "points": []
+          },
+          {
+            "a": "noyvo3p",
+            "b": "n7zvhzb",
+            "points": []
+          },
+          {
+            "a": "n6ksth4",
+            "b": "n97il0l",
+            "points": []
+          },
+          {
+            "a": "n97il0l",
+            "b": "noyvo3p",
+            "points": []
+          },
+          {
+            "a": "n6ksth4",
+            "b": "naeqpfx",
+            "points": []
+          },
+          {
+            "a": "nf21y6d",
+            "b": "naeqpfx",
+            "points": []
+          },
+          {
+            "a": "nsvcobb",
+            "b": "nhrri91",
+            "points": []
+          },
+          {
+            "a": "nhrri91",
+            "b": "nf21y6d",
+            "points": []
+          },
+          {
+            "a": "nsvcobb",
+            "b": "n25aj1y",
+            "points": []
+          },
+          {
+            "a": "nkb63w1",
+            "b": "n25aj1y",
+            "points": []
+          },
+          {
+            "a": "nvvzf3m",
+            "b": "n0vgnfh",
+            "points": []
+          },
+          {
+            "a": "n0vgnfh",
+            "b": "nkb63w1",
+            "points": []
+          },
+          {
+            "a": "nvvzf3m",
+            "b": "nptt708",
+            "points": []
+          },
+          {
+            "a": "n1crewx",
+            "b": "nptt708",
+            "points": []
+          },
+          {
+            "a": "n1crewx",
+            "b": "n0mb9hy",
+            "points": []
+          },
+          {
+            "a": "ny4rdeg",
+            "b": "na85n1h",
+            "points": []
+          },
+          {
+            "a": "nsmna11",
+            "b": "na85n1h",
+            "points": []
+          },
+          {
+            "a": "n09fzey",
+            "b": "nahl5wz",
+            "points": []
+          },
+          {
+            "a": "nahl5wz",
+            "b": "nsmna11",
+            "points": []
+          },
+          {
+            "a": "n98tlq7",
+            "b": "n09fzey",
+            "points": []
+          },
+          {
+            "a": "n6hgj7k",
+            "b": "n98tlq7",
+            "points": []
+          },
+          {
+            "a": "nen0spa",
+            "b": "nmxhcd2",
+            "points": []
+          },
+          {
+            "a": "nmxhcd2",
+            "b": "n6hgj7k",
+            "points": []
+          },
+          {
+            "a": "nen0spa",
+            "b": "nyoqfbb",
+            "points": []
+          },
+          {
+            "a": "ne3tabf",
+            "b": "nyoqfbb",
+            "points": []
+          },
+          {
+            "a": "ne3tabf",
+            "b": "n053twb",
+            "points": []
+          },
+          {
+            "a": "nvx4bb8",
+            "b": "n1bwl8d",
+            "points": []
+          },
+          {
+            "a": "nvx4bb8",
+            "b": "n9yw3zh",
+            "points": []
+          },
+          {
+            "a": "ngm6fte",
+            "b": "n9yw3zh",
+            "points": []
+          },
+          {
+            "a": "n57nt55",
+            "b": "n053twb",
+            "points": []
+          },
+          {
+            "a": "nvbz1p6",
+            "b": "ncoe6z5",
+            "points": []
+          },
+          {
+            "a": "n57nt55",
+            "b": "ncoe6z5",
+            "points": []
+          },
+          {
+            "a": "n00nhwo",
+            "b": "nwcyri2",
+            "points": []
+          },
+          {
+            "a": "nui1uv3",
+            "b": "nwcyri2",
+            "points": []
+          },
+          {
+            "a": "nui1uv3",
+            "b": "n9oow5h",
+            "points": []
+          },
+          {
+            "a": "n9oow5h",
+            "b": "nvbz1p6",
+            "points": []
+          },
+          {
+            "a": "n00nhwo",
+            "b": "ns2txbl",
+            "points": []
+          },
+          {
+            "a": "ns2txbl",
+            "b": "ngm6fte",
+            "points": []
+          },
+          {
+            "a": "ne3pp8l",
+            "b": "nt5koj9",
+            "points": []
+          },
+          {
+            "a": "nt5koj9",
+            "b": "nj4sfbe",
+            "points": []
+          },
+          {
+            "a": "nj4sfbe",
+            "b": "npzjock",
+            "points": []
+          },
+          {
+            "a": "npzjock",
+            "b": "nli5kdy",
             "points": [
               {
-                "x": -940,
-                "y": 240
+                "x": -80,
+                "y": 1730
               }
             ]
           },
           {
-            "a": "n1lxnl9",
-            "b": "n3vyxq1",
-            "points": []
-          },
-          {
-            "a": "n3vyxq1",
-            "b": "naz8vah",
-            "points": []
-          },
-          {
-            "a": "naz8vah",
-            "b": "nj64ls4",
+            "a": "n2ca49n",
+            "b": "nx36zkw",
             "points": [
               {
-                "x": -940,
-                "y": 50
+                "x": 20,
+                "y": 1990
               }
             ]
           },
           {
-            "a": "n484qzz",
-            "b": "ndts7ns",
+            "a": "nx36zkw",
+            "b": "nt5koj9",
             "points": []
           },
           {
-            "a": "ndts7ns",
-            "b": "nwauvqj",
+            "a": "nnk83dh",
+            "b": "n9emwk3",
             "points": []
           },
           {
-            "a": "nwauvqj",
-            "b": "nv8dl9y",
+            "a": "n9emwk3",
+            "b": "nzsetmg",
+            "points": []
+          },
+          {
+            "a": "nzsetmg",
+            "b": "nqu3now",
+            "points": []
+          },
+          {
+            "a": "n3uwa1e",
+            "b": "n23ecum",
             "points": [
               {
-                "x": -740,
-                "y": -140
+                "x": 210,
+                "y": 1990
               }
             ]
           },
           {
-            "a": "nlgfliu",
-            "b": "ni2b2rx",
+            "a": "n23ecum",
+            "b": "n9emwk3",
             "points": []
           },
           {
-            "a": "ni2b2rx",
-            "b": "ning736",
-            "points": []
-          },
-          {
-            "a": "ning736",
-            "b": "npu76wr",
+            "a": "nqu3now",
+            "b": "n9aom1w",
             "points": [
               {
-                "x": -940,
-                "y": -140
+                "x": 110,
+                "y": 1570
               }
             ]
           },
           {
-            "a": "njs0e3w",
-            "b": "n7iif32",
+            "a": "n6aace0",
+            "b": "nzsmj8p",
             "points": []
           },
           {
-            "a": "n7iif32",
-            "b": "n9tsnsm",
+            "a": "nzsmj8p",
+            "b": "n1lceer",
+            "points": []
+          },
+          {
+            "a": "n1lceer",
+            "b": "n9g6o4u",
+            "points": []
+          },
+          {
+            "a": "nq4o38e",
+            "b": "ncz3dgd",
             "points": [
               {
-                "x": 970,
-                "y": 240
+                "x": 430,
+                "y": 1990
               }
             ]
           },
           {
-            "a": "n6vu478",
-            "b": "ne2bte9",
+            "a": "ncz3dgd",
+            "b": "nzsmj8p",
             "points": []
           },
           {
-            "a": "ne2bte9",
-            "b": "nvgzh58",
+            "a": "n9g6o4u",
+            "b": "n97il0l",
             "points": [
               {
-                "x": 970,
-                "y": 40
+                "x": 330,
+                "y": 1730
               }
             ]
           },
           {
-            "a": "nbd4f0k",
-            "b": "njn4f8z",
+            "a": "n9nam7n",
+            "b": "nmyq5ud",
             "points": []
           },
           {
-            "a": "njn4f8z",
-            "b": "n8aiydk",
+            "a": "nmyq5ud",
+            "b": "nutejet",
+            "points": []
+          },
+          {
+            "a": "nutejet",
+            "b": "nbdtebd",
+            "points": []
+          },
+          {
+            "a": "nnmi8hg",
+            "b": "nzizsp6",
             "points": [
               {
-                "x": 970,
-                "y": -140
+                "x": 690,
+                "y": 1990
               }
             ]
           },
           {
-            "a": "n3e5kdh",
-            "b": "nk710u2",
+            "a": "nzizsp6",
+            "b": "nmyq5ud",
             "points": []
           },
           {
-            "a": "nk710u2",
-            "b": "nwu4hfn",
+            "a": "nbdtebd",
+            "b": "nhrri91",
             "points": [
               {
-                "x": 770,
-                "y": -140
+                "x": 590,
+                "y": 1570
               }
             ]
           },
           {
-            "a": "nipi8vu",
-            "b": "nfkt2wj",
+            "a": "n0oul2q",
+            "b": "nbr6s9f",
             "points": []
           },
           {
-            "a": "nfkt2wj",
-            "b": "nqxi56e",
+            "a": "nbr6s9f",
+            "b": "nkbqr2r",
             "points": []
           },
           {
-            "a": "nqxi56e",
-            "b": "n9y2sk6",
+            "a": "nkbqr2r",
+            "b": "ndhvtez",
+            "points": []
+          },
+          {
+            "a": "nklmdjl",
+            "b": "nmblb4a",
             "points": [
               {
-                "x": 770,
-                "y": 40
+                "x": 960,
+                "y": 1990
               }
             ]
           },
           {
-            "a": "nxdama7",
-            "b": "nww31sp",
+            "a": "nmblb4a",
+            "b": "nbr6s9f",
             "points": []
           },
           {
-            "a": "nbpclrq",
-            "b": "nww31sp",
+            "a": "nzeqsr9",
+            "b": "nwnut2y",
             "points": []
           },
           {
-            "a": "ncry9z6",
-            "b": "ncbezwh",
+            "a": "nwnut2y",
+            "b": "nk244cz",
             "points": []
           },
           {
-            "a": "ncbezwh",
-            "b": "nban5sn",
+            "a": "nxk627i",
+            "b": "nsxc7gq",
+            "points": [
+              {
+                "x": 1210,
+                "y": 1990
+              }
+            ]
+          },
+          {
+            "a": "nsxc7gq",
+            "b": "nzeqsr9",
             "points": []
           },
           {
-            "a": "nq9mohn",
-            "b": "ngngsak",
+            "a": "n5gdvnl",
+            "b": "n7yukgz",
             "points": []
           },
           {
-            "a": "ngngsak",
-            "b": "nmbhzlx",
+            "a": "n7yukgz",
+            "b": "nfkyu9n",
             "points": []
           },
           {
-            "a": "ndts7ns",
-            "b": "njnhgfk",
+            "a": "nfkyu9n",
+            "b": "n1428qy",
             "points": []
           },
           {
-            "a": "njnhgfk",
-            "b": "ngjtclo",
+            "a": "n6aogju",
+            "b": "n3p0j9n",
+            "points": [
+              {
+                "x": 1740,
+                "y": 1990
+              }
+            ]
+          },
+          {
+            "a": "n3p0j9n",
+            "b": "n7yukgz",
             "points": []
           },
           {
-            "a": "ni2b2rx",
-            "b": "nes149m",
+            "a": "n1428qy",
+            "b": "n9oow5h",
+            "points": [
+              {
+                "x": 1640,
+                "y": 1410
+              }
+            ]
+          },
+          {
+            "a": "ndhvtez",
+            "b": "n0vgnfh",
+            "points": [
+              {
+                "x": 860,
+                "y": 1410
+              }
+            ]
+          },
+          {
+            "a": "n1kgiuv",
+            "b": "nxcake7",
             "points": []
           },
           {
-            "a": "nes149m",
-            "b": "nxftef1",
+            "a": "nxcake7",
+            "b": "n52m7to",
             "points": []
           },
           {
-            "a": "n3vyxq1",
-            "b": "napykzz",
+            "a": "n52m7to",
+            "b": "ne3a4dv",
             "points": []
           },
           {
-            "a": "napykzz",
-            "b": "n121mjh",
+            "a": "n8fhmto",
+            "b": "ncnxzso",
+            "points": [
+              {
+                "x": 1470,
+                "y": 1990
+              }
+            ]
+          },
+          {
+            "a": "ncnxzso",
+            "b": "nxcake7",
             "points": []
           },
           {
-            "a": "nj18tn1",
-            "b": "n18a6z0",
+            "a": "nb82vcj",
+            "b": "nnvyv76",
+            "points": [
+              {
+                "x": 220,
+                "y": 620
+              }
+            ],
+            "aPort": "P"
+          },
+          {
+            "a": "nb82vcj",
+            "b": "nru97cd",
+            "points": [
+              {
+                "x": 220,
+                "y": 1160
+              },
+              {
+                "x": -90,
+                "y": 1160
+              },
+              {
+                "x": -90,
+                "y": 1410
+              }
+            ],
+            "aPort": "S"
+          },
+          {
+            "a": "n2ucgry",
+            "b": "nrjeqkt",
+            "points": [
+              {
+                "x": 760,
+                "y": 790
+              }
+            ],
+            "aPort": "P"
+          },
+          {
+            "a": "n2ucgry",
+            "b": "n5jkrmi",
+            "points": [
+              {
+                "x": 760,
+                "y": 1190
+              },
+              {
+                "x": 310,
+                "y": 1190
+              },
+              {
+                "x": 310,
+                "y": 1410
+              }
+            ],
+            "aPort": "S"
+          },
+          {
+            "a": "nf74owh",
+            "b": "n6fkfzg",
+            "points": [
+              {
+                "x": 900,
+                "y": 787.5
+              }
+            ],
+            "aPort": "P"
+          },
+          {
+            "a": "nf74owh",
+            "b": "nmxhcd2",
+            "points": [
+              {
+                "x": 900,
+                "y": 1190
+              },
+              {
+                "x": 1120,
+                "y": 1190
+              },
+              {
+                "x": 1120,
+                "y": 1410
+              }
+            ],
+            "aPort": "S"
+          },
+          {
+            "a": "nf74owh",
+            "b": "ndpoivj",
+            "points": [
+              {
+                "x": 1110,
+                "y": 980
+              }
+            ],
+            "aPort": "T"
+          },
+          {
+            "a": "n6woaug",
+            "b": "nqwdg53",
+            "points": [
+              {
+                "x": 1450,
+                "y": 620
+              }
+            ],
+            "aPort": "P"
+          },
+          {
+            "a": "n6woaug",
+            "b": "ns2txbl",
+            "points": [
+              {
+                "x": 1450,
+                "y": 1150
+              },
+              {
+                "x": 1910,
+                "y": 1150
+              },
+              {
+                "x": 1910,
+                "y": 1730
+              }
+            ],
+            "aPort": "S"
+          },
+          {
+            "a": "n0pgkx6",
+            "b": "n0vq09g",
             "points": []
           },
           {
-            "a": "n18a6z0",
-            "b": "nko56hh",
+            "a": "nbpfe04",
+            "b": "nzeqsr9",
             "points": []
           },
           {
-            "a": "nfkt2wj",
-            "b": "nhtcmjm",
+            "a": "n9s5q3t",
+            "b": "nqc1pmn",
             "points": []
           },
           {
-            "a": "nhtcmjm",
-            "b": "n51mi52",
+            "a": "nqc1pmn",
+            "b": "n4zcg5o",
             "points": []
           },
           {
-            "a": "n3e5kdh",
-            "b": "nssk271",
+            "a": "n4zcg5o",
+            "b": "nt1u6at",
             "points": []
           },
           {
-            "a": "nssk271",
-            "b": "n5i6nw6",
+            "a": "nt1u6at",
+            "b": "n1bwl8d",
             "points": []
           },
           {
-            "a": "nnth9db",
-            "b": "nban5sn",
+            "a": "n9s5q3t",
+            "b": "ny4rdeg",
             "points": []
           },
           {
-            "a": "nnth9db",
-            "b": "naq053i",
-            "points": []
+            "a": "nk244cz",
+            "b": "n9s5q3t",
+            "points": [
+              {
+                "x": 1110,
+                "y": 1730
+              }
+            ]
           },
           {
-            "a": "nwq0nei",
-            "b": "n3e5kdh",
-            "points": []
-          },
-          {
-            "a": "n484qzz",
-            "b": "nwq0nei",
-            "points": []
+            "a": "ne3a4dv",
+            "b": "nahl5wz",
+            "points": [
+              {
+                "x": 1370,
+                "y": 1570
+              }
+            ]
           }
         ],
-        "view": {
-          "zoom": 0.5495218656712022,
-          "panX": 971.4518194804812,
-          "panY": 421.46665117905525
-        },
         "notes": [
           {
-            "id": "nbsfbyg",
+            "id": "nxhnohc",
             "kind": "box",
-            "x": -1330,
-            "y": -440,
+            "x": 890,
+            "y": 170,
             "text": "",
             "size": 12,
             "color": null,
             "bold": false,
-            "w": 990,
-            "h": 920,
+            "w": 710,
+            "h": 230,
             "style": "dash",
             "lw": 2,
             "fill": null
           },
           {
-            "id": "ncf1ruc",
-            "kind": "box",
-            "x": 390,
-            "y": -460,
-            "text": "",
-            "size": 12,
-            "color": null,
-            "bold": false,
-            "w": 960,
-            "h": 900,
-            "style": "dash",
-            "lw": 2,
-            "fill": null
-          },
-          {
-            "id": "nvv19cq",
+            "id": "n3ii285",
             "kind": "text",
-            "x": 900,
-            "y": -410,
-            "text": "SUBESTAÇÃO 2",
-            "size": 17,
-            "color": null,
+            "x": 1510,
+            "y": 180,
+            "text": "ESTE \nCOT TBE",
+            "size": 14,
+            "color": "#00dbe6",
             "bold": true,
-            "align": "center"
+            "align": "left"
           },
           {
-            "id": "nee6ud3",
-            "kind": "text",
-            "x": -860,
-            "y": -420,
-            "text": "SUBESTAÇÃO 1",
-            "size": 17,
+            "id": "n89qnc8",
+            "kind": "box",
+            "x": 170,
+            "y": 410,
+            "text": "",
+            "size": 12,
             "color": null,
+            "bold": false,
+            "w": 710,
+            "h": 150,
+            "style": "dash",
+            "lw": 2,
+            "fill": null
+          },
+          {
+            "id": "nzs05nj",
+            "kind": "text",
+            "x": 180,
+            "y": 410,
+            "text": "IEMG\nCOT - ISA ENERGIA",
+            "size": 14,
+            "color": "#00dbe6",
+            "bold": true,
+            "align": "left"
+          },
+          {
+            "id": "n55lvv3",
+            "kind": "box",
+            "x": 890,
+            "y": 410,
+            "text": "",
+            "size": 12,
+            "color": null,
+            "bold": false,
+            "w": 720,
+            "h": 150,
+            "style": "dash",
+            "lw": 2,
+            "fill": null
+          },
+          {
+            "id": "n6xix4n",
+            "kind": "text",
+            "x": 1520,
+            "y": 420,
+            "text": "MGE / IEMG\nCOTESA",
+            "size": 14,
+            "color": "#00dbe6",
             "bold": true,
             "align": "left"
           }
-        ]
+        ],
+        "view": {
+          "zoom": 0.327589590292606,
+          "panX": 370.9000990407085,
+          "panY": 5.3750459470751935
+        }
       }
     ],
-    "cur": 0
+    "cur": 1
   }
 }
