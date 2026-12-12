@@ -450,14 +450,35 @@ g[data-id]:hover .port{ opacity:1; }
 
 /* A4.5 · Alerta de curto-circuito */
 #alert{
- position:absolute; top:10px; left:50%;
- transform:translateX(-50%);
+ position:absolute; top:0; left:0; right:0;
  display:none;
- padding:8px 16px;
+ padding:12px 16px;
+ text-align:center;
  background:#c62828; color:#fff;
- border-radius:6px; font-weight:700;
+ font-size:26px; font-weight:900; letter-spacing:3px;
+ border-bottom:3px solid #fff;
+ box-shadow:0 6px 30px rgba(255,0,0,.7);
  z-index:var(--z-alert);
+ pointer-events:none;
+ animation:scBlink .8s steps(2,start) infinite;
 }
+#alert small{ display:block; margin-top:2px; font-size:13px; font-weight:600; letter-spacing:.5px; }
+@keyframes scBlink{ 50%{ background:#7f0000; } }
+
+#main.short::after{
+ content:''; position:absolute; inset:0; z-index:9; pointer-events:none;
+ box-shadow:inset 0 0 0 4px #ff1744, inset 0 0 90px rgba(255,23,68,.5);
+ animation:scGlow 1s ease-in-out infinite;
+}
+@keyframes scGlow{ 50%{ opacity:.3; } }
+
+.earth-hot{ animation:earthHot .7s ease-in-out infinite alternate; }
+@keyframes earthHot{
+ from{ filter:drop-shadow(0 0 2px rgba(255,45,45,.6)); }
+ to  { filter:drop-shadow(0 0 10px rgba(255,45,45,1)); }
+}
+.fault-ring{ animation:ringPulse .8s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+@keyframes ringPulse{ from{ transform:scale(.85); opacity:.6; } to{ transform:scale(1.15); opacity:1; } }
 
 /* A4.6 · Painel do log operativo */
 #logp{
@@ -631,6 +652,7 @@ g[data-id]:hover .port{ opacity:1; }
 .ed-grid{
  display:grid; grid-template-columns:1fr 1fr;
  gap:10px 12px;
+ align-items:end;
  padding:4px 12px 12px;
 }
 .ed-f{ display:flex; flex-direction:column; gap:4px; min-width:0; }
@@ -1306,7 +1328,7 @@ const TYPE_DEFS = {
   degree:[1,1], meas:MEAS_ALL, conduct:'always', taggable:true,
   defaults:{mw:10, fp:0.92, priority:3, minimumServicePercent:0, shedEnabled:true},
   hit:{x:-18,y:-18,w:36,h:36},
-  labelAuto:{x:0,y:50}, measureAuto:{x:0,y:65}
+  labelAuto:{x:0,y:32}, measureAuto:{x:0,y:50}
  },
 
  reactor:{
@@ -1314,7 +1336,7 @@ const TYPE_DEFS = {
   degree:[1,2], meas:['MVAR','A'], conduct:'always', taggable:true,
   defaults:{kv:138, mvar:50},
   hit:{x:-9, y:-15, w:18, h:30},
-  labelAuto:{x:0,y:32}, measureAuto:{x:0,y:48},
+  labelAuto:{x:0,y:32}, measureAuto:{x:0,y:50},
   nameRule:/^RT\d+$/
  },
 
@@ -1323,7 +1345,7 @@ const TYPE_DEFS = {
   degree:[1,2], meas:['MVAR','A'], conduct:'always', taggable:true,
   defaults:{kv:138, mvar:50},
   hit:{x:-9, y:-15, w:18, h:30},
-  labelAuto:{x:0,y:32}, measureAuto:{x:0,y:48},
+  labelAuto:{x:0,y:32}, measureAuto:{x:0,y:50},
   nameRule:/^C\d+$/
  },
 
@@ -1332,7 +1354,7 @@ const TYPE_DEFS = {
   degree:[1,1], meas:['MVAR','A'], conduct:'always',
   defaults:{kv:138, mw:0, mvar:100},
   hit:{x:-18,y:-18,w:36,h:36},
-  labelAuto:{x:0,y:32}, measureAuto:{x:0,y:48},
+  labelAuto:{x:0,y:32}, measureAuto:{x:0,y:50},
   nameRule:/^CS\d+$/
  },
 
@@ -1561,17 +1583,18 @@ let zoom = 1;
 let panX = 0;
 let panY = 0;
 
-/* B4.9 · Resultado elétrico (preenchido por C7) */
 function emptyModel(){
  return {
-  en:new Set(),          /* ids energizados */
-  short:false,           /* curto-circuito / falta */
-  V:{}, I:{}, P:{}, Q:{},/* tensão, corrente, MW, Mvar por id */
-  f:{},                  /* fator de transformação */
-  parent:{},             /* de quem recebeu tensão */
-  edges:{},          /* vetores de fluxo (setas) */
-  term:{},               /* por transformador: {P:{kv,mw,mvar,i,link},S:} */
-  capacity:null          /* atendimento e limites (C4) */
+  en:new Set(),
+  short:false,
+  V:{}, I:{}, P:{}, Q:{},
+  f:{},
+  parent:{},
+  edges:{},
+  term:{},
+  capacity:null,
+  sag:{},                /* afundamento de tensão por id (0 a 1) durante curto */
+  fault:null             /* {at:[ids], list:[{earth,at,name,kv,mva,i}], total} */
  };
 }
 let M = emptyModel();
@@ -2135,6 +2158,9 @@ function defaultSettings(){
   showNames,
   txt:clone(TXT_DEF),
   txtTheme:{},
+  autoLayout:true,              /* nomes e medições evitam sobreposição */
+  shortSound:true,              /* beep ao ocorrer curto-circuito */
+  earthInterlock:false,         /* bloquear fechamento que energiza trecho aterrado */
   measVar:{enabled:false, pct:1, kvPct:0.2, sec:4},   /* oscilação da telemetria */
  };
 }
@@ -2840,6 +2866,113 @@ function solveFlow(g, en){
  return {ctx, edges, dem, limited};
 }
 
+/* ┌───────────────────────────────────────────────────────────┐
+   │ BLOCO C4b · CURTO-CIRCUITO FRANCO                         │
+   │ Aterramento energizado = falta sólida no equipamento ao   │
+   │ qual ele está ligado. Rede de admitâncias (em MVA) com    │
+   │ as fontes atrás de uma admitância própria.                │
+   └───────────────────────────────────────────────────────────┘ */
+
+const SC = {
+ pf:0.1, qf:0.995,        /* corrente de falta: quase toda reativa */
+ system:3000,             /* MVA de curto de uma linha em serviço (sistema externo) */
+ ugBase:150,              /* MW de referência da unidade sem limite configurado */
+ ugMul:8, syncMul:5,      /* MVA de curto = múltiplo da potência da unidade */
+ trafoMul:10,             /* transformador: Z = 10 % */
+ branchY:5000             /* demais equipamentos (barra, chave, linha) */
+};
+
+function faultSourceY(n){
+ if(n.type === 'line') return SC.system;
+ const base = n.limitEnabled ? Math.max(10, num(n.availableMW)) : SC.ugBase;
+ return base * (n.sync === true ? SC.syncMul : SC.ugMul);
+}
+
+function faultZ(n){
+ if(n.type === 'trafo'){
+  const s = n.capacityEnabled ? Math.max(10, num(n.ratingMW)) : 100;
+  return 0.5 / (s * SC.trafoMul);
+ }
+ return 0.5 / SC.branchY;
+}
+
+/* Se houver aterramento energizado, substitui fluxo (flow.edges) e atendimento
+   (flow.dem) pelos do curto e devolve os dados da falta; senão, null. */
+function solveShortCircuit(g, en, flow){
+ const earths = new Map();                       /* id do aterramento → equipamento onde ele encosta */
+ g.sub.nodes.forEach(n => {
+  if(n.type !== 'earth' || !en.has(n.id)) return;
+  const e = (g.adj.get(n.id) || []).find(x => en.has(x.to) && conducts(g.nodes.get(x.to)));
+  if(e) earths.set(n.id, e.to);
+ });
+ if(!earths.size) return null;
+
+ const ctx = flow.ctx;
+ const F = new Set([...earths.values()].filter(id => ctx.idx.has(id)));
+ if(!F.size) return null;
+
+ const U = ctx.ids.filter(id => !F.has(id)), k = new Map(U.map((id, i) => [id, i])), n = U.length;
+ const A = Array.from({length:n}, () => new Array(n).fill(0)), b = new Array(n).fill(0);
+
+ const Y = new Map();                             /* fontes: admitância até a referência (1 pu) */
+ ctx.ids.forEach(id => { const nd = g.nodes.get(id); if(isLive(nd)) Y.set(id, faultSourceY(nd)); });
+ U.forEach(id => { const y = Y.get(id); if(y){ const i = k.get(id); A[i][i] += y; b[i] += y; } });
+
+ const gv = ctx.edges.map(e => 1 / (faultZ(g.nodes.get(e.a)) + faultZ(g.nodes.get(e.b))));
+ ctx.edges.forEach((e, j) => {
+  const ia = k.get(e.a), ib = k.get(e.b);
+  if(ia !== undefined) A[ia][ia] += gv[j];
+  if(ib !== undefined) A[ib][ib] += gv[j];
+  if(ia !== undefined && ib !== undefined){ A[ia][ib] -= gv[j]; A[ib][ia] -= gv[j]; }
+ });
+
+ const x = n ? gaussSolve2(A, b, b.slice())[0] : [];
+ const X = id => F.has(id) ? 0 : clamp(x[k.get(id)] ?? 0, 0, 1);      /* tensão em pu */
+
+ const edges = ctx.edges.map((e, j) => {
+  const f = gv[j] * (X(e.a) - X(e.b));                               /* MVA de a para b */
+  return {i:e.i, a:e.a, b:e.b, p:f * SC.pf, q:f * SC.qf, f};
+ });
+
+ const gnd = {};                                  /* MVA que desce para a terra em cada ponto de falta */
+ F.forEach(id => { gnd[id] = Y.get(id) || 0; });
+ edges.forEach(e => { if(F.has(e.b)) gnd[e.b] += e.f; if(F.has(e.a)) gnd[e.a] -= e.f; });
+
+ const supply = new Map();
+ Y.forEach((y, id) => supply.set(id, y * (1 - X(id))));
+
+ const sag = {};
+ ctx.ids.forEach(id => { sag[id] = X(id); });
+ earths.forEach((_, eid) => { sag[eid] = 0; });
+
+ flow.edges = edges; flow.fault = true; flow.limited = false;
+ Object.values(flow.dem).forEach(d => {            /* cargas perdem atendimento com a tensão */
+  const s = sag[d.id];
+  if(!d.energized || s === undefined) return;
+  d.ratio = s; d.servedP = d.reqP * s; d.servedQ = d.reqQ * s;
+ });
+
+ return {earths, F, gnd, supply, sag};
+}
+
+/* depois de fillNodeValues/fillTerminals: valores de curto nas fontes e nos aterramentos */
+function applyShortCircuit(g, en, m, sc){
+ m.sag = sc.sag;
+
+ sc.supply.forEach((s, id) => {
+  if(!m.en.has(id)) return;
+  const p = s * SC.pf, q = s * SC.qf;
+  m.P[id] = p; m.Q[id] = q; m.I[id] = currentA(p, q, en.V[id] || 0);
+ });
+
+ const list = [];
+ sc.earths.forEach((nb, eid) => {
+  const s = Math.max(0, sc.gnd[nb] || 0), p = s * SC.pf, q = s * SC.qf, V = en.V[nb] || 0;
+  m.P[eid] = p; m.Q[eid] = q; m.I[eid] = currentA(p, q, V);
+  list.push({earth:eid, at:nb, name:g.nodes.get(nb)?.name || '', kv:V, mva:s, i:m.I[eid]});
+ });
+ m.fault = {at:unique(list.map(x => x.at)), list, total:Math.max(0, ...list.map(x => x.i))};
+}
 
 /* ┌───────────────────────────────────────────────────────────┐
    │ BLOCO C5 · VALORES DE MEDIÇÃO                             │
@@ -2934,6 +3067,7 @@ function loadState(d, shedEnabled){
 }
 
 /* C5.5 · Capacidade: atendimento das cargas, carregamento e avisos */
+/* C5.5 · Capacidade: atendimento das cargas, carregamento e avisos */
 function buildCapacity(g, flow, m){
  const cap = {
   limited:flow.limited, loads:{}, loading:{}, supply:{}, warnings:[],
@@ -2952,16 +3086,16 @@ function buildCapacity(g, flow, m){
    };
    cap.totals.reqMW += d.reqP;
    cap.totals.servedMW += d.servedP;
-   if(state === 'partial' || state === 'shed' || state === 'violation')
+   if(!flow.fault && (state === 'partial' || state === 'shed' || state === 'violation'))
     cap.warnings.push(`${n.name}: atendimento de ${f1(pct)}%.`);
-   if(d.energized && d.reqP > EPS && pct + 1e-6 < d.min)
+   if(!flow.fault && d.energized && d.reqP > EPS && pct + 1e-6 < d.min)
     cap.warnings.push(`${n.name}: abaixo do atendimento mínimo (${f1(d.min)}%).`);
   }
 
   if(!m.en.has(n.id)) return;
 
   if(n.type === 'source' && isLive(n) && (m.P[n.id] || 0) < -0.05)
- cap.warnings.push(`${n.name}: absorvendo ${f1(-m.P[n.id])} MW (geração maior que a carga).`);
+   cap.warnings.push(`${n.name}: absorvendo ${f1(-m.P[n.id])} MW (geração maior que a carga).`);
 
   if(n.type === 'source' && n.limitEnabled)
    cap.supply[n.id] = {used:Math.max(0, m.P[n.id] || 0), available:num(n.availableMW)};
@@ -3077,6 +3211,21 @@ function loadInterlock(node){
   : null;
 }
 
+/* fechar uma chave que energizaria um aterramento = provocar curto-circuito */
+function earthInterlock(node){
+ if(!SETTINGS.earthInterlock || node.closed) return null;
+ const before = energize(buildGraph(S)).en;
+ node.closed = true;
+ let after;
+ try{ after = energize(buildGraph(S)).en; }
+ finally{ node.closed = false; }
+
+ const hit = S.nodes.filter(n => n.type === 'earth' && !before.has(n.id) && after.has(n.id));
+ if(!hit.length) return null;
+ const names = hit.slice(0, 3).map(n => n.name || 'aterramento').join(', ');
+ return `Não é permitido fechar ${node.name}: energizaria trecho aterrado (${names}) e provocaria curto-circuito.`;
+}
+
 /* C6.4 · Regras de intertravamento (retorna o motivo do bloqueio, ou null) */
 function checkToggle(node){
  const tag = tagBlocks(node, node.closed ? 'open' : 'close');
@@ -3094,7 +3243,11 @@ function checkToggle(node){
     ? 'Seccionadora não pode abrir com disjuntor adjacente fechado.'
     : 'Seccionadora não pode fechar com disjuntor adjacente fechado.';
  }
+
+ const eb = earthInterlock(node);
+ if(eb) return eb;
  return loadInterlock(node);
+
 }
 
 /* C6.5 · Operar (abrir/fechar) */
@@ -3126,15 +3279,17 @@ function solveNetwork(sub){
  const g = buildGraph(sub);
  const en = energize(g);
  const flow = solveFlow(g, en.en);
+ const sc = solveShortCircuit(g, en.en, flow);       /* troca flow.edges/dem se houver curto */
  const m = emptyModel();
 
  m.en = en.en; m.V = en.V; m.parent = en.parent;
- m.short = hasGroundFault(g, en.en);
+ m.short = hasGroundFault(g, en.en) || !!sc;
  m.edges = {};
  flow.edges.forEach(e => { m.edges[e.i] = e; });
 
  fillNodeValues(g, en, flow, m);
  fillTerminals(g, en, flow, m);
+ if(sc) applyShortCircuit(g, en, m, sc);
  m.capacity = buildCapacity(g, flow, m);
  return {model:m, graph:g};
 }
@@ -3150,11 +3305,30 @@ const modelSignature = sub =>
  JSON.stringify([sub.nodes, sub.links], (k, v) => NON_ELECTRICAL.has(k) ? undefined : v);
 
 /* C7.3 · Registro de transições (log só quando o estado muda) */
+/* C7.3 · Registro de transições (log só quando o estado muda) */
 const LOAD_MSG = {
  served:'recomposta em 100%', partial:'atendimento parcial', shed:'cortada por insuficiência de capacidade',
  violation:'sem corte permitido e não atendida integralmente', deenergized:'desenergizada'
 };
 let _loadStates = new Map(), _stateSub = null, _lastShort = false;
+
+/* alarme sonoro do curto-circuito (3 bips); desligável em Configurações › Operação */
+let _ac = null;
+function shortBeep(){
+ if(SETTINGS.shortSound === false) return;
+ try{
+  _ac = _ac || new (window.AudioContext || window.webkitAudioContext)();
+  if(_ac.state === 'suspended') _ac.resume();
+  const t0 = _ac.currentTime;
+  [880, 660, 880].forEach((hz, k) => {
+   const o = _ac.createOscillator(), g = _ac.createGain();
+   o.type = 'square'; o.frequency.value = hz;
+   g.gain.value = 0.06;
+   o.connect(g); g.connect(_ac.destination);
+   o.start(t0 + k * 0.22); o.stop(t0 + k * 0.22 + 0.16);
+  });
+ }catch(e){}
+}
 
 function logTransitions(m){
  if(_stateSub !== S.id){ _loadStates = new Map(); _stateSub = S.id; _lastShort = m.short; }
@@ -3165,13 +3339,23 @@ function logTransitions(m){
   const prev = _loadStates.get(n.id);
   _loadStates.set(n.id, l.state);
   if(prev === undefined || prev === l.state || !LOAD_MSG[l.state]) return;
-  const detail = l.state === 'partial' || l.state === 'violation' ? ` (${f1(l.percent)}%)` : '';
-  addLog(`${n.name}: ${LOAD_MSG[l.state]}${detail}.`,
+
+  const lost = m.short && ['partial', 'shed', 'violation'].includes(l.state);
+  const text = lost ? 'sem tensão por curto-circuito' : LOAD_MSG[l.state];
+  const detail = !lost && (l.state === 'partial' || l.state === 'violation') ? ` (${f1(l.percent)}%)` : '';
+  addLog(`${n.name}: ${text}${detail}.`,
          l.state === 'served' || l.state === 'deenergized' ? 'ok' : 'warn');
  });
 
  if(m.short !== _lastShort){
-  addLog(m.short ? 'Falta à terra detectada.' : 'Falta à terra normalizada.', m.short ? 'warn' : 'ok');
+  if(m.short){
+   const f = m.fault;
+   const where = f ? f.list.map(x => x.name || '?').slice(0, 3).join(', ') : '';
+   const msg = f ? `CURTO-CIRCUITO em ${where}: ${f1(f.total / 1000)} kA.` : 'Falta à terra detectada.';
+   addLog(msg, 'err');
+   toast('⚠ ' + msg);
+   shortBeep();
+  }else addLog('Curto-circuito eliminado.', 'ok');
   _lastShort = m.short;
  }
 }
@@ -4165,13 +4349,12 @@ function symSectionMark(){
 
 /* E1.5 · Aterramento (ponto de conexão em 0,0; cresce para baixo; não gira) */
 function earthActive(n){
- return linksOf(n.id).some(({l}) => M.en.has(l.a === n.id ? l.b : l.a));
+ return M.en.has(n.id) && (M.V[n.id] || 0) > 0;
 }
 
 function symEarth(n){
- const c = earthActive(n) ? '#ff2d2d' : '#ffffff';
- const filter = earthActive(n) ? ' style="filter:drop-shadow(0 0 4px rgba(255,45,45,.85))"' : '';
- return `<g${filter}>` + ln(0, 0, 0, 18, c) + ln(-14, 18, 14, 18, c) + ln(-9, 25, 9, 25, c, 2.7) + ln(-4, 32, 4, 32, c, 2.4) + '</g>';
+ const hot = earthActive(n), c = hot ? '#ff2d2d' : '#ffffff';
+ return `<g${hot ? ' class="earth-hot"' : ''}>` + ln(0, 0, 0, 18, c) + ln(-14, 18, 14, 18, c) + ln(-9, 25, 9, 25, c, 2.7) + ln(-4, 32, 4, 32, c, 2.4) + '</g>';
 }
 
 /* E1.6 · Barra */
@@ -4277,17 +4460,39 @@ function fontStyle(kind, node){
  };
 }
 
-/* E3.2 · Posição do nome e das medições */
+/* E3.2 · Posição do nome e das medições
+   Automática: layoutTexts() calcula a cada quadro (em LAY) onde cada texto cabe sem
+   cobrir ligações, equipamentos ou outros textos. Posição manual do painel vale sempre.
+   Linha e carga: nome na ponta; medições ao lado (símbolo vertical) ou acima/abaixo (horizontal). */
+const LAY_MAX_NODES = 600;
+const LAY_TIPPED = new Set(['line', 'load', 'source', 'reactor', 'capacitor', 'synccomp']);
+const LAY_TIP = 16.5, LAY_GAP = 6, LAY_R = 320;
+let LAY = {};                                    /* id → {label:{x,y,a}, meas:{x,y,a}} */
+
+const txtW = (s, f) => String(s || '').length * f.size * (f.bold ? 0.62 : 0.56);
+
+/* posição padrão do registro de tipos (auto-posicionamento desligado ou sem resultado) */
+function autoDefault(n, kind){
+ const anc = x => x > 0 ? 'start' : x < 0 ? 'end' : 'middle';
+
+ if(n.type === 'bus'){
+  const h = busLen(n) / 2, lab = kind === 'labelPos';
+  if(n.hor !== false) return lab ? {x:-h - 10, y:4, a:'end'} : {x:0, y:24, a:'middle'};
+  return lab ? {x:0, y:-h - 26, a:'middle'} : {x:0, y:-h - 10, a:'middle'};
+ }
+
+ const d = TYPE_DEFS[n.type];
+ const a = kind === 'labelPos' ? d.labelAuto : d.measureAuto;
+ return {x:a.x, y:a.y, a:anc(a.x)};
+}
+
 function placeFor(n, kind){
  const p = n[kind] || 'auto';
  if(p === 'hidden') return null;
- const anc = x => x > 0 ? 'start' : x < 0 ? 'end' : 'middle';
 
  if(p === 'auto'){
-  const d = TYPE_DEFS[n.type];
-  let a = kind === 'labelPos' ? d.labelAuto : d.measureAuto;
-  if(n.type === 'bus' && n.hor === false) a = kind === 'labelPos' ? {x:16, y:4} : {x:16, y:20};
-  return {x:a.x, y:a.y, a:anc(a.x)};
+  const L = LAY[n.id]?.[kind === 'labelPos' ? 'label' : 'meas'];
+  return L ? {x:L.x, y:L.y, a:L.a} : autoDefault(n, kind);
  }
 
  const b = nodeBox(n), l = b.x - n.x, t = b.y - n.y, r = l + b.w, bt = t + b.h;
@@ -4295,6 +4500,293 @@ function placeFor(n, kind){
  if(p === 'above') return {x:0, y:t - 8, a:'middle'};
  if(p === 'left')  return {x:l - 8, y:4, a:'end'};
  return {x:r + 8, y:4, a:'start'};
+}
+
+/* ---------- medidas dos textos ---------- */
+function layLabel(n){
+ if(!SETTINGS.showNames[n.type] || !n.name || n.labelPos === 'hidden') return null;
+ const f = fontStyle('name', n);
+ return {f, w:txtW(n.name, f)};
+}
+
+/* bloco de medições: linhas, largura, espaço da seta e deslocamento do trafo */
+function measMetrics(n){
+ if(n.measurePos === 'hidden') return null;
+ const rows = measRows(n);
+ if(!rows) return null;
+ const f = fontStyle('meas', n), step = Math.max(VISUAL.measureStep, Math.round(f.size * 1.4));
+ const trB = n.type === 'trafo' && !isGrounding(n);
+ let list, cnt, off0 = 0;
+ if(trB){
+  list = [...rows.P, ...rows.S];
+  cnt = rows.P.length + 2 + rows.S.length;
+  off0 = -cnt * step / 2 + 12;
+ }else{ list = rows.list; cnt = list.length; }
+ if(!list.length) return null;
+ const w = Math.max(...list.map(r => txtW(r.text, f)));
+ const arr = list.some(r => r.ang !== null && r.ang !== undefined) ? Math.max(10, f.size * 1.05) + 7 : 0;
+ return {f, step, cnt, off0, w, arr, trB};
+}
+
+/* retângulo local de um texto: y = linha de base da 1ª linha; a seta fica à esquerda */
+function layTextRect(x, y, a, w, size, arr = 0, cnt = 1, step = 0){
+ const x1 = (a === 'start' ? x : a === 'end' ? x - w : x - w / 2) - arr;
+ const x2 = a === 'start' ? x + w : a === 'end' ? x : x + w / 2;
+ return {x1, x2, y1:y - size * 0.85, y2:y + (cnt - 1) * step + size * 0.3};
+}
+
+const layShift = (r, n) => ({x1:r.x1 + n.x, x2:r.x2 + n.x, y1:r.y1 + n.y, y2:r.y2 + n.y});
+const layHit = (a, b) => a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
+
+/* retângulo das medições com posição manual (espelha o measSVG) */
+function layManualMeas(n, mt){
+ const p = placeFor(n, 'measurePos');
+ if(!p) return null;
+ const s = mt.f.size;
+
+ if(mt.trB){
+  if(n.measurePos === 'below' || n.measurePos === 'above'){
+   const rows = measRows(n), cnt = Math.max(rows.P.length, rows.S.length);
+   const half = Math.max(VISUAL.measureGap, s * 2.6) / 2;
+   const y0 = n.measurePos === 'above' ? p.y - 16 - (cnt - 1) * mt.step : p.y + 16;
+   return {x1:-half - mt.w - mt.arr, x2:half + mt.w, y1:y0 - s * 0.85, y2:y0 + (cnt - 1) * mt.step + s * 0.3};
+  }
+  return layTextRect(p.x, p.y + mt.off0, p.a, mt.w, s, mt.arr, mt.cnt, mt.step);
+ }
+ const y0 = n.measurePos === 'above' ? p.y - 16 - (mt.cnt - 1) * mt.step
+          : n.measurePos === 'below' ? p.y + 16 : p.y;
+ return layTextRect(p.x, y0, p.a, mt.w, s, mt.arr, mt.cnt, mt.step);
+}
+
+/* ---------- obstáculos (coordenadas do diagrama) ---------- */
+function layObstacles(){
+ const nodes = [], segs = [], texts = [];
+
+ S.nodes.forEach(n => {
+  if(n.hidden || (n.type === 'junction' && mode !== 'edit')) return;
+  const b = nodeBox(n);
+  nodes.push({id:n.id, x1:b.x - 1, y1:b.y - 1, x2:b.x + b.w + 1, y2:b.y + b.h + 1});
+ });
+
+ S.links.forEach(l => {
+  const path = linkPath(l);
+  if(!path) return;
+  for(let i = 0; i < path.length - 1; i++){
+   const a = path[i], b = path[i + 1];
+   segs.push({a, b, x1:Math.min(a.x, b.x) - 2, y1:Math.min(a.y, b.y) - 2, x2:Math.max(a.x, b.x) + 2, y2:Math.max(a.y, b.y) + 2});
+  }
+ });
+
+ (S.notes || []).forEach(nt => {
+  if(nt.kind !== 'text') return;
+  const b = noteBox(nt);
+  texts.push({id:nt.id, kind:'note', x1:b.x, y1:b.y, x2:b.x + b.w, y2:b.y + b.h});
+ });
+ return {nodes, segs, texts};
+}
+
+/* segmento × retângulo (Liang–Barsky) */
+function laySegHit(a, b, r){
+ const dx = b.x - a.x, dy = b.y - a.y;
+ const p = [-dx, dx, -dy, dy], q = [a.x - r.x1, r.x2 - a.x, a.y - r.y1, r.y2 - a.y];
+ let t0 = 0, t1 = 1;
+ for(let i = 0; i < 4; i++){
+  if(p[i] === 0){ if(q[i] < 0) return false; continue; }
+  const t = q[i] / p[i];
+  if(p[i] < 0){ if(t > t1) return false; if(t > t0) t0 = t; }
+  else        { if(t < t0) return false; if(t < t1) t1 = t; }
+ }
+ return true;
+}
+
+/* custo = soma das sobreposições (texto sobre texto do mesmo equipamento pesa mais) */
+function layCost(r, ctx, owner){
+ let c = 0;
+ ctx.nodes.forEach(o => { if(layHit(r, o)) c += o.id === owner ? 14 : 10; });
+ ctx.segs.forEach(s => { if(layHit(r, s) && laySegHit(s.a, s.b, r)) c += 6; });
+ ctx.texts.forEach(t => { if(layHit(r, t)) c += t.id === owner ? 50 : (t.kind === 'note' ? 12 : 20); });
+ return c;
+}
+
+/* candidatos em ordem de preferência: o primeiro sem conflito vence; senão, o de menor custo */
+function layPick(cands, rectOf, ctx, owner){
+ let best = null, bc = Infinity;
+ for(let i = 0; i < cands.length; i++){
+  const c = cands[i], raw = layCost(layShift(rectOf(c), ctx.n), ctx, owner);
+  if(raw === 0) return c;
+  const tot = raw + i * 0.4 + (c.pen || 0);
+  if(tot < bc){ bc = tot; best = c; }
+ }
+ return best;
+}
+
+/* alternativas ao redor do equipamento (qualquer tipo) */
+function layGeneric(n, d){
+ const b = nodeBox(n), l = b.x - n.x, t = b.y - n.y, r = l + b.w, bt = t + b.h;
+ const H = (d.cnt - 1) * d.step, mid = -H / 2 + d.size * 0.35, out = [];
+ const add = (x, fb, a) => out.push({x, y:fb - d.off0, a, pen:4});
+ const xs = [0, 30, -30, 60, -60, 90, -90], ys = [0, -d.step, d.step, -2 * d.step, 2 * d.step];
+ xs.forEach(dx => add(dx, bt + 6 + d.size * 0.85, 'middle'));          /* abaixo */
+ xs.forEach(dx => add(dx, t - 6 - d.size * 0.3 - H, 'middle'));        /* acima */
+ ys.forEach(dy => { add(r + 6 + d.arr, mid + dy, 'start'); add(l - 6, mid + dy, 'end'); });
+ return out;
+}
+
+/* ponta do símbolo: lado oposto ao(s) vizinho(s); sem ligação útil, usa a rotação */
+function layTip(n, links){
+ let dx = 0, dy = 0;
+ links.forEach(l => {
+  const p = extPoint(n, l), vx = p.x - n.x, vy = p.y - n.y, d = Math.hypot(vx, vy);
+  if(d > 0.5){ dx += vx / d; dy += vy / d; }
+ });
+ let x, y;
+ if(Math.hypot(dx, dy) > 0.3){ x = -dx; y = -dy; }
+ else{
+  const a = (Number(n.rot) || 0) * Math.PI / 180;
+  x = -Math.sin(a); y = Math.cos(a);
+ }
+ return {vert:Math.abs(y) >= Math.abs(x) - 1e-9, sx:x >= 0 ? 1 : -1, sy:y >= 0 ? 1 : -1};
+}
+
+const layCirc = n => n.type === 'source' || n.type === 'synccomp';
+
+function layLabelCands(n, lab, mt, tip){
+ const s = lab.f.size, gen = layGeneric(n, {size:s, w:lab.w, arr:0, cnt:1, step:0, off0:0});
+
+ if(tip){                                              /* nome na ponta */
+  const d = LAY_TIP + LAY_GAP;
+  const c = tip.vert
+   ? {x:0, y:tip.sy > 0 ? d + s * 0.85 : -d - s * 0.3, a:'middle'}
+   : {x:tip.sx > 0 ? d : -d, y:s * 0.35, a:tip.sx > 0 ? 'start' : 'end'};
+  return [c, ...gen];
+ }
+
+ if(n.type === 'bus'){
+  const h = busLen(n) / 2;
+  if(n.hor !== false){                                 /* horizontal: nome à esquerda */
+   return [{x:-h - 10, y:s * 0.35, a:'end'}, {x:h + 10, y:s * 0.35, a:'start', pen:1}, ...gen];
+  }
+  /* vertical: nome acima, mais alto que a medição */
+  const base = mt ? -h - 10 - (mt.cnt - 1) * mt.step - mt.f.size * 0.85 - 4 : -h - 8;
+  return [{x:0, y:base - s * 0.3, a:'middle'},
+          {x:12, y:-h + 4, a:'start', pen:1}, {x:-12, y:-h + 4, a:'end', pen:1}, ...gen];
+ }
+
+ return [Object.assign(autoDefault(n, 'labelPos'), {pen:0}), ...gen];
+}
+
+function layMeasCands(n, mt, lrect, tip){
+ const s = mt.f.size, H = (mt.cnt - 1) * mt.step;
+ const gen = layGeneric(n, {size:s, w:mt.w, arr:mt.arr, cnt:mt.cnt, step:mt.step, off0:mt.off0});
+
+ if(tip){
+  const hw = layCirc(n) ? 16 : 12, out = [];
+  if(tip.vert){
+   /* símbolo vertical: ao lado da haste, longe do nome (posição padrão da carga) */
+   const std = tip.sy > 0 ? -10 - s * 0.3 - H : 10 + s * 0.85;   /* 1ª linha de base */
+   const dir = -tip.sy;                                           /* escorrega para o lado da haste */
+   [0, 1, 2, 3, -1, -2].forEach(k => {
+    out.push({x:hw + 6 + mt.arr, y:std + k * dir * mt.step, a:'start'});
+    out.push({x:-(hw + 6), y:std + k * dir * mt.step, a:'end'});
+   });
+   if(lrect){                                          /* último recurso: junto ao nome */
+    out.push(tip.sy > 0
+     ? {x:0, y:lrect.y2 + 4 + s * 0.85, a:'middle', pen:2}
+     : {x:0, y:lrect.y1 - 4 - s * 0.3 - H, a:'middle', pen:2});
+   }
+  }else{
+   /* símbolo horizontal: embaixo ou em cima, afastando-se do nome (que fica na ponta) */
+   const hh = layCirc(n) ? 16 : 10, k = 26, away = -tip.sx;
+   [0, away * k, -away * k, away * 2 * k, -away * 2 * k].forEach(dx => {
+    out.push({x:dx, y:hh + LAY_GAP + s * 0.85, a:'middle'});
+    out.push({x:dx, y:-(hh + LAY_GAP) - s * 0.3 - H, a:'middle'});
+   });
+  }
+  return [...out, ...gen];
+ }
+
+ if(n.type === 'bus'){
+  const h = busLen(n) / 2;
+  if(n.hor !== false){                                 /* horizontal: embaixo (depois em cima) */
+   const xs = [0];
+   for(let k = 40; k <= h; k += 40) xs.push(-k, k);
+   return [...xs.map(dx => ({x:dx, y:12 + s * 0.85, a:'middle'})),
+           ...xs.map(dx => ({x:dx, y:-12 - s * 0.3 - H, a:'middle'})), ...gen];
+  }
+  /* vertical: acima, logo abaixo do nome; depois ao lado */
+  const mid = -H / 2 + s * 0.35, side = [];
+  [0, -1, 1, -2, 2].forEach(k => {
+   side.push({x:14 + mt.arr, y:mid + k * mt.step, a:'start'});
+   side.push({x:-14, y:mid + k * mt.step, a:'end'});
+  });
+  return [{x:0, y:-h - 10 - H, a:'middle'}, ...side, ...gen];
+ }
+
+ return [Object.assign(autoDefault(n, 'measurePos'), {pen:0}), ...gen];
+}
+
+/* ---------- cálculo principal ---------- */
+function layoutTexts(){
+ const out = {};
+ if(S.nodes.length > LAY_MAX_NODES) return out;
+
+ const obs = layObstacles();
+ const near = (list, n) => list.filter(o => o.x2 > n.x - LAY_R && o.x1 < n.x + LAY_R && o.y2 > n.y - LAY_R && o.y1 < n.y + LAY_R);
+ const visible = n => !(n.hidden || (n.type === 'junction' && mode !== 'edit'));
+ const info = new Map(), ends = new Map();
+
+ S.links.forEach(l => [l.a, l.b].forEach(id => {
+  if(!ends.has(id)) ends.set(id, []);
+  ends.get(id).push(l);
+ }));
+
+ /* 1) textos com posição manual: viram obstáculos fixos */
+ S.nodes.forEach(n => {
+  if(!visible(n)) return;
+  const lab = layLabel(n), mt = measMetrics(n);
+  info.set(n.id, {lab, mt});
+  const lp = n.labelPos || 'auto', mp = n.measurePos || 'auto';
+  if(lab && lp !== 'auto'){
+   const p = placeFor(n, 'labelPos');
+   if(p) obs.texts.push(Object.assign({id:n.id, kind:'label'}, layShift(layTextRect(p.x, p.y, p.a, lab.w, lab.f.size), n)));
+  }
+  if(mt && mp !== 'auto'){
+   const r = layManualMeas(n, mt);
+   if(r) obs.texts.push(Object.assign({id:n.id, kind:'meas'}, layShift(r, n)));
+  }
+ });
+
+ /* 2) textos automáticos: nome primeiro, depois medições */
+ S.nodes.forEach(n => {
+  if(!visible(n)) return;
+  const {lab, mt} = info.get(n.id);
+  const autoL = lab && (n.labelPos || 'auto') === 'auto', autoM = mt && (n.measurePos || 'auto') === 'auto';
+  if(!autoL && !autoM) return;
+
+  const res = out[n.id] = {};
+  const tip = LAY_TIPPED.has(n.type) ? layTip(n, ends.get(n.id) || []) : null;
+  const mk = () => ({n, nodes:near(obs.nodes, n), segs:near(obs.segs, n), texts:near(obs.texts, n)});
+  let lrect = null;
+
+  if(autoL){
+   const c = layPick(layLabelCands(n, lab, mt, tip), c => layTextRect(c.x, c.y, c.a, lab.w, lab.f.size), mk(), n.id);
+   if(c){
+    res.label = {x:c.x, y:c.y, a:c.a};
+    lrect = layTextRect(c.x, c.y, c.a, lab.w, lab.f.size);
+    obs.texts.push(Object.assign({id:n.id, kind:'label'}, layShift(lrect, n)));
+   }
+  }
+
+  if(autoM){
+   const rectOf = c => layTextRect(c.x, c.y + (mt.trB ? mt.off0 : 0), c.a, mt.w, mt.f.size, mt.arr, mt.cnt, mt.step);
+   const c = layPick(layMeasCands(n, mt, lrect, tip), rectOf, mk(), n.id);
+   if(c){
+    res.meas = {x:c.x, y:c.y, a:c.a};
+    obs.texts.push(Object.assign({id:n.id, kind:'meas'}, layShift(rectOf(c), n)));
+   }
+  }
+ });
+ return out;
 }
 
 /* E3.3 · Texto com contorno (legível sobre o diagrama) */
@@ -4650,6 +5142,8 @@ function drawNode(n){
   `<g transform="rotate(${fixed ? 0 : (n.rot || 0)})">` +
    `<rect x="${hr.x}" y="${hr.y}" width="${hr.w}" height="${hr.h}" fill="rgba(0,0,0,.001)" pointer-events="all"/>` +
    (linkHover === n.id ? `<circle r="24" fill="none" stroke="#ff9800" stroke-width="3" pointer-events="none"/>` : '') +
+   (M.fault && (M.fault.at.includes(n.id) || M.fault.list.some(x => x.earth === n.id))
+     ? `<circle class="fault-ring" r="26" fill="rgba(255,23,68,.2)" stroke="#ff1744" stroke-width="3" pointer-events="none"/>` : '') +
    symbol(n) +
    selectionSVG(n, hr) +
    (edit && n.type === 'trafo' ? terminalPortsSVG(n) : '') +
@@ -4672,6 +5166,9 @@ function boxSelectSVG(){
 function draw(){
  updateElectricalModel();
 
+ try{ LAY = SETTINGS.autoLayout === false ? {} : layoutTexts(); }
+ catch(err){ console.warn('[layout]', err); LAY = {}; }
+
  const notes = drawNotes();
  viewport.innerHTML =
   drawLayer(S.sageSvgLayer) +
@@ -4683,7 +5180,18 @@ function draw(){
   if(ugId) ugRefresh();
 
  const alert = $('alert');
- if(alert) alert.style.display = M.short ? 'block' : 'none';
+ if(alert){
+  alert.style.display = M.short ? 'block' : 'none';
+  if(M.short) alert.innerHTML = shortAlertHTML();
+ }
+ $('main')?.classList.toggle('short', !!M.short);
+}
+
+function shortAlertHTML(){
+ const f = M.fault;
+ if(!f) return '⚠ CURTO-CIRCUITO ⚠<small>Falta à terra em transformador de aterramento</small>';
+ const where = f.list.slice(0, 3).map(x => esc(x.name || '?')).join(', ');
+ return `⚠ CURTO-CIRCUITO ⚠<small>Trecho aterrado energizado · falta em ${where} · ${f1(f.total / 1000)} kA</small>`;
 }
 
 /* ╔═══════════════════════════════════════════════════════════╗
@@ -5713,7 +6221,13 @@ function tipHTML(n){
  let body;
 
  if(def.switchable) body = tipSwitch(n);
- else if(n.type === 'earth') body = tipRow('Natureza:', 'Indicador passivo (sem comando)');
+ else if(n.type === 'earth'){
+  const fl = M.fault?.list.find(x => x.earth === n.id);
+  body = tipRow('Natureza:', 'Indicador passivo (sem comando)') +
+   (fl ? tipRow('Estado:', 'ENERGIZADO · CURTO-CIRCUITO', 'crit') +
+         tipRow('Corrente de falta:', `${f1(fl.i / 1000)} kA`, 'crit') +
+         tipRow('Potência de curto:', `${f0(fl.mva)} MVA`) : '');
+ }
  else if(n.type === 'sectionMark') body = tipRow('Natureza:', 'Indicação passiva · não conduz');
  else if(n.type === 'trafo') body = tipTrafo(n);
  else body = tipElectrical(n);
@@ -5821,7 +6335,10 @@ const EDIT_SECTIONS = [
   {k:'setMW', t:'num', label:'Potência ativa (MW)', min:0, max:100000, step:1,
    show:n => n.type === 'source' && isLive(n) && !n.sync && n.ctrl === 'fixed'},
   {k:'ramp', t:'num', label:'Rampa (MW/min no gerador, Mvar/min no síncrono; 0 = instantânea)', min:0, max:100000, step:1,
-   show:n => n.type === 'source'},  {k:'fp',   t:'num', label:'Fator de potência', min:0.01, max:1, step:0.01, show:n => n.type === 'load'},
+   show:n => n.type === 'source'},
+  {k:'mw', t:'num', label:n => n.type === 'load' ? 'Consumo (MW)' : 'Potência ativa (MW)', min:0, max:100000, step:0.1,
+   show:n => n.type === 'load' || n.type === 'synccomp'},
+  {k:'fp',   t:'num', label:'Fator de potência', min:0.01, max:1, step:0.01, show:n => n.type === 'load'},
   {k:'mvar', t:'num', label:'Potência reativa (Mvar)', min:0, max:100000, step:0.1,
    show:n => ['reactor', 'capacitor', 'synccomp'].includes(n.type)},
   {k:'groundFaultActive', t:'chk', label:'Falta à terra ativa', show:isGrounding},
@@ -10309,16 +10826,19 @@ const SET_VIEWS = {
   card('Modo de trabalho', 'Operação: manobrar disjuntores e seccionadoras. Edição: montar e alterar o diagrama.', sw('data-mode', mode === 'op', mode === 'op' ? 'Operação' : 'Edição')) +
   card('Tema', 'Visual escuro ou claro. Fica guardado neste navegador.', sw('data-theme', currentTheme() === 'light', currentTheme() === 'light' ? 'Claro' : 'Escuro')),
 
- ops:() =>
+ops:() =>
   card('Confirmar exclusões', 'Pede confirmação antes de excluir equipamentos, ligações e anotações.', sw('data-c="confirmDelete"', SETTINGS.confirmDelete)) +
-  card('Impedir seccionadora com corrente', 'Bloqueia abrir ou fechar seccionadora quando isso interromperia ou energizaria cargas.', sw('data-c="loadInterlock"', SETTINGS.loadInterlock)) +
-  card('Aplicar também aos disjuntores', 'Estende a regra acima aos disjuntores.', sw('data-c="interlockBreakers"' + (SETTINGS.loadInterlock ? '' : ' disabled'), SETTINGS.interlockBreakers)) +
+  card('Impedir manobra com corrente', 'Bloqueia abrir seccionadora que está conduzindo corrente (inclusive de curto-circuito) e abrir ou fechar quando isso interromperia ou energizaria cargas.', sw('data-c="loadInterlock"', SETTINGS.loadInterlock)) +
+  card('Aplicar também aos disjuntores', 'Estende a regra acima aos disjuntores. Disjuntor sempre pode interromper curto-circuito.', sw('data-c="interlockBreakers"' + (SETTINGS.loadInterlock ? '' : ' disabled'), SETTINGS.interlockBreakers)) +
+  card('Bloquear energização de trecho aterrado', 'Impede fechar uma chave que ligaria uma fonte a um aterramento (curto-circuito). Desligado: a manobra é permitida e o curto é simulado.', sw('data-c="earthInterlock"', SETTINGS.earthInterlock)) +
+  card('Alarme sonoro de curto-circuito', 'Toca um aviso curto quando um curto-circuito é detectado.', sw('data-c="shortSound"', SETTINGS.shortSound)) +
   card('Ignorar intertravamentos', 'Vale só nesta sessão. Etiquetas operativas com bloqueio continuam valendo.', sw('data-c="bypass"', SETTINGS.bypass)),
 
- view:() =>
+  view:() =>
   card('Medições', 'Mostra tensão, potência e corrente ao lado dos equipamentos.', sw('data-c="showMeasures"', SETTINGS.showMeasures)) +
   card('Setas de fluxo', 'Mostra o sentido do fluxo de potência.', sw('data-c="showArrows"', SETTINGS.showArrows)) +
   card('Grade', 'Pontos de alinhamento no fundo do diagrama.', sw('data-c="showGrid"', SETTINGS.showGrid)) +
+  card('Posicionamento automático de nomes e medições', 'Reposiciona nomes e medições para não cobrir ligações, equipamentos ou outros textos. Posições escolhidas manualmente no painel são respeitadas.', sw('data-c="autoLayout"', SETTINGS.autoLayout)) +
   card('Nomes visíveis por tipo', 'Escolha quais tipos de equipamento mostram o nome no diagrama.',
    `<div class="set-names">${Object.keys(SETTINGS.showNames).map(t => `<label class="check"><input type="checkbox" data-c="name:${t}"${SETTINGS.showNames[t] ? ' checked' : ''}> ${esc(TYPE_DEFS[t].name)}</label>`).join('')}</div>`, 'col'),
 
@@ -10718,6 +11238,8 @@ const HELP_SECTIONS = [
 const dot = c => `<span class="hdot" style="background:${esc(c)}"></span>`;
 const CHANGELOG = [
  {v:APP_INFO.version, date:'novembro de 2026', items:[
+  ['novo', 'Curto-circuito: aterramento fica vermelho só quando energizado, com alarme, corrente de falta e afundamento de tensão.'],
+  ['novo', 'Intertravamento por corrente: seccionadora não abre conduzindo corrente (inclusive de curto).'],
   ['novo', 'Barra superior com menus, dicas ao parar o mouse e atalhos de teclado.'],
   ['novo', 'Biblioteca de cenários, envio de propostas e área do administrador.'],
   ['novo', 'Padronização global publicada pelo administrador.'],
@@ -10752,9 +11274,9 @@ const HELP_PAGES = [
   <li>Seccionadora não opera com disjuntor adjacente fechado, nem em carga (Configurações › Operação).</li>
   <li>Botão direito em linha, transformador, disjuntor etc. aplica uma <b>etiqueta operativa</b>, que pode bloquear a manobra.</li>
   <li>Se um limite de linha ou transformador for violado, as cargas são atendidas por <b>prioridade</b> (1 essencial a 4 interrompível).</li>
-  <li>Cada manobra e mudança de atendimento fica no <b>Log</b> (Cenários › Log de manobras, tecla L).</li></ul>`},
-
- {id:'editing', grp:'Manual', icon:'✏', title:'Editando o diagrama', html:() =>
+<li>Cada manobra e mudança de atendimento fica no <b>Log</b> (Cenários › Log de manobras, tecla L).</li>
+  <li>Aterramento energizado = <b>curto-circuito</b>: faixa vermelha, corrente de falta em kA e tensão zerada no ponto. Para eliminá-lo, abra o <b>disjuntor</b>; seccionadora não interrompe corrente.</li></ul>`}, 
+  {id:'editing', grp:'Manual', icon:'✏', title:'Editando o diagrama', html:() =>
   `<ul><li><b>Adicionar:</b> botão direito no vazio › Adicionar equipamento.</li>
   <li><b>Ligar:</b> arraste a bolinha laranja até o destino, ou use "Ligar a". No transformador, use os terminais <b>P, S e T</b>.</li>
   <li><b>Ligação:</b> botão direito para inserir equipamento em série, criar curvas, mudar a cor ou remover. Duplo clique cria um ponto de curva.</li>
