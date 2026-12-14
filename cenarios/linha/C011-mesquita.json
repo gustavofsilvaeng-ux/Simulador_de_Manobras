@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "C011-mesquita",
-    "versao": 4,
+    "versao": 5,
     "nome": "Mesquita",
     "autor": "Gustavo Silva",
     "descricao": "",
@@ -1397,10 +1397,10 @@
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "closed": true,
+            "closed": false,
             "name": "6M4",
             "meas": [],
-            "last": 1796813716427,
+            "last": 1797245508103,
             "id": "nrx5o1m"
           },
           {
@@ -1410,10 +1410,10 @@
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "closed": true,
+            "closed": false,
             "name": "4M4",
             "meas": [],
-            "last": 1796813715165,
+            "last": 1797245506411,
             "id": "nxj4xeg"
           },
           {
@@ -3682,9 +3682,9 @@
           }
         ],
         "view": {
-          "zoom": 0.3072342446068039,
-          "panX": 362.01111099882496,
-          "panY": -204.27241396817948
+          "zoom": 0.4498216575288217,
+          "panX": 666.3032676133796,
+          "panY": -140.25974129081192
         }
       }
     ],
