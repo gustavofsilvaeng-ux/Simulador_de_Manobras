@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "C010-se-cpena",
-    "versao": 2,
+    "versao": 3,
     "nome": "SE CPENA",
     "autor": "Gustavo Silva",
     "descricao": "SE Concelheiro Pena Resumida",
@@ -382,7 +382,7 @@
             "measurePos": "auto",
             "closed": true,
             "name": "DJ-04",
-            "last": 1796129867101,
+            "last": 1797243437216,
             "id": "nn78g0x"
           },
           {
@@ -467,18 +467,19 @@
           },
           {
             "type": "breaker",
-            "x": -1770,
+            "x": -1660,
             "y": 760,
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
             "closed": false,
             "name": "DJ-05",
+            "last": 1797243533168,
             "id": "n8ac24x"
           },
           {
             "type": "disc",
-            "x": -1770,
+            "x": -1660,
             "y": 710,
             "rot": 0,
             "labelPos": "auto",
@@ -490,7 +491,7 @@
           },
           {
             "type": "disc",
-            "x": -1770,
+            "x": -1660,
             "y": 810,
             "rot": 0,
             "labelPos": "auto",
@@ -502,7 +503,7 @@
           },
           {
             "type": "junction",
-            "x": -1770,
+            "x": -1660,
             "y": 690,
             "rot": 0,
             "labelPos": "auto",
@@ -512,7 +513,7 @@
           },
           {
             "type": "junction",
-            "x": -1770,
+            "x": -1660,
             "y": 840,
             "rot": 0,
             "labelPos": "auto",
@@ -522,7 +523,7 @@
           },
           {
             "type": "disc",
-            "x": -1690,
+            "x": -1580,
             "y": 770,
             "rot": 0,
             "labelPos": "auto",
@@ -579,31 +580,8 @@
             "id": "nj3rmzd"
           },
           {
-            "type": "trafo",
-            "x": -1860,
-            "y": 520,
-            "rot": 180,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "kv": 69,
-            "kv2": 13.8,
-            "kv3": 13.8,
-            "windings": 2,
-            "trafoKind": "power",
-            "tertiarySide": "left",
-            "capacityEnabled": false,
-            "ratingMW": 100,
-            "ratingMvar": 40,
-            "ratingA": 500,
-            "emergencyMW": 120,
-            "emergencyMvar": 48,
-            "emergencyA": 600,
-            "name": "T4",
-            "id": "n9op85e"
-          },
-          {
             "type": "disc",
-            "x": -1860,
+            "x": -1810,
             "y": 600,
             "rot": 0,
             "labelPos": "auto",
@@ -615,7 +593,7 @@
           },
           {
             "type": "disc",
-            "x": -1860,
+            "x": -1810,
             "y": 430,
             "rot": 0,
             "labelPos": "auto",
@@ -627,7 +605,7 @@
           },
           {
             "type": "trafo",
-            "x": -1670,
+            "x": -1610,
             "y": 480,
             "rot": 0,
             "labelPos": "below",
@@ -657,8 +635,8 @@
             "measurePos": "left",
             "kv": 69,
             "live": true,
-            "capacityEnabled": false,
-            "ratingMW": 100,
+            "capacityEnabled": true,
+            "ratingMW": 5,
             "ratingMvar": 40,
             "ratingA": 500,
             "emergencyMW": 120,
@@ -764,7 +742,7 @@
             "measurePos": "auto",
             "closed": true,
             "name": "DJ-07",
-            "last": 1796129874004,
+            "last": 1797243565163,
             "id": "n8dacib"
           },
           {
@@ -851,8 +829,9 @@
             "labelPos": "right",
             "measurePos": "left",
             "kv": 138,
-            "mvar": 50,
-            "name": "RT2",
+            "mvar": 0,
+            "name": "R2",
+            "meas": [],
             "id": "njzfqmy"
           },
           {
@@ -864,7 +843,7 @@
             "measurePos": "auto",
             "closed": true,
             "name": "SC-33",
-            "last": 1796129870998,
+            "last": 1797243616490,
             "id": "nmme916"
           },
           {
@@ -876,7 +855,7 @@
             "measurePos": "auto",
             "closed": true,
             "name": "SC-34",
-            "last": 1796129872502,
+            "last": 1797243615530,
             "id": "nyocpjq"
           },
           {
@@ -908,6 +887,7 @@
             "measurePos": "auto",
             "closed": false,
             "name": "SC-35",
+            "last": 1797243617026,
             "id": "nx2m3ld"
           },
           {
@@ -1598,13 +1578,14 @@
           },
           {
             "type": "disc",
-            "x": -1670,
+            "x": -1610,
             "y": 420,
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "closed": false,
+            "closed": true,
             "name": "SC-64",
+            "last": 1797243544552,
             "id": "n39wd7o"
           },
           {
@@ -1626,6 +1607,7 @@
             "measurePos": "auto",
             "closed": false,
             "name": "SC-65",
+            "last": 1797243633967,
             "id": "nl4bmw9"
           },
           {
@@ -1648,6 +1630,29 @@
             "closed": false,
             "name": "SC-66",
             "id": "negoknl"
+          },
+          {
+            "type": "trafo",
+            "x": -1810,
+            "y": 520,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "kv": 69,
+            "kv2": 13.8,
+            "kv3": 13.8,
+            "windings": 2,
+            "trafoKind": "power",
+            "tertiarySide": "left",
+            "capacityEnabled": false,
+            "ratingMW": 100,
+            "ratingMvar": 40,
+            "ratingA": 500,
+            "emergencyMW": 120,
+            "emergencyMvar": 48,
+            "emergencyA": 600,
+            "name": "T4",
+            "id": "nxq57bx"
           }
         ],
         "links": [
@@ -1924,7 +1929,7 @@
             "b": "njdsox3",
             "points": [
               {
-                "x": -1690,
+                "x": -1580,
                 "y": 690
               }
             ]
@@ -1934,7 +1939,7 @@
             "b": "nzqabr3",
             "points": [
               {
-                "x": -1690,
+                "x": -1580,
                 "y": 840
               }
             ]
@@ -1962,21 +1967,9 @@
             "points": []
           },
           {
-            "a": "n9op85e",
-            "b": "niszhz7",
-            "points": [],
-            "aPort": "S"
-          },
-          {
             "a": "niszhz7",
             "b": "nqpvtxn",
             "points": []
-          },
-          {
-            "a": "n9op85e",
-            "b": "n055wsl",
-            "points": [],
-            "aPort": "P"
           },
           {
             "a": "n055wsl",
@@ -2578,13 +2571,25 @@
             "a": "negoknl",
             "b": "n6nmhkr",
             "points": []
+          },
+          {
+            "a": "nxq57bx",
+            "b": "niszhz7",
+            "points": [],
+            "aPort": "P"
+          },
+          {
+            "a": "nxq57bx",
+            "b": "n055wsl",
+            "points": [],
+            "aPort": "S"
           }
         ],
         "notes": [],
         "view": {
-          "zoom": 0.29984090191958623,
-          "panX": 1296.4546693106008,
-          "panY": 81.50447395961638
+          "zoom": 0.353389359819871,
+          "panX": 1366.4901431554656,
+          "panY": -59.594570690839475
         }
       }
     ],
