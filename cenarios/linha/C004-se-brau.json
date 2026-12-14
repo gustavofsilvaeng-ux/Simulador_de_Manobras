@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "C004-se-brau",
-    "versao": 4,
+    "versao": 5,
     "nome": "SE BRAU",
     "autor": "Gustavo Silva",
     "descricao": "SE Braúnas",
@@ -23,313 +23,322 @@
         "name": "SE BRAU",
         "nodes": [
           {
+            "type": "bus",
+            "x": 870,
+            "y": 420,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
             "kv": 230,
             "len": 1160,
             "hor": true,
+            "name": "BB",
+            "id": "n812m1h"
+          },
+          {
+            "type": "bus",
+            "x": 875,
+            "y": 670,
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "n812m1h",
-            "type": "bus",
-            "name": "BB",
-            "x": 870,
-            "y": 420
-          },
-          {
             "kv": 230,
             "len": 1150,
             "hor": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "ny9lyj1",
-            "type": "bus",
             "name": "BA",
-            "x": 875,
-            "y": 670
+            "id": "ny9lyj1"
           },
           {
+            "type": "junction",
+            "x": 1080,
+            "y": 540,
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "n6nnvzd",
-            "type": "junction",
             "name": "PC-01",
-            "x": 1080,
-            "y": 540
+            "id": "n6nnvzd"
           },
           {
+            "type": "disc",
+            "x": 1080,
+            "y": 470,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
             "closed": false,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n3jy025",
-            "type": "disc",
             "name": "2M2",
-            "x": 1080,
-            "y": 470
+            "id": "n3jy025"
           },
           {
-            "closed": true,
-            "rot": 90,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nlgwfqw",
             "type": "disc",
-            "name": "2M1",
             "x": 1080,
             "y": 610,
-            "last": 1796076983175
-          },
-          {
-            "closed": true,
-            "rot": 90,
+            "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "no6cg0k",
+            "closed": true,
+            "name": "2M1",
+            "last": 1796076983175,
+            "id": "nlgwfqw"
+          },
+          {
             "type": "breaker",
-            "name": "2M4",
             "x": 1000,
             "y": 280,
-            "last": 1796076990087
-          },
-          {
-            "closed": true,
-            "rot": 90,
+            "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nyqiu53",
+            "closed": true,
+            "name": "2M4",
+            "last": 1796076990087,
+            "id": "no6cg0k"
+          },
+          {
             "type": "disc",
-            "name": "2M3",
             "x": 1000,
             "y": 330,
-            "last": 1796076986342
-          },
-          {
-            "closed": true,
-            "rot": 90,
+            "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "n783e2b",
+            "closed": true,
+            "name": "2M3",
+            "last": 1796076986342,
+            "id": "nyqiu53"
+          },
+          {
             "type": "disc",
-            "name": "2M5",
             "x": 1000,
             "y": 230,
-            "last": 1796076985983
-          },
-          {
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "n6k7m20",
+            "closed": true,
+            "name": "2M5",
+            "last": 1796076985983,
+            "id": "n783e2b"
+          },
+          {
             "type": "junction",
-            "name": "PC-02",
             "x": 1000,
-            "y": 200
-          },
-          {
-            "closed": false,
-            "rot": 90,
+            "y": 200,
+            "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nc5bs7f",
+            "name": "PC-02",
+            "id": "n6k7m20"
+          },
+          {
             "type": "disc",
-            "name": "2M6",
             "x": 1080,
-            "y": 290
-          },
-          {
-            "closed": true,
+            "y": 290,
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nsugfk1",
-            "type": "earth",
-            "name": "SC-06T",
-            "x": 900,
-            "y": 220
-          },
-          {
             "closed": false,
+            "name": "2M6",
+            "id": "nc5bs7f"
+          },
+          {
+            "type": "earth",
+            "x": 900,
+            "y": 220,
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nbmdu4z",
+            "name": "SC-06T",
+            "id": "nsugfk1"
+          },
+          {
             "type": "disc",
-            "name": "2M5T",
             "x": 950,
-            "y": 200
-          },
-          {
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nwqt1oh",
-            "type": "junction",
-            "name": "PC-03",
-            "x": 800,
-            "y": 540
-          },
-          {
-            "closed": true,
+            "y": 200,
             "rot": 90,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nggmy7l",
+            "closed": false,
+            "name": "2M5T",
+            "id": "nbmdu4z"
+          },
+          {
+            "type": "junction",
+            "x": 800,
+            "y": 540,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-03",
+            "id": "nwqt1oh"
+          },
+          {
             "type": "disc",
-            "name": "4M2",
             "x": 800,
             "y": 470,
-            "last": 1796076984007
-          },
-          {
-            "closed": false,
-            "rot": 90,
+            "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "npvz72o",
-            "type": "disc",
-            "name": "4M1",
-            "x": 800,
-            "y": 610
-          },
-          {
             "closed": true,
-            "rot": 90,
+            "name": "4M2",
+            "last": 1796076984007,
+            "id": "nggmy7l"
+          },
+          {
+            "type": "disc",
+            "x": 800,
+            "y": 610,
+            "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "n78gv9c",
+            "closed": false,
+            "name": "4M1",
+            "id": "npvz72o"
+          },
+          {
             "type": "breaker",
-            "name": "4M4",
             "x": 720,
             "y": 280,
-            "last": 1796076990967
-          },
-          {
-            "closed": true,
-            "rot": 90,
+            "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nra4jv5",
+            "closed": true,
+            "name": "4M4",
+            "last": 1796076990967,
+            "id": "n78gv9c"
+          },
+          {
             "type": "disc",
-            "name": "4M3",
             "x": 720,
             "y": 330,
-            "last": 1796076984591
-          },
-          {
-            "closed": true,
-            "rot": 90,
+            "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "ny0mxaf",
+            "closed": true,
+            "name": "4M3",
+            "last": 1796076984591,
+            "id": "nra4jv5"
+          },
+          {
             "type": "disc",
-            "name": "4M5",
             "x": 720,
             "y": 230,
-            "last": 1796076985023
-          },
-          {
             "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "n0e7ykq",
-            "type": "junction",
-            "name": "PC-04",
-            "x": 720,
-            "y": 200
+            "closed": true,
+            "name": "4M5",
+            "last": 1796076985023,
+            "id": "ny0mxaf"
           },
           {
+            "type": "junction",
+            "x": 720,
+            "y": 200,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "PC-04",
+            "id": "n0e7ykq"
+          },
+          {
+            "type": "disc",
+            "x": 800,
+            "y": 290,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
             "closed": false,
+            "name": "4M6",
+            "id": "n1r3ud2"
+          },
+          {
+            "type": "earth",
+            "x": 620,
+            "y": 220,
+            "rot": 0,
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "name": "SC-12T",
+            "id": "nz7ilmf"
+          },
+          {
+            "type": "disc",
+            "x": 670,
+            "y": 200,
             "rot": 90,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "n1r3ud2",
-            "type": "disc",
-            "name": "4M6",
-            "x": 800,
-            "y": 290
-          },
-          {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "nz7ilmf",
-            "type": "earth",
-            "name": "SC-12T",
-            "x": 620,
-            "y": 220
-          },
-          {
             "closed": false,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n9qkm5n",
-            "type": "disc",
             "name": "4M5T",
-            "x": 670,
-            "y": 200
+            "id": "n9qkm5n"
           },
           {
-            "closed": true,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "id": "n9ro0kx",
             "type": "breaker",
-            "name": "5M4",
             "x": 590,
             "y": 540,
-            "last": 1796076989318
-          },
-          {
-            "closed": true,
-            "rot": 90,
+            "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "niw0d1w",
+            "closed": true,
+            "name": "5M4",
+            "last": 1796076989318,
+            "id": "n9ro0kx"
+          },
+          {
             "type": "disc",
-            "name": "5M1",
             "x": 590,
             "y": 480,
-            "last": 1796076988111
-          },
-          {
-            "closed": true,
-            "rot": 90,
+            "rot": 0,
             "labelPos": "auto",
             "measurePos": "auto",
-            "id": "nkkihiu",
+            "closed": true,
+            "name": "5M1",
+            "last": 1796076988111,
+            "id": "niw0d1w"
+          },
+          {
             "type": "disc",
-            "name": "5M2",
             "x": 590,
             "y": 600,
-            "last": 1796076989054
-          },
-          {
-            "kv": 230,
             "rot": 0,
-            "labelPos": "above",
-            "measurePos": "right",
-            "id": "nuv8t2t",
-            "type": "source",
-            "name": "UHPORT",
-            "x": 720,
-            "y": 60
+            "labelPos": "auto",
+            "measurePos": "auto",
+            "closed": true,
+            "name": "5M2",
+            "last": 1796076989054,
+            "id": "nkkihiu"
           },
           {
-            "mw": 10,
-            "fp": 0.92,
+            "type": "line",
+            "x": 720,
+            "y": 60,
             "rot": 180,
             "labelPos": "above",
             "measurePos": "right",
-            "id": "ntglqiy",
+            "kv": 230,
+            "live": true,
+            "capacityEnabled": false,
+            "ratingMW": 100,
+            "ratingMvar": 40,
+            "ratingA": 500,
+            "emergencyMW": 120,
+            "emergencyMvar": 48,
+            "emergencyA": 600,
+            "name": "UHPORT",
+            "id": "nuv8t2t"
+          },
+          {
             "type": "load",
-            "name": "ITAB2",
             "x": 1000,
-            "y": 50
+            "y": 50,
+            "rot": 180,
+            "labelPos": "above",
+            "measurePos": "right",
+            "mw": 10,
+            "fp": 0.92,
+            "priority": 3,
+            "minimumServicePercent": 0,
+            "shedEnabled": true,
+            "name": "ITAB2",
+            "id": "ntglqiy"
           }
         ],
         "links": [
@@ -514,11 +523,6 @@
             "points": []
           }
         ],
-        "view": {
-          "zoom": 0.8972136906990219,
-          "panX": 237.17620151611868,
-          "panY": 134.52598613697387
-        },
         "notes": [
           {
             "id": "nl5etal",
@@ -546,7 +550,12 @@
             "bold": false,
             "align": "left"
           }
-        ]
+        ],
+        "view": {
+          "zoom": 0.634642283669375,
+          "panX": 446.76972727391353,
+          "panY": 220.00622538376246
+        }
       }
     ],
     "cur": 0
