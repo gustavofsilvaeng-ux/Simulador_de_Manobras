@@ -9402,8 +9402,7 @@ function openScenarioLibrary(){
     `<label class="lib-sort">Ordenar <select class="inp" id="libSort">` +
      Object.keys(LIB_SORTS).map(k => `<option value="${k}">${LIB_SORTS[k]}</option>`).join('') + `</select></label>` +
     `<span id="libAdmBtns"></span>` +
-    `<button class="btn" data-l="refresh" id="libRef">↻ Atualizar lista</button>` +
-    `<button class="btn" data-l="close">Fechar</button></div></div>`;
+    `<button class="btn" data-l="refresh" id="libRef">↻ Atualizar lista</button></div></div>`;
   document.body.appendChild(m);
 
   m.addEventListener('mousedown', e => {
