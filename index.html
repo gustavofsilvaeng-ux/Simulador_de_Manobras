@@ -5994,7 +5994,7 @@ function pasteSelection(){
  const off = VISUAL.copyOffset * _pasteN;
 
  push();
- const map = new Map(), madeNodes = [], madeNotes = [];
+ const map = new Map(), madeNodes = [], madeNotes = [], madePts = [];
 
  copiedNodes.forEach(src => {
   const n = clone(src);
@@ -6014,6 +6014,10 @@ function pasteSelection(){
   l.a = a; l.b = b;
   l.points = (src.points || []).map(p => ({x:p.x + off, y:p.y + off}));
   S.links.push(l);
+
+  /* pontos de curva da nova ligação entram na seleção */
+  const li = S.links.length - 1;
+  l.points.forEach((p, k) => madePts.push({link:li, index:k, point:p}));
  });
 
  S.notes = S.notes || [];
@@ -6024,10 +6028,13 @@ function pasteSelection(){
   madeNotes.push(n.id);
  });
 
- setSelection(madeNodes);
+ setSelection(madeNodes);       /* limpa selPts; por isso os pontos são definidos depois */
  noteMulti = madeNotes;
+ selPts = madePts;
  draw();
- toast(`${madeNodes.length} equipamento(s) e ${madeNotes.length} anotação(ões) colados`);
+
+ const extra = madePts.length ? ` e ${madePts.length} ponto(s) de curva` : '';
+ toast(`${madeNodes.length} equipamento(s)${extra} e ${madeNotes.length} anotação(ões) colados`);
 }
 
 /* F4.6 · Excluir a seleção */
