@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "C003-lt-500-kv-circuito-duplo",
-    "versao": 7,
+    "versao": 8,
     "nome": "LT 500 kV Circuito Duplo",
     "autor": "Gustavo Silva",
     "descricao": "Isolar e Aterra LT",
@@ -2246,8 +2246,8 @@
         ],
         "view": {
           "zoom": 0.4562082258383995,
-          "panX": 654.5796839545117,
-          "panY": 202.2731222050426
+          "panX": 986.5796839545117,
+          "panY": 410.27312220504257
         }
       }
     ],
