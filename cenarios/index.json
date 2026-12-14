@@ -1,8 +1,8 @@
 {
   "versao": 1,
   "atualizado": "2026-12-14",
-  "total": 11,
-  "publicos": 11,
+  "total": 10,
+  "publicos": 10,
   "cenarios": [
     {
       "id": "C001-atr5-e-atr6-se-governador-valadares-2",
@@ -132,24 +132,6 @@
       "tensao": 500,
       "equipamentos": 184,
       "versao": 3,
-      "treinamento": false,
-      "rascunho": false
-    },
-    {
-      "id": "C008-se-itab2",
-      "arquivo": "linha/C008-se-itab2.json",
-      "nome": "SE ITAB2",
-      "categoria": "Barramento",
-      "descricao": "SE Itabira 2 Resumida",
-      "autor": "Gustavo Silva",
-      "tags": [
-        "Transformadores",
-        "Alta Compartilhada"
-      ],
-      "dificuldade": 2,
-      "tensao": 230,
-      "equipamentos": 190,
-      "versao": 4,
       "treinamento": false,
       "rascunho": false
     },
