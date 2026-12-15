@@ -1477,6 +1477,10 @@ const VOLT_PALETTE = ['#8e24aa','#00838f','#6d4c41','#ad1457','#558b2f','#283593
 /* lista viva: sempre alterada no mesmo array */
 const VOLT_LEVELS = VOLT_STD.map(([kv,color]) => ({kv,color}));
 
+/* Tensão máxima de operação por classe (kV). Faixa = máximo − 0,02 pu da nominal. */
+const OP_VOLT = {13.8:14.2, 34.5:36.2, 69:72.5, 138:145, 230:242, 345:362, 500:550};
+const OP_DROP_PU = 0.02;
+
 /* B3.2 · Consultas */
 const voltKvs = () => VOLT_LEVELS.map(l => l.kv);
 
@@ -2491,10 +2495,50 @@ function spread(g, starts, canPass){
  return {V, parent, tv};
 }
 
-/* C2.2 · Energização real: parte das unidade geradoras/linhas EM SERVIÇO e respeita chaves */
+/* tensão de operação de um valor nominal (nível mais próximo).
+   Cada nível, em cada subestação, recebe um valor fixo dentro da faixa
+   [máximo − 0,02 pu, máximo]; equipamentos do mesmo nível mostram o mesmo valor. */
+function opVoltage(v, salt = ''){
+ v = Number(v) || 0;
+ if(!(v > 0)) return 0;
+ const lvl = nearestLevel(v);
+ if(!lvl) return v;
+
+ const hi = OP_VOLT[lvl.kv] ?? lvl.kv * 1.05;
+ const lo = hi - OP_DROP_PU * lvl.kv;
+ const frac = (varNoise(String(salt), 'op' + lvl.kv, 0) + 1) / 2;      /* 0..1, determinístico */
+ const opLevel = Math.round((lo + (hi - lo) * frac) * 10) / 10;
+ return v * opLevel / lvl.kv;
+}
+
+/* aterramento ligado direto a reator ou capacitor = neutro do equipamento (não é falta) */
+const NEUTRAL_HOSTS = new Set(['reactor', 'capacitor']);
+
+function neutralEarths(g){
+ const out = new Set();
+ g.sub.nodes.forEach(n => {
+  if(n.type !== 'earth') return;
+  const nb = g.adj.get(n.id) || [];
+  if(nb.length && nb.every(e => NEUTRAL_HOSTS.has(g.nodes.get(e.to)?.type))) out.add(n.id);
+ });
+ return out;
+}
+
+/* C2.2 · Energização real: parte das unidades geradoras/linhas EM SERVIÇO e respeita chaves.
+   Os valores de tensão saem em kV de operação (não nominais). */
 function energize(g){
  const r = spread(g, g.sub.nodes.filter(isLive), conducts);
- return {en:new Set(Object.keys(r.V)), V:r.V, parent:r.parent, tv:r.tv};
+ const salt = g.sub.id || '', V = {}, tv = {};
+
+ /* neutros de reator/capacitor ficam fora da energização */
+ neutralEarths(g).forEach(id => { delete r.V[id]; delete r.parent[id]; });
+
+ for(const id in r.V) V[id] = opVoltage(r.V[id], salt);
+ for(const id in r.tv){
+  tv[id] = {};
+  for(const t in r.tv[id]) tv[id][t] = opVoltage(r.tv[id][t], salt);
+ }
+ return {en:new Set(Object.keys(r.V)), V, parent:r.parent, tv};
 }
 
 /* C2.3 · Níveis visuais: parte de todas as unidade geradoras/linhas (mesmo fora de serviço)
@@ -3207,6 +3251,9 @@ function tagBlocks(node, cmd){
 }
 
 /* C6.3 · Manobra com corrente: simula antes e depois, com o mesmo critério da energização */
+/* C6.3 · Manobra com corrente: simula antes e depois (mesmo critério da energização).
+   Devolve {open, names, mw} quando a própria chave cortaria ou colocaria corrente; senão, null.
+   Quem decide o que fazer é operate(), que pede confirmação ao operador. */
 function loadInterlock(node){
  if(!SETTINGS.loadInterlock) return null;
  if(node.type === 'breaker' ? !SETTINGS.interlockBreakers : node.type !== 'disc') return null;
@@ -3219,18 +3266,18 @@ function loadInterlock(node){
  finally{ node.closed = was; }
 
  const list = consumers(S);
- const names = a => a.slice(0, 3).map(n => n.name).join(', ') + (a.length > 3 ? '' : '');
+ const hit = was ? list.filter(n => before.has(n.id) && !after.has(n.id))
+                 : list.filter(n => !before.has(n.id) && after.has(n.id));
+ if(!hit.length) return null;
 
- if(was){
-  const lost = list.filter(n => before.has(n.id) && !after.has(n.id));
-  return lost.length
-   ? `Não é permitido abrir ${node.name} com corrente: interromperia o fornecimento de ${names(lost)} e não há outro caminho. Abra antes o disjuntor ou crie um caminho alternativo.`
-   : null;
- }
- const gained = list.filter(n => !before.has(n.id) && after.has(n.id));
- return gained.length
-  ? `Não é permitido fechar ${node.name} com passagem de corrente: energizaria ${names(gained)}. Feche com o trecho sem carga (disjuntor aberto) ou em anel, com o outro caminho já energizado.`
-  : null;
+ /* potência das cargas afetadas (atendida ao abrir, solicitada ao fechar) */
+ const loads = M.capacity?.loads || {};
+ const mw = hit.reduce((s, n) => {
+  const l = loads[n.id];
+  return s + (l ? (was ? l.servedMW : l.requestedMW) : 0);
+ }, 0);
+
+ return {open:was, names:hit.map(n => n.name || TYPE_DEFS[n.type].name), mw};
 }
 
 /* fechar uma chave que energizaria um aterramento = provocar curto-circuito */
@@ -3268,11 +3315,18 @@ function checkToggle(node){
 
  const eb = earthInterlock(node);
  if(eb) return eb;
- return loadInterlock(node);
-
+ return null;                       /* a manobra com corrente é tratada em operate() */
 }
 
 /* C6.5 · Operar (abrir/fechar) */
+function applySwitch(node){
+ push();
+ node.closed = !node.closed;
+ node.last = Date.now();
+ addLog(`${node.name} ${node.closed ? 'FECHADO' : 'ABERTO'}`, 'ok');
+ draw();
+}
+
 function operate(node){
  if(!node || !isSwitchable(node)) return;
 
@@ -3283,11 +3337,46 @@ function operate(node){
   return;
  }
 
- push();
- node.closed = !node.closed;
- node.last = Date.now();
- addLog(`${node.name} ${node.closed ? 'FECHADO' : 'ABERTO'}`, 'ok');
- draw();
+ /* "ignorar intertravamentos" também dispensa a confirmação */
+ const info = SETTINGS.bypass ? null : loadInterlock(node);
+ if(info){ confirmManeuver(node, info); return; }
+
+ applySwitch(node);
+}
+
+/* janela de confirmação: explica a situação e deixa o operador decidir */
+function confirmManeuver(node, info){
+ const verb = info.open ? 'abrir' : 'fechar';
+ const name = esc(node.name || TYPE_DEFS[node.type].name);
+ const shown = info.names.slice(0, 8).map(esc).join(', ') +
+  (info.names.length > 8 ? ` e mais ${info.names.length - 8}` : '');
+ const mw = info.mw > 0.05 ? ` (cerca de <b>${f1(info.mw)} MW</b>)` : '';
+
+ const why = info.open
+  ? `Ao abrir <b>${name}</b>, a corrente que passa por ela será <b>interrompida pela própria chave</b>. ` +
+    `Não existe outro caminho de alimentação, então ficarão <b>sem tensão</b>: ${shown}${mw}.`
+  : `Ao fechar <b>${name}</b>, a chave <b>estabelecerá corrente por si mesma</b> e irá ` +
+    `<b>energizar</b>: ${shown}${mw}.`;
+
+ const tip = info.open
+  ? 'O correto é abrir antes o disjuntor ou criar um caminho alternativo.'
+  : 'O correto é fechar com o trecho sem carga (disjuntor aberto) ou em anel, com o outro caminho já energizado.';
+
+ formDialog('⚠ Manobra com corrente',
+  `<div class="callout warn">${why}</div>` +
+  `<p class="adm-hint">Em campo, seccionadora não é projetada para ${info.open ? 'interromper' : 'estabelecer'} corrente. ${tip}</p>` +
+  `<p><b>Deseja ${verb} ${name} mesmo assim?</b></p>`,
+  info.open ? 'Abrir mesmo assim' : 'Fechar mesmo assim',
+  () => {
+   addLog(`${node.name}: manobra com corrente confirmada pelo operador (${info.names.slice(0, 3).join(', ')}).`, 'warn');
+   applySwitch(node);
+  });
+
+ const m = $('formDialog');
+ const ok = m.querySelector('[data-d="ok"]'), cancel = m.querySelector('.modal-foot [data-d="x"]');
+ ok.classList.replace('primary', 'solid-danger');
+ cancel.focus();                                                   /* padrão seguro: Cancelar */
+ cancel.addEventListener('keydown', e => { if(e.key === 'Enter') e.stopPropagation(); });
 }
 
 
@@ -10896,9 +10985,8 @@ const SET_VIEWS = {
 
 ops:() =>
   card('Confirmar exclusões', 'Pede confirmação antes de excluir equipamentos, ligações e anotações.', sw('data-c="confirmDelete"', SETTINGS.confirmDelete)) +
-  card('Impedir manobra com corrente', 'Bloqueia abrir seccionadora que está conduzindo corrente (inclusive de curto-circuito) e abrir ou fechar quando isso interromperia ou energizaria cargas.', sw('data-c="loadInterlock"', SETTINGS.loadInterlock)) +
-  card('Aplicar também aos disjuntores', 'Estende a regra acima aos disjuntores. Disjuntor sempre pode interromper curto-circuito.', sw('data-c="interlockBreakers"' + (SETTINGS.loadInterlock ? '' : ' disabled'), SETTINGS.interlockBreakers)) +
-  card('Bloquear energização de trecho aterrado', 'Impede fechar uma chave que ligaria uma fonte a um aterramento (curto-circuito). Desligado: a manobra é permitida e o curto é simulado.', sw('data-c="earthInterlock"', SETTINGS.earthInterlock)) +
+  card('Confirmar manobra com corrente', 'Quando abrir ou fechar uma seccionadora cortaria ou colocaria corrente (desenergizando ou energizando cargas), abre uma janela explicando a situação e pedindo confirmação.', sw('data-c="loadInterlock"', SETTINGS.loadInterlock)) +
+  card('Aplicar também aos disjuntores', 'Estende a confirmação acima aos disjuntores. Disjuntor sempre pode interromper curto-circuito.', sw('data-c="interlockBreakers"' + (SETTINGS.loadInterlock ? '' : ' disabled'), SETTINGS.interlockBreakers)) +  card('Bloquear energização de trecho aterrado', 'Impede fechar uma chave que ligaria uma fonte a um aterramento (curto-circuito). Desligado: a manobra é permitida e o curto é simulado.', sw('data-c="earthInterlock"', SETTINGS.earthInterlock)) +
   card('Alarme sonoro de curto-circuito', 'Toca um aviso curto quando um curto-circuito é detectado.', sw('data-c="shortSound"', SETTINGS.shortSound)) +
   card('Ignorar intertravamentos', 'Vale só nesta sessão. Etiquetas operativas com bloqueio continuam valendo.', sw('data-c="bypass"', SETTINGS.bypass)),
 
