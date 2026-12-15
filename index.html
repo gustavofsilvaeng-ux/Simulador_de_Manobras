@@ -559,9 +559,9 @@ g[data-id]:hover .port{ opacity:1; }
  border:1px solid var(--line); border-radius:var(--radius);
  box-shadow:var(--shadow);
  z-index:var(--z-ctx);
- #ctx button:disabled{ opacity:.45; cursor:default; }
-#ctx button:disabled:hover{ background:none; }
 }
+#ctx button:disabled{ opacity:.45; cursor:default; }
+#ctx button:disabled:hover{ background:none; }
 #ctx .ch{ padding:6px 10px; color:var(--zero); font-size:11px; border-bottom:1px solid var(--line); }
 #ctx .sep{ height:1px; margin:4px 0; background:var(--line); }
 #ctx button{
@@ -862,17 +862,17 @@ body[data-mode="edit"] #modeBtn .dot{ background:#ff9800; }
 #ugPanel{
  position:fixed; display:none; flex-direction:column;
  width:420px; max-width:calc(100vw - 16px);
- height:min(640px, calc(100vh - 20px));
+ height:auto; max-height:calc(100vh - 20px);
  background:var(--panel); color:var(--txt);
  border:1px solid var(--line); border-radius:var(--radius);
  box-shadow:var(--shadow);
  font-size:14px;
  z-index:var(--z-edit);
 }
-.ug-scroll{ flex:1; min-height:300px; overflow-y:auto; padding:12px; }
+.ug-scroll{ flex:0 1 auto; min-height:0; overflow-y:auto; padding:12px; }
 .ug-act{ display:flex; gap:8px; margin:4px 0 0; }
 .ug-top{ flex-shrink:0; padding:10px 12px 0; }
-.ug-scroll{ flex:1; min-height:0; overflow-y:auto; padding:12px; }
+
 
 .ug-statebar{
  display:flex; align-items:center; gap:8px;
@@ -930,6 +930,13 @@ body[data-mode="edit"] #modeBtn .dot{ background:#ff9800; }
 .ug-bar.crit i{ background:var(--danger); }
 .ug-use{ margin:5px 0 10px; color:var(--zero); font-size:12px; }
 
+.ug-lims{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+.ug-lim{ padding:6px 10px; background:var(--bg); border:1px solid var(--line); border-radius:8px; }
+.ug-limh{ display:flex; justify-content:space-between; gap:8px; font-size:11px; }
+.ug-limh span{ color:var(--zero); font-weight:600; }
+.ug-limh b{ font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ug-lim .ug-bar{ height:8px; margin-top:5px; }
+
 .ug-chh{ display:flex; justify-content:space-between; margin:6px 0 5px; font-size:12px; }
 .ug-spark{ display:block; width:100%; height:70px; background:var(--bg); border:1px solid var(--line); border-radius:6px; }
 .ug-chf{ margin:4px 0 12px; color:var(--zero); font-size:11px; }
@@ -950,16 +957,12 @@ body[data-mode="edit"] #modeBtn .dot{ background:#ff9800; }
 .ug-act .btn{ flex:1; padding:9px 8px; }
 
 @media (max-width:600px){
-#ugPanel{
- position:fixed; display:none; flex-direction:column;
- width:420px; max-width:calc(100vw - 16px);
- max-height:calc(100vh - 20px);          /* antes: height:min(640px, calc(100vh - 20px)) */
- background:var(--panel); color:var(--txt);
- border:1px solid var(--line); border-radius:var(--radius);
- box-shadow:var(--shadow);
- font-size:14px;
- z-index:var(--z-edit);
-}}
+ #ugPanel{
+  left:0; right:0; bottom:0; top:auto;
+  width:auto; max-width:none; height:auto; max-height:80vh;
+  border-radius:12px 12px 0 0;
+ }
+}
 
 /* A5.10 · Painéis flutuantes: camada SVG e anotações (mesmo visual do #edit) */
 #layerPanel, #notePanel{
@@ -1948,6 +1951,7 @@ function afterHistory(){
  clearSelection();
  closeEdit();
  draw();
+ if(typeof layerSync === 'function') layerSync();     /* ← novo */
 }
 
 function undo(){
@@ -1983,7 +1987,6 @@ function syncProject(){
 
 function setProject(project){
    if(tplEdit && !tplBusy){ toast(tplGuard()); return false; }
-   if(tplEdit){ toast('Conclua ou cancele a edição do modelo antes.'); return; }
  if(project && Array.isArray(project.subs) && project.subs.length){
   P = {
    subs:project.subs.map(fixSub),
@@ -2003,7 +2006,6 @@ function setProject(project){
 
 function save(){
    if(tplEdit && !tplBusy){ toast(tplGuard()); return false; }
-   if(tplEdit){ toast('Conclua ou cancele a edição do modelo antes.'); return; }
  syncProject();
  if(store.set(KEYS.project, P)){ markClean(); toast(MSG.saved); }
  else toast('Não foi possível salvar (armazenamento cheio). Use Arquivo › Exportar projeto.');
@@ -2629,6 +2631,9 @@ const supplyCap = n =>
  n.type === 'source' ? (n.limitEnabled ? Math.max(0, num(n.availableMW)) : BIG)
  : n.type === 'line' ? throughCap(n) : 0;
 
+/* potência máxima de uma unidade em Controle Manual: set point, limitado pela disponibilidade */
+const fixedCap = n => Math.max(0, -demandOf(n).p);
+
 /* C4.3 · Eliminação de Gauss com dois lados direitos (P e Q de uma vez) */
 function gaussSolve2(A, b1, b2){
  const n = A.length;
@@ -2833,6 +2838,8 @@ function limitsViolated(ctx, flows){
  return ctx.ids.some(id => {
   const n = ctx.g.nodes.get(id), i = inn[id] || 0, o = out[id] || 0, cap = throughCap(n);
   if(cap < BIG && Math.max(i, o) > cap + 1e-3) return true;
+  /* unidade em Controle Manual que assumiu a referência: não pode passar do set point */
+  if(ctx.promoted.has(id) && (o - i) > fixedCap(n) + 1e-3) return true;
   return n.type === 'source' && n.limitEnabled && (o - i) > num(n.availableMW) + 1e-3;
  });
 }
@@ -2876,8 +2883,8 @@ function allocate(ctx, sinks){
  ctx.ids.forEach(id => {
   const node = ctx.g.nodes.get(id);
   if(throughCap(node) < BIG) resNode[id] = throughCap(node);
-  if(ctx.slack(id)) resSup[id] = supplyCap(node);
-  else if(isFixedUG(node)) resSup[id] = Math.max(0, -demandOf(node).p);
+  if(ctx.slack(id)) resSup[id] = ctx.promoted.has(id) ? fixedCap(node) : supplyCap(node);
+  else if(isFixedUG(node)) resSup[id] = fixedCap(node);
  });
 
  const run = caps => dinicRun(ctx, caps, resNode, resSup);
@@ -6274,7 +6281,9 @@ const ct = n.type === 'source' && isLive(n)
 }
 
 /* transformador: uma linha por terminal; T aparece aqui mesmo sem texto no diagrama */
+/* transformador: uma linha por terminal; T aparece aqui mesmo sem texto no diagrama */
 function tipTrafo(n){
+ /* transformador de aterramento: um único terminal, com dados de falta à terra */
  if(isGrounding(n)){
   const v = nodeVals(n), fault = n.groundFaultActive === true && M.short && M.en.has(n.id);
   let h = tipRow('Energizado:', v.en ? 'SIM' : 'NÃO', v.en ? 'good' : '');
@@ -6287,29 +6296,22 @@ function tipTrafo(n){
   return h;
  }
 
+ /* transformador de potência: uma seção por terminal (P, S e, se houver, T) */
  const any = terminalsOf(n).some(t => termVals(n, t).en);
  let h = tipRow('Energizado:', any ? 'SIM' : 'NÃO', any ? 'good' : '');
+
  terminalsOf(n).forEach(t => {
   const v = termVals(n, t), linked = M.term[n.id]?.[t]?.linkIndex >= 0;
   const dir = v.dir > 0 ? ' · entra' : v.dir < 0 ? ' · sai' : '';
   h += tipSection(`Terminal ${t}${linked ? '' : ' (livre)'}`,
    tipRow('Tensão:', `${f1(v.kv)} kV`) +
-   (v.en && linked ? tipRow('Potência:', `${f1(v.mw)} MW · ${f1(v.mvar)} Mvar`) +
-                     tipRow('Corrente:', `${f0(v.i)} A${dir}`) : ''));
- });
- return h;
-
- const dirTxt = d => d > 0 ? ' (entra)' : d < 0 ? ' (sai)' : '';
- terminalsOf(n).forEach(t => {
-  const v = termVals(n, t), linked = M.term[n.id]?.[t]?.linkIndex >= 0;
-  h += tipSection(`Terminal ${t}${linked ? '' : ' (livre)'}`,
-   tipRow('Tensão:', `${f1(v.kv)} kV`) +
    (v.en && linked
-    ? tipRow('Ativa:', `${f1(v.mw)} MW${dirTxt(v.dirP)}`) +
-      tipRow('Reativa:', `${f1(v.mvar)} Mvar${dirTxt(v.dirQ)}`) +
-      tipRow('Corrente:', `${f0(v.i)} A`)
+    ? tipRow('Potência:', `${f1(v.mw)} MW · ${f1(v.mvar)} Mvar`) +
+      tipRow('Corrente:', `${f0(v.i)} A${dir}`)
     : ''));
  });
+
+ return h;
 }
 
 function tipSwitch(n){
@@ -6626,16 +6628,7 @@ function edRender(){
 /* G1.5 · Abrir, fechar e posicionar */
 const narrowScreen = () => innerWidth <= 600;
 
-function edPlace(cx, cy){
- const p = $('edit');
- if(narrowScreen()){ p.style.left = p.style.top = ''; return; }
- const w = p.offsetWidth, h = p.offsetHeight, m = 10;
- let x = cx + 20, y = cy - 20;
- if(x + w > innerWidth - m) x = cx - w - 20;
- if(y + h > innerHeight - m) y = innerHeight - h - m;
- p.style.left = Math.max(m, x) + 'px';
- p.style.top = Math.max(m, y) + 'px';
-}
+function edPlace(cx, cy){ placePanel($('edit'), cx, cy); }
 
 let edOpen = new Set();             /* seções abertas nesta abertura do painel */
 
@@ -6659,19 +6652,7 @@ function closeEdit(){
 }
 
 /* arrastar pelo cabeçalho */
-$('edit').addEventListener('mousedown', e => {
- const head = e.target.closest('.ed-head');
- if(!head || e.target.closest('button') || narrowScreen()) return;
- const p = $('edit'), r = p.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
- const move = ev => {
-  p.style.left = clamp(ev.clientX - ox, 0, innerWidth - 60) + 'px';
-  p.style.top = clamp(ev.clientY - oy, 0, innerHeight - 40) + 'px';
- };
- const up = () => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); };
- window.addEventListener('mousemove', move);
- window.addEventListener('mouseup', up);
- e.preventDefault();
-});
+dragByHead($('edit'));
 
 /* lembra quais seções estão abertas */
 $('edit').addEventListener('toggle', e => {
@@ -6734,6 +6715,7 @@ function edApply(n, el){
 
  if(k === 'setMW') delete n.tgtMW;              /* edição direta cancela rampa pendente */
  if(k === 'syncMvar') delete n.tgtSyncMvar;
+ if(k === 'ctrl' && v === 'fixed') n.setMW = Math.min(round(Math.max(0, M.P[n.id] || 0), 1), n.limitEnabled ? num(n.availableMW) : Infinity);
 
  if(k === 'trafoKind') n.windings = v === 'grounding' ? 1 : (Number(n.windings) === 3 ? 3 : 2);
  if(k === 'windings' && v === 3 && !n.kv3) n.kv3 = n.kv2;
@@ -7086,10 +7068,11 @@ function bayEndNode(type, kv, p, rot){
 
 /* G3.4 · Um bay: barra → SC → DJ → SC → equipamento final (fechado) */
 function buildBay(bus, at, dir, endType, next){
+ const cfg = tplSettings(), step = cfg.bayStep;
  const hor = bus.hor !== false, no = next(), pre = no + kvLetter(bus.kv);
  const p0 = hor ? {x:at, y:bus.y} : {x:bus.x, y:at}, rot = rotFor(dir);
- const pos = k => ({x:p0.x + dir.dx * BAY_STEP * k, y:p0.y + dir.dy * BAY_STEP * k});
- const mk = (type, k, props) => { const p = pos(k); return bayAdd(type, p.x, p.y, rot, Object.assign({closed:true}, props)); };
+ const pos = k => ({x:p0.x + dir.dx * step * k, y:p0.y + dir.dy * step * k});
+ const mk = (type, k, props) => { const p = pos(k); return bayAdd(type, p.x, p.y, rot, Object.assign({closed:cfg.closed}, props)); };
 
  const chain = [bus, mk('disc', 1, {name:pre + '1'}), mk('breaker', 2, {name:pre + '4'}), mk('disc', 3, {name:pre + '2'})];
  const last = chain[3];
@@ -7355,30 +7338,6 @@ function optagReset(){
  redraw();
 }
 
-/* comandos da unidade geradora (serviço, modo síncrono, sentido do reativo) */
-function sourceItems(n){
- const on = isLive(n), log = m => { if(mode === 'op') addLog(`${n.name} ${m}`, 'ok'); };
- const items = [[on ? '⏻ Colocar fora de serviço' : '⏻ Colocar em serviço', () => {
-  push(); n.live = !on; n.last = Date.now(); log(n.live ? 'EM SERVIÇO' : 'FORA DE SERVIÇO'); draw();
- }]];
-
- if(!n.sync){
- const fx = n.ctrl === 'fixed';
- items.push([fx ? '⚖ Controle: voltar para Referência' : '⚖ Controle: despacho fixo', () => {
-  push(); n.ctrl = fx ? 'slack' : 'fixed'; n.last = Date.now();
-  log(fx ? 'em controle de REFERÊNCIA' : `em DESPACHO FIXO (${f1(num(n.setMW))} MW)`); draw();
- }]);
- if(fx){
-  const step = d => () => {
-   push(); n.setMW = Math.max(0, num(n.setMW) + d); n.last = Date.now();
-   log(`despacho ajustado para ${f1(n.setMW)} MW`); draw();
-  };
-  items.push(['＋ Aumentar 10 MW', step(10)], ['－ Reduzir 10 MW', step(-10)]);
- }
-}
- return items;
-}
-
 /* G5.3c · Modo Operação: menu do botão direito sobre um equipamento */
 function menuOperation(n, cx, cy){
  const sw = isSwitchable(n), tg = !!TYPE_DEFS[n.type].taggable, has = !!n.operationTag;
@@ -7496,7 +7455,7 @@ function noteRender(){
   `<div class="ed-body"><div class="ed-grid">` +
   fld(box ? 'Título (até 120 caracteres)' : 'Texto',
       `<textarea class="inp" data-nk="text" rows="${box ? 2 : 4}" maxlength="${box ? 120 : 500}">${esc(n.text)}</textarea>`, true) +
-  fld('Tamanho da unidade geradora', num('size', 6, 96, 1)) +
+  fld('Tamanho do texto', num('size', 6, 96, 1)) +
   fld('Cor', `<input class="inp" type="color" data-nk="color" value="${safeColor(n.color) || '#888888'}">`) +
   `<div class="ed-f wide"><label class="check"><input type="checkbox" data-nk="bold"${n.bold ? ' checked' : ''}> Negrito</label></div>` +
   (box
@@ -7754,10 +7713,19 @@ function tplInsert(t, w){
 }
 
 /* G7.4 · menus do diagrama */
+/* lista dos modelos salvos (Configurações › Bays e Arranjos) */
+function menuTemplates(cx, cy, w){
+ const list = tplItems();
+ showCtx(cx, cy, 'Modelos salvos', list.length
+  ? list.map(t => [`${t.kind === 'bay' ? '▤' : '▦'}  ${t.name}`, () => tplInsert(t, w)])
+  : [['Nenhum modelo salvo (veja Configurações › Bays e Arranjos)', null]]);
+}
+
 function menuEmpty(cx, cy, w){
  showCtx(cx, cy, 'Diagrama', [
   ['＋ Adicionar equipamento…', () => menuAdd(cx, cy, w)],
   ['▦ Arranjo de barras…', () => menuArrangement(cx, cy, w)],
+  ['▤ Modelos salvos…', () => menuTemplates(cx, cy, w)],
   '-',
   ['▭ Caixa limitadora', () => noteAdd('box', w)],
   ['T  Texto livre', () => noteAdd('text', w)]
@@ -7787,8 +7755,7 @@ function tplBaysView(){
 
  return card('Modelos de bays e arranjos', 'É aqui que se criam e ajustam os modelos. O editor abre uma tela de trabalho separada: monte o conjunto no diagrama (botão direito: adicionar equipamentos, bay, arranjo de barras) e salve. O seu projeto não é alterado.',
    `<button class="btn primary" data-sa="tplnew">＋ Novo modelo</button>`) +
-  card('Modelos salvos', 'Para usar: botão direito no vazio › Modelos salvos, ou na barra › Adicionar bay.', list, 'col') +
-  card('Espaçamento do bay', 'Distância (40 a 200) entre seccionadora, disjuntor e equipamento final nos bays criados pelo menu da barra.',
+card('Modelos salvos', 'Para usar: modo Edição, botão direito no vazio › Modelos salvos.', list, 'col') +  card('Espaçamento do bay', 'Distância (40 a 200) entre seccionadora, disjuntor e equipamento final nos bays criados pelo menu da barra.',
    `<input class="inp" type="number" min="40" max="200" step="10" data-tpl="bayStep" value="${s.bayStep}">`) +
   card('Chaves nascem fechadas', 'Seccionadoras e disjuntores dos bays novos já começam fechados.', sw('data-tpl="closed"', s.closed)) +
   card('Equipamentos finais do bay do menu', '', `<div>${Object.values(BAY_ENDS).map(x => esc(x)).join(' · ')}</div>`, 'col') +
@@ -7869,14 +7836,20 @@ function ugValues(n){
 
 /* faixa dos sliders */
 function ugRange(n, k){
+ if(n.limitEnabled){ const b = ugBounds(n, k); return [b.min, b.max]; }
  const v = Math.abs(ugPendVal(n, k));
- if(k === 'setMW'){
-  const cap = n.limitEnabled ? num(n.availableMW) : 200;
-  return [0, Math.max(50, cap, Math.ceil(v / 50) * 50)];
- }
- const cap = n.limitEnabled ? num(n.availableMvar) : 100;
- const hi = Math.max(100, cap, Math.ceil(v / 50) * 50);
+ if(k === 'setMW') return [0, Math.max(50, 200, Math.ceil(v / 50) * 50)];
+ const hi = Math.max(100, Math.ceil(v / 50) * 50);
  return [-hi, hi];
+}
+
+/* limites permitidos para o set point: os da disponibilidade da UG, quando ativada */
+function ugBounds(n, k){
+ const f = UG_FIELDS[k];
+ if(!n.limitEnabled) return {min:f.min, max:f.max};
+ if(k === 'setMW') return {min:0, max:Math.max(0, num(n.availableMW))};
+ const c = Math.max(0, num(n.availableMvar));
+ return {min:-c, max:c};
 }
 
 /* G8.3 · Ações (painel e menu do botão direito) */
@@ -7906,18 +7879,25 @@ function ugFlipRole(n){
 
 function ugSetCtrl(n, m){
  if(!UG_MODES[m] || ugMode(n) === m) return;
+ const p = Math.max(0, M.P[n.id] || 0), q = M.Q[n.id] || 0;     /* o que a unidade entrega agora */
  push();
  if(m === 'slack' || m === 'fixed') n.ctrl = m; else n.syncAuto = (m === 'sauto');
- n.last = Date.now();
  ugClearRamp(n);
- ugLog(n, 'em modo ' + UG_MODES[m].name.toUpperCase() + (n.sync ? ' (síncrono)' : ''));
+
+ /* ao ir para manual, o set point parte do valor atual (sem salto) */
+ if(m === 'fixed'){ const b = ugBounds(n, 'setMW'); n.setMW = clamp(round(p, 1), b.min, b.max); }
+ if(m === 'smanual'){ const b = ugBounds(n, 'syncMvar'); n.syncMvar = clamp(round(q, 1), b.min, b.max); }
+
+ n.last = Date.now();
+ ugLog(n, 'em modo ' + UG_MODES[m].name.toUpperCase() + (n.sync ? ' (síncrono)' : '') +
+          (m === 'fixed' ? ' · ' + f1(n.setMW) + ' MW' : m === 'smanual' ? ' · ' + f1(n.syncMvar) + ' Mvar' : ''));
  draw();
 }
 
 /* aplica um valor: imediato (rampa 0) ou em rampa */
 function ugApplyValue(n, k, v){
- const f = UG_FIELDS[k], tk = UG_TGT[k], unit = k === 'setMW' ? 'MW' : 'Mvar';
- v = clamp(num(v), f.min, f.max);
+ const tk = UG_TGT[k], unit = k === 'setMW' ? 'MW' : 'Mvar', b = ugBounds(n, k);
+ v = clamp(num(v), b.min, b.max);
  push();
  n.last = Date.now();
  if(Math.max(0, num(n.ramp)) <= 0 || Math.abs(v - num(n[k])) < 1e-9){
@@ -7935,6 +7915,18 @@ function ugApply(n, k){
  const v = ugPend[k];
  delete ugPend[k];
  ugApplyValue(n, k, v);
+}
+
+/* interrompe a rampa: a unidade fica no valor em que estiver */
+function ugStopRamp(n, k){
+ const tk = UG_TGT[k];
+ if(n[tk] === undefined) return;
+ push();
+ delete n[tk];
+ delete ugPend[k];
+ n.last = Date.now();
+ ugLog(n, 'rampa interrompida em ' + f1(num(n[k])) + ' ' + (k === 'setMW' ? 'MW' : 'Mvar'));
+ draw();
 }
 
 /* ajuste rápido pelo menu: soma d ao valor atual (ou ao alvo da rampa) */
@@ -8014,13 +8006,14 @@ function ugStepBtn(k, d){
 
 /* campo manual: valor + slider + rampa + aplicar */
 function ugManual(n, k, label){
- const f = UG_FIELDS[k], r = ugRange(n, k), v = round(ugPendVal(n, k), 3);
+ const f = UG_FIELDS[k], b = ugBounds(n, k), r = ugRange(n, k), v = round(ugPendVal(n, k), 3);
  return '<div class="ug-f"><label>' + label + '</label><div class="ug-in">' +
   ugStepBtn(k, -10) + ugStepBtn(k, -1) +
-  '<input class="inp" type="number" data-ug="' + k + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + v + '">' +
+  '<input class="inp" type="number" data-ug="' + k + '" min="' + b.min + '" max="' + b.max + '" step="' + f.step + '" value="' + v + '">' +
   ugStepBtn(k, 1) + ugStepBtn(k, 10) + '</div>' +
   '<input class="ug-rng" type="range" data-ug="' + k + '" min="' + r[0] + '" max="' + r[1] + '" step="' + f.step + '" value="' + v + '"></div>' +
-  '<div class="ug-act"><button class="btn primary" id="ugApplyBtn" data-ugapply="' + k + '">✔ Aplicar</button></div>';
+  '<div class="ug-act"><button class="btn primary" id="ugApplyBtn" data-ugapply="' + k + '">✔ Aplicar</button>' +
+  '<button class="btn danger" id="ugStopBtn" data-ugstop="' + k + '">⏹ Parar rampa</button></div>';
 }
 
 function ugRender(){
@@ -8050,26 +8043,28 @@ function ugRender(){
 
  /* ----- aba Medições ----- */
  const row = (label, id) => '<tr><td>' + label + '</td><td id="' + id + '"></td></tr>';
- const dat =
+const dat =
   '<table class="ug-tbl"><tbody>' +
   row('Estado', 'ugvState') + row('Função', 'ugvRole') + row('Modo de controle', 'ugvMode') +
   row('Programado', 'ugvSet') +
   row('Tensão', 'ugvKv') + row('Potência ativa', 'ugvMw') + row('Potência reativa', 'ugvMvar') +
   row('Potência aparente', 'ugvMva') + row('Fator de potência', 'ugvFp') + row('Corrente', 'ugvA') +
   row('Última manobra', 'ugvLast') + '</tbody></table>' +
-  '<div class="ug-sub">Uso da disponibilidade</div><div class="ug-bar" id="ugvBar"><i></i></div>' +
-  '<div class="ug-use" id="ugvUse"></div><div id="ugWarn"></div>';
+  '<div id="ugWarn"></div>';
 
  /* ----- aba Tendência ----- */
  const trd = '<div id="ugChP"></div><div id="ugChQ"></div><button class="btn" data-act="clearhist">Limpar histórico</button>';
 
  const kpi = (id, unit) => '<div class="ug-kpi"><b id="' + id + '">—</b><small>' + unit + '</small></div>';
+const lim = (k, label) => '<div class="ug-lim"><div class="ug-limh"><span>' + label +
+  '</span><b id="ugvUse' + k + '">—</b></div><div class="ug-bar" id="ugvBar' + k + '"><i></i></div></div>';
 
  ugPanel.innerHTML =
   '<div class="ed-head"><span class="ed-ico">⚡</span><div class="ed-ttl"><b>' + esc(n.name || 'Unidade geradora') +
   '</b><small>Painel de controle · Unidade geradora</small></div>' +
   '<button class="btn icon" data-act="close" title="Fechar">✕</button></div>' +
   '<div class="ug-top"><div class="ug-statebar" id="ugState"></div>' +
+  '<div class="ug-lims">' + lim('P', 'Ativa') + lim('Q', 'Reativa') + '</div>' +
   '<div class="ug-kpis">' + kpi('ugkMw', 'MW') + kpi('ugkMvar', 'Mvar') + kpi('ugkKv', 'kV') + kpi('ugkA', 'A') + '</div>' +
   '<div class="ug-tabs">' + UG_TABS.map(t => '<button class="ug-tab" data-ugtab="' + t[0] + '">' + t[1] + '</button>').join('') + '</div></div>' +
   '<div class="ug-scroll">' +
@@ -8089,6 +8084,13 @@ function ugShowTab(t){
  ugTab = t;
  ugPanel.querySelectorAll('[data-ugtab]').forEach(b => b.classList.toggle('on', b.dataset.ugtab === t));
  ugPanel.querySelectorAll('.ug-pane').forEach(p => p.classList.toggle('on', p.dataset.pane === t));
+}
+
+/* mantém o painel inteiro dentro da janela depois que o tamanho muda */
+function ugFit(){
+ if(narrowScreen() || ugPanel.style.display !== 'flex') return;
+ const r = ugPanel.getBoundingClientRect();
+ ugPanel.style.top = Math.max(10, Math.min(r.top, innerHeight - r.height - 10)) + 'px';
 }
 
 /* G8.6 · Atualização ao vivo (não recria os campos: o foco não se perde) */
@@ -8126,20 +8128,23 @@ function ugUpdate(n, sample){
  set('ugvMva', f1(v.mva) + ' MVA'); set('ugvFp', v.fp === null ? '—' : f2(v.fp)); set('ugvA', f0(v.i) + ' A');
  set('ugvLast', n.last ? fmtDT(n.last) : '—');
 
- /* barra de uso da disponibilidade (o limite é configurado no painel de edição) */
- const bar = $('ugvBar');
- if(bar){
-  if(n.limitEnabled && num(n.availableMW) > 0){
-   const pct = Math.max(0, v.mw) / num(n.availableMW) * 100;
+ /* uso da disponibilidade: ativa e reativa (o limite é configurado no painel de edição) */
+ const lim = (k, used, avail, unit) => {
+  const bar = $('ugvBar' + k);
+  if(!bar) return;
+  if(n.limitEnabled && avail > 0){
+   const pct = used / avail * 100;
    bar.className = 'ug-bar' + (pct >= 100 ? ' crit' : pct >= 80 ? ' warn' : '');
    bar.firstElementChild.style.width = clamp(pct, 0, 100) + '%';
-   set('ugvUse', f1(Math.max(0, v.mw)) + ' / ' + f1(num(n.availableMW)) + ' MW (' + f0(pct) + '%)');
+   set('ugvUse' + k, f1(used) + ' / ' + f1(avail) + ' ' + unit + ' · ' + f0(pct) + '%');
   }else{
    bar.className = 'ug-bar';
    bar.firstElementChild.style.width = '0';
-   set('ugvUse', 'Sem limite de disponibilidade');
+   set('ugvUse' + k, 'sem limite');
   }
- }
+ };
+ lim('P', Math.max(0, v.mw), num(n.availableMW), 'MW');
+ lim('Q', Math.abs(v.mvar), num(n.availableMvar), 'Mvar');
 
  /* avisos (valores reais do modelo) */
  const real = M.P[n.id] || 0, w = [];
@@ -8160,6 +8165,9 @@ function ugUpdate(n, sample){
  });
  const ap = $('ugApplyBtn');
  if(ap) ap.disabled = !ugDirty(n, k);
+
+ const sp = $('ugStopBtn');
+ if(sp) sp.disabled = n[UG_TGT[k]] === undefined;      /* só habilita com rampa em andamento */
  
  if(ugTab === 'trd'){
   const h = UG_HIST[n.id] || [];
@@ -8221,7 +8229,7 @@ ugPanel.addEventListener('click', e => {
  if(act === 'edit'){ const r = e.target.getBoundingClientRect(); openEdit(n.id, r.left, r.top); return; }
 
  const tab = e.target.closest('[data-ugtab]')?.dataset.ugtab;
- if(tab){ ugShowTab(tab); ugUpdate(n, false); return; }
+ if(tab){ ugShowTab(tab); ugUpdate(n, false); ugFit(); return; }
 
  const pw = e.target.closest('[data-ugact]')?.dataset.ugact;
  if(pw === 'on'){ ugPower(n, true); return; }
@@ -8234,13 +8242,17 @@ ugPanel.addEventListener('click', e => {
  /* +/− só altera o valor digitado; quem confirma é o botão Aplicar */
  const st = e.target.closest('[data-ugstep]');
  if(st){
-  const k = st.dataset.ugstep, f = UG_FIELDS[k];
-  if(!f) return;
-  ugPend[k] = clamp(round(ugPendVal(n, k) + Number(st.dataset.d), 3), f.min, f.max);
+  const k = st.dataset.ugstep;
+  if(!UG_FIELDS[k]) return;
+  const b = ugBounds(n, k);
+  ugPend[k] = clamp(round(ugPendVal(n, k) + Number(st.dataset.d), 3), b.min, b.max);
   ugFixRanges(n);
   ugUpdate(n, false);
   return;
  }
+
+ const sp = e.target.closest('[data-ugstop]');
+ if(sp){ ugStopRamp(n, sp.dataset.ugstop); return; }
 
  const ap = e.target.closest('[data-ugapply]')?.dataset.ugapply;
  if(ap){ ugApply(n, ap); return; }
@@ -8249,12 +8261,13 @@ ugPanel.addEventListener('click', e => {
 
 /* digitar ou arrastar o slider: só prepara o valor (não altera a unidade) */
 ugPanel.addEventListener('input', e => {
- const el = e.target, k = el.dataset.ug, n = byId(ugId), f = UG_FIELDS[k];
- if(!n || !f) return;
+ const el = e.target, k = el.dataset.ug, n = byId(ugId);
+ if(!n || !UG_FIELDS[k]) return;
  if(el.value === '' || !Number.isFinite(Number(el.value))) return;
 
- ugPend[k] = clamp(Number(el.value), f.min, f.max);
- ugPanel.querySelectorAll('[data-ug="' + k + '"]').forEach(o => { if(o !== el) o.value = ugPend[k]; });   /* slider ⇄ campo */
+ const b = ugBounds(n, k);
+ ugPend[k] = clamp(Number(el.value), b.min, b.max);
+ ugPanel.querySelectorAll('[data-ug="' + k + '"]').forEach(o => { if(o !== el) o.value = ugPend[k]; });
  ugUpdate(n, false);
 });
 
@@ -10673,7 +10686,8 @@ body[data-mode="edit"] #sbMode i{background:#ff9800}
 #sbTip .keys{display:flex;gap:5px;margin-top:7px}
 #sbTip kbd{padding:1px 7px;background:var(--hover,#1b2430);border:1px solid var(--line,#222b36);border-radius:5px;font:inherit;font-size:11.5px;color:var(--txt,#e6edf3)}
 @media (max-width:760px){#sbBar{grid-template-columns:1fr auto}#sbBar .sb-brand{display:none}.sb-btn{padding:0 8px}}
-`;
+@media (pointer:coarse){.sb-btn{height:40px}#sbMenu button{height:40px}}`
+;
 
 /* J1.2 · Ações */
 async function newProject(){
@@ -10697,6 +10711,158 @@ function optimizeCommand(){
  toast(c ? `Roteamento otimizado em ${c} ligação(ões).` : 'Nenhuma ligação precisou de ajuste.');
 }
 
+/* Equilibrar demandas: varia as cargas e ajusta limites ao fluxo resultante */
+const EQ_KEYS = ['mw', 'capacityEnabled', 'limitEnabled',
+                 'ratingMW', 'ratingMvar', 'ratingA', 'emergencyMW', 'emergencyMvar', 'emergencyA',
+                 'availableMW', 'availableMvar', 'availableA'];
+/* arredonda para cima em passos "redondos" */
+function eqNice(x){
+ const s = x < 20 ? 1 : x < 100 ? 5 : x < 500 ? 10 : 50;
+ return Math.max(s, Math.ceil(x / s - 1e-9) * s);
+}
+
+/* o = {loads, lines, units, pct, target}; devolve false se não puder executar */
+function equalizeDemands(o){
+ const rnd = a => (Math.random() * 2 - 1) * a;
+ const work = clone(S.nodes);
+
+ /* 1) novo consumo das cargas */
+ if(o.loads){
+  work.forEach(n => {
+   if(n.type === 'load' && num(n.mw) > 0) n.mw = Math.max(0.1, round(num(n.mw) * (1 + rnd(o.pct / 100)), 1));
+  });
+ }
+
+ /* 2) fluxos de referência, sem limites.
+    full = false: estado atual das chaves.
+    full = true : operação normal (chaves fechadas, fontes em serviço, sem aterramentos). */
+ const mkProbe = full => {
+  const nodes = clone(work).filter(n => !(full && n.type === 'earth'));
+  const ids = new Set(nodes.map(n => n.id));
+  nodes.forEach(n => {
+   n.capacityEnabled = false; n.limitEnabled = false;
+   if(!full) return;
+   if(isSwitchable(n)) n.closed = true;
+   if(n.type === 'source' || n.type === 'line') n.live = true;
+   if(isGrounding(n)) n.groundFaultActive = false;
+  });
+  const links = clone(S.links).filter(l => ids.has(l.a) && ids.has(l.b));
+  return {id:S.id, name:S.name, nodes, links, notes:[]};
+ };
+
+ let m, mFull = null;
+ try{ m = solveNetwork(mkProbe(false)).model; }
+ catch(err){ console.error(err); toast('Não foi possível calcular o fluxo.'); return false; }
+ if(m.short){ toast('Há curto-circuito no diagrama: elimine-o antes de equilibrar.'); return false; }
+ try{ mFull = solveNetwork(mkProbe(true)).model; }
+ catch(err){ console.warn('[equilibrar] fluxo de operação normal indisponível', err); }
+
+ /* valores de um equipamento em um modelo: null se não houver fluxo */
+ const read = (mm, n) => {
+  if(!mm || !mm.en.has(n.id)) return null;
+  const p = n.type === 'source' ? Math.max(0, mm.P[n.id] || 0) : Math.abs(mm.P[n.id] || 0);
+  const q = Math.abs(mm.Q[n.id] || 0), a = mm.I[n.id] || 0;
+  return (p >= 0.5 || q >= 0.5) ? {p, q, a} : null;
+ };
+
+ /* 3) limites em torno do carregamento alvo */
+ const tgt = () => clamp(o.target + rnd(5), 30, 95) / 100;
+ let idle = 0, ref = 0;
+
+ work.forEach(n => {
+  const isLine = n.type === 'line' || (n.type === 'trafo' && !isGrounding(n));
+  const isUnit = n.type === 'source';
+
+  if(o.lines && isLine && (n.capacityEnabled || o.enable)){
+   let v = read(m, n);
+   if(!v){ v = read(mFull, n); if(v) ref++; }
+   if(!v){ idle++; return; }
+   const t = tgt();
+   n.capacityEnabled = true;
+   if(v.p >= 0.5) n.ratingMW = eqNice(v.p / t);
+   if(v.q >= 0.5) n.ratingMvar = eqNice(v.q / t);
+   if(v.a >= 1)   n.ratingA = eqNice(v.a / t);
+   n.emergencyMW = eqNice(n.ratingMW * 1.2);
+   n.emergencyMvar = eqNice(n.ratingMvar * 1.2);
+   n.emergencyA = eqNice(n.ratingA * 1.2);
+  }
+  else if(o.units && isUnit && (n.limitEnabled || o.enable)){
+   let v = isLive(n) ? read(m, n) : null;
+   if(!v){ v = read(mFull, n); if(v) ref++; }
+   if(!v){ idle++; return; }
+   const t = tgt();
+   n.limitEnabled = true;
+   if(v.p >= 0.5) n.availableMW = eqNice(v.p / t);
+   if(v.q >= 0.5) n.availableMvar = eqNice(v.q / t);
+   if(v.a >= 1)   n.availableA = eqNice(v.a / t);
+  }
+ });
+
+ /* 4) aplica só o que mudou, em um único passo de desfazer */
+ const byW = new Map(work.map(n => [n.id, n])), changes = [];
+ S.nodes.forEach(r => {
+  const w = byW.get(r.id);
+  if(!w) return;
+  const diff = EQ_KEYS.filter(k => k in w && w[k] !== r[k]);
+  if(diff.length) changes.push([r, w, diff]);
+ });
+
+ if(!changes.length){
+  toast(idle ? 'Nada a ajustar: os equipamentos com limite não recebem fluxo nem com as chaves fechadas.' : 'Nada a ajustar.');
+  return true;
+ }
+
+ push();
+ const st = {loads:0, lims:0, units:0};
+ changes.forEach(([r, w, diff]) => {
+  diff.forEach(k => { r[k] = w[k]; });
+  if(r.type === 'load') st.loads++;
+  else if(r.type === 'source') st.units++;
+  else st.lims++;
+ });
+ draw();
+ if(editId) edRender();
+
+ const parts = [];
+ if(st.loads) parts.push(`${st.loads} carga(s)`);
+ if(st.lims)  parts.push(`${st.lims} limite(s) de linha/transformador`);
+ if(st.units) parts.push(`${st.units} unidade(s) geradora(s)`);
+ const txt = parts.join(', ') +
+  (ref ? ` · ${ref} dimensionado(s) pela operação normal (chaves fechadas)` : '') +
+  (idle ? ` · ${idle} sem fluxo (mantidos)` : '');
+ addLog(`Demandas equilibradas: ${txt}.`, 'ok');
+ toast(`Demandas equilibradas: ${txt}.`);
+ return true;
+}
+
+/* janela de opções */
+function menuEqualize(){
+ if(mode !== 'edit'){ toast('Equilibrar demandas só está disponível no modo Edição.'); return; }
+
+ const chk = (id, txt) => `<label class="check" style="margin:0 0 10px"><input type="checkbox" id="${id}" checked> ${txt}</label>`;
+ formDialog('⚖ Equilibrar demandas',
+  `<div class="callout">Varia o consumo das cargas e reajusta os limites para acompanhar o fluxo resultante. ` +
+  `Vale para a subestação aberta e pode ser desfeito com Ctrl+Z.</div>` +
+  chk('eqLoads', 'Variar o consumo das cargas') +
+  `<label class="field"><span>Variação das cargas (± %)</span><input class="inp" id="eqPct" type="number" min="0" max="50" step="1" value="15"></label>` +
+  chk('eqLines', 'Ajustar limites de linhas e transformadores') +
+  chk('eqUnits', 'Ajustar a disponibilidade das unidades geradoras') +
+  chk('eqEnable', 'Ativar os limites nos equipamentos que ainda não os usam') +
+  `<label class="field"><span>Carregamento alvo dos limites (%)</span><input class="inp" id="eqTgt" type="number" min="40" max="95" step="5" value="70">` +
+  `<small>Cada equipamento recebe uma pequena variação em torno deste valor.</small></label>` +
+  `<p class="adm-hint">Equipamentos fora do sistema (chaves abertas ou fora de serviço) são dimensionados pelo fluxo que teriam com as chaves fechadas.</p>`,
+  'Equilibrar', root => {
+   const g = id => root.querySelector('#' + id);
+   const o = {
+    loads:g('eqLoads').checked, lines:g('eqLines').checked, units:g('eqUnits').checked,
+    enable:g('eqEnable').checked,
+    pct:clamp(num(g('eqPct').value, 15), 0, 50), target:clamp(num(g('eqTgt').value, 70), 40, 95)
+   };
+   if(!o.loads && !o.lines && !o.units){ toast('Marque ao menos uma opção.'); return false; }
+   return equalizeDemands(o);
+  });
+}
+
 const toggleCfg = k => () => cfgSet(k, !SETTINGS[k]);
 
 /* J1.3 · Menus */
@@ -10714,6 +10880,7 @@ const BAR_MENUS = [
   {i:'📤', t:'Exportar projeto', d:'Gera um arquivo .json com todas as subestações, para compartilhar.', fn:exportJ, key:'Ctrl+Shift+S'},
   '-',
   {i:'🖼', t:'Exportar imagem (PNG)', d:'Gera uma imagem do diagrama, sem seleção nem pontos de edição.', fn:() => exportPNG()},
+  {i:'🧩', t:'Exportar imagem (SVG)', d:'Gera um arquivo SVG vetorial do diagrama, sem seleção nem pontos de edição.', fn:() => exportSVG()},
   {i:'📊', t:'Exportar relatório (CSV)', d:'Planilha com estado, tensão, potência e carregamento dos equipamentos.', fn:exportReport},
   {i:'📝', t:'Exportar log (CSV)', d:'Planilha com o histórico de manobras e alarmes.', fn:exportLog}
  ]},
@@ -10738,6 +10905,13 @@ const BAR_MENUS = [
   '-',
   {i:'⤢', t:'Ajustar vista', d:'Enquadra todo o diagrama na área visível.', fn:() => { fit(); draw(); }, key:'F'},
   {i:'⟳', t:'Giro automático', d:'Orienta cada equipamento pelo sentido das suas ligações. Se houver equipamentos selecionados, gira só eles.', fn:() => rotateGroupAuto(selectedIds().length ? selectedIds() : S.nodes.map(n => n.id)), edit:true},
+  {i:'⌐', t:'Otimizar roteamento', d:'Remove pontos de curva desnecessários e cria curvas em L onde faltar.', fn:optimizeCommand, edit:true},
+  {i:'⚖', t:'Equilibrar demandas', d:'Varia o consumo das cargas e reajusta os limites de linhas, transformadores e unidades geradoras para acompanhar o fluxo resultante.', fn:menuEqualize, edit:true},
+  '-',
+  {i:'⧉', t:'Copiar', d:'Copia os equipamentos, ligações e anotações selecionados.', fn:copySelection, key:'Ctrl+C', edit:true},
+  {i:'⎘', t:'Colar', d:'Cola o que foi copiado, deslocado em relação ao original.', fn:pasteSelection, key:'Ctrl+V', edit:true},
+  '-',
+  {i:'✔', t:'Verificação CEMIG', d:'Confere nomes, número de ligações e letras de tensão. Só avisa, não altera nada.', fn:() => cemigShow()},
   '-',
   {i:'◉', t:'Mostrar ou ocultar SVG', d:'Liga ou desliga a camada SVG de fundo, sem removê-la.', fn:() => layerSet({visible:S.sageSvgLayer.visible === false}), off:() => !S.sageSvgLayer},
   {i:'F', t:'Ajustar vista ao SVG', d:'Enquadra a camada SVG de fundo na área visível.', fn:() => { fit(40, true); draw(); }, off:() => !S.sageSvgLayer},
@@ -10807,7 +10981,7 @@ function buildBar(){
   if(b && barOpen && barOpen !== b.dataset.menu) openBarMenu(b.dataset.menu, b);
  });
 
- const ver = $('ver');                                    /* "V1.0" do rodapé, se existir */
+ const ver = $('versionInfo');
  if(ver) ver.textContent = 'V' + APP_INFO.version;
 }
 
@@ -10971,8 +11145,7 @@ const NAME_EXAMPLES = {bus:'B1', breaker:'14K4', disc:'14K1', earth:'14K1T', tra
 const DATA_ITEMS = [
  ['Projeto salvo', [KEYS.project], () => {}],
  ['Log de manobras', [KEYS.log], () => { logs = []; renderLog(); }],
- ['Configurações, tensões e etiquetas', [KEYS.nomen, KEYS.config, KEYS.voltLevels, KEYS.voltLegacy, KEYS.opTags, KEYS.editSections], () => { cfgRestoreDefaults(); optagReset(); }],
- ['Biblioteca (lista, progresso e cenário carregado)', [KEYS.libCache, KEYS.libSeen, KEYS.libCurrent, KEYS.libProgress], () => libForget()],
+ ['Configurações, tensões e etiquetas', [KEYS.nomen, KEYS.config, KEYS.voltLevels, KEYS.voltLegacy, KEYS.opTags, KEYS.editSections], () => { cfgRestoreDefaults(); optagReset(); nomenReset(); }], ['Biblioteca (lista, progresso e cenário carregado)', [KEYS.libCache, KEYS.libSeen, KEYS.libCurrent, KEYS.libProgress], () => libForget()],
  ['Padronização global e modelos', [KEYS.globalRev, KEYS.globalPkg, KEYS.tplSettings, KEYS.tplVisual, KEYS.tplCustom], () => {}]
 ];
 const bytesOf = keys => keys.reduce((s, k) => s + (store.raw(k) || '').length, 0);
@@ -11006,7 +11179,7 @@ ops:() =>
     `<div class="ed-f"><label>Cor (claro)</label><input type="color" data-tx="${k}:light" value="${themeCol(k, 'light')}"></div>` +
     `<div class="ed-f"><label>Negrito</label>${sw(`data-tx="${k}:bold"`, g.bold)}</div></div>`, 'col');
   }).join('') +
-  card('Restaurar textos', 'Volta tamanhos e cores ao padrão. unidade geradoras próprias de cada equipamento não mudam.', `<button class="btn" data-sa="txtreset">Restaurar</button>`),
+  card('Restaurar textos', 'Volta tamanhos e cores ao padrão. As fontes próprias de cada equipamento não mudam.', `<button class="btn" data-sa="txtreset">Restaurar</button>`),
 
  nav:() => {
   const o = (v, t) => `<option value="${v}"${SETTINGS.nav === v ? ' selected' : ''}>${esc(t)}</option>`;
@@ -11105,11 +11278,26 @@ function settingsChange(e){
   optagSet(k, t.value, c.value, l.value);
   t.value = OPTAG[k].text;
  }
+ else if(d.tt || d.tc || d.ti){
+  const row = el.closest('[data-tag]'), k = row.dataset.tag;
+  const t = row.querySelector('[data-tt]'), c = row.querySelector('[data-tc]'), l = row.querySelector('[data-ti]');
+  optagSet(k, t.value, c.value, l.value);
+  t.value = OPTAG[k].text;
+ }
+ else if(d.tpl){
+  const s = tplSettings();
+  if(d.tpl === 'bayStep') s.bayStep = clamp(Math.round(num(el.value, 60)), 40, 200);
+  else if(d.tpl === 'closed') s.closed = el.checked;
+  store.set(KEYS.tplSettings, s);
+  settingsRender();
+ }
+ else if(d.nm){ nomenChange(el); }
 }
 
 function settingsAction(btn){
    if(String(btn.dataset.sa).startsWith('nm')){ nomenAction(btn); return; }
    if(btn.dataset.sa.startsWith('tpl')){ tplSettingsAction(btn); return; }
+   if(['tagadd', 'tagdel'].includes(btn.dataset.sa)){ tagsAction(btn); return; }
  const a = btn.dataset.sa, i = Number(btn.dataset.i);
  if(a === 'vadd'){ const v = Number($('setNewKv').value); voltEdit(list => kvError(v, list) || void list.push({kv:v, color:voltDefaultColor(v)})); }
  else if(a === 'vdel') voltEdit(list => list.length <= 1 ? 'É necessário manter ao menos um nível.' : void list.splice(i, 1));
@@ -11121,14 +11309,14 @@ function settingsAction(btn){
   const [t, keys, after] = DATA_ITEMS[i];
   if(!confirm(`Limpar "${t}"?`)) return;
   keys.forEach(k => store.del(k));
-  () => { cfgRestoreDefaults(); optagReset(); nomenReset(); }
+  after();                                   /* ← antes era uma função solta, nunca chamada */
   settingsRender();
   toast('Dados limpos');
  }
  else if(a === 'restore'){
-   nomenReset();
   if(!confirm('Restaurar TODAS as configurações, tensões e etiquetas para o padrão?')) return;
-  cfgRestoreDefaults(); optagReset(); settingsRender(); toast('Configurações restauradas');
+  cfgRestoreDefaults(); optagReset(); nomenReset();
+  settingsRender(); toast('Configurações restauradas');
  }
  else if(a === 'dall'){
   if(!confirm('Apagar TODOS os dados deste navegador (projeto, log, configurações e biblioteca)?\n\nIsso não pode ser desfeito.')) return;
@@ -11394,8 +11582,19 @@ const HELP_SECTIONS = [
 const dot = c => `<span class="hdot" style="background:${esc(c)}"></span>`;
 const CHANGELOG = [
  {v:APP_INFO.version, date:'novembro de 2026', items:[
+  ['novo', 'Ferramentas › Equilibrar demandas: varia as cargas e reajusta os limites de linhas, transformadores e unidades geradoras ao fluxo.'],
+  ['novo', 'Confirmação de manobra: quando a seccionadora cortaria ou colocaria corrente, uma janela explica a situação e pede confirmação.'],
+  ['novo', 'Tensão de operação: cada nível opera entre o máximo da classe e 0,02 pu abaixo (ex.: 138 kV opera entre 142,1 e 145 kV).'],
+  ['novo', 'Grade que acompanha o zoom, com pontos a cada 10 unidades e linhas principais a cada 50 no modo Edição.'],
+  ['novo', 'Modelos salvos de bays e arranjos podem ser inseridos pelo botão direito no vazio.'],
+  ['novo', 'Novos itens de menu: Exportar SVG, Otimizar roteamento, Copiar, Colar e Verificação CEMIG.'],
+  ['melhoria', 'Ao colar equipamentos, os pontos de curva das ligações coladas já vêm selecionados.'],
+  ['melhoria', 'Aterramento ligado direto a reator ou capacitor é tratado como neutro e não gera curto-circuito.'],
+  ['correcao', 'Nomenclatura, restauração de configurações, limpeza de dados locais e etiquetas passaram a gravar corretamente.'],
+  ['correcao', 'O painel da camada SVG acompanha o desfazer e o refazer; a versão no rodapé vem do aplicativo.']
+ ]},
+ {v:'1.0', date:'novembro de 2026', items:[
   ['novo', 'Curto-circuito: aterramento fica vermelho só quando energizado, com alarme, corrente de falta e afundamento de tensão.'],
-  ['novo', 'Intertravamento por corrente: seccionadora não abre conduzindo corrente (inclusive de curto).'],
   ['novo', 'Barra superior com menus, dicas ao parar o mouse e atalhos de teclado.'],
   ['novo', 'Biblioteca de cenários, envio de propostas e área do administrador.'],
   ['novo', 'Padronização global publicada pelo administrador.'],
@@ -11410,9 +11609,9 @@ const HELP_PAGES = [
   `<p>O <b>Simulador de Manobras</b> simula manobras em subestações sobre um diagrama unifilar. O operador abre e fecha disjuntores e seccionadoras, e o simulador mostra na hora o que fica energizado, com tensão, corrente e potência.</p>
   <h3>A barra superior</h3>
   <table class="t"><tr><th>Item</th><th>Para que serve</th></tr>
-  <tr><td>📁 Arquivo</td><td>Desfazer e refazer, salvar, importar e exportar (JSON, PNG, SVG, CSV).</td></tr>
-  <tr><td>🎬 Cenários</td><td>Biblioteca, reiniciar cenário, log operativo e administração.</td></tr>
-  <tr><td>🛠 Ferramentas</td><td>Alternar modo, copiar e colar, giro e roteamento, zoom, verificação CEMIG, intertravamentos.</td></tr>
+  <tr><td>📁 Arquivo</td><td>Novo arquivo, desfazer e refazer, salvar, importar e exportar (JSON, PNG, SVG, CSV).</td></tr>
+  <tr><td>🎬 Cenários</td><td>Biblioteca, importar SVG, reiniciar cenário, enviar proposta, log operativo e administração.</td></tr>
+  <tr><td>🛠 Ferramentas</td><td>Alternar modo, ajustar vista, giro, roteamento, copiar e colar, verificação CEMIG e camada SVG.</td></tr>
   <tr><td>❓ Ajuda</td><td>Este manual, atalhos e a tela Sobre.</td></tr>
   <tr><td>● Operação / Edição</td><td>Indicador do modo atual. Clique para alternar (tecla M).</td></tr>
   <tr><td>⚙ Configurações</td><td>Modo, tema, exibição, nomenclatura, níveis de tensão e dados locais.</td></tr></table>
@@ -11427,10 +11626,10 @@ const HELP_PAGES = [
 
  {id:'operating', grp:'Manual', icon:'🕹', title:'Operando manobras', html:() =>
   `<ul><li>Passe o mouse sobre um equipamento para ver estado, tensão, potência, corrente e limites.</li>
-  <li>Seccionadora não opera com disjuntor adjacente fechado, nem em carga (Configurações › Operação).</li>
+  <li>Seccionadora não opera com disjuntor adjacente fechado (bloqueio). Se a manobra cortar ou colocar corrente, o app abre uma <b>janela de confirmação</b> explicando a situação (Configurações › Operação).</li>
   <li>Botão direito em linha, transformador, disjuntor etc. aplica uma <b>etiqueta operativa</b>, que pode bloquear a manobra.</li>
   <li>Se um limite de linha ou transformador for violado, as cargas são atendidas por <b>prioridade</b> (1 essencial a 4 interrompível).</li>
-<li>Cada manobra e mudança de atendimento fica no <b>Log</b> (Cenários › Log de manobras, tecla L).</li>
+<li>Cada manobra e mudança de atendimento fica no <b>Log</b> (Cenários › Log operativo, tecla L).</li>
   <li>Aterramento energizado = <b>curto-circuito</b>: faixa vermelha, corrente de falta em kA e tensão zerada no ponto. Para eliminá-lo, abra o <b>disjuntor</b>; seccionadora não interrompe corrente.</li></ul>`}, 
   {id:'editing', grp:'Manual', icon:'✏', title:'Editando o diagrama', html:() =>
   `<ul><li><b>Adicionar:</b> botão direito no vazio › Adicionar equipamento.</li>
@@ -11438,10 +11637,10 @@ const HELP_PAGES = [
   <li><b>Ligação:</b> botão direito para inserir equipamento em série, criar curvas, mudar a cor ou remover. Duplo clique cria um ponto de curva.</li>
   <li><b>Bays e arranjos:</b> na barra, "Adicionar bay"; no vazio, "Arranjo de barras".</li>
   <li><b>Giro automático:</b> orienta pelas ligações ao criá-las ou quando você pede.</li>
-  <li><b>Seleção:</b> arraste uma área, ou Ctrl/Shift + clique. Copiar, colar e excluir ficam em Ferramentas.</li>
+  <li><b>Seleção:</b> arraste uma área, ou Ctrl/Shift + clique. Copiar e colar ficam em Ferramentas; excluir é a tecla Del.</li>
   <li><b>Desfazer:</b> Ctrl+Z e Ctrl+Y, com até ${UI.maxUndo} passos.</li></ul>`},
 
- {id:'texts', grp:'Manual', icon:'🔤', title:'Textos, caixas e unidade geradoras', html:() =>
+ {id:'texts', grp:'Manual', icon:'🔤', title:'Textos e caixas', html:() =>
   `<ul><li>Botão direito no vazio › <b>Caixa de anotação</b> ou <b>Texto livre</b>. Duplo clique abre o painel de formatação.</li>
   <li>Tamanho, cor e negrito de nomes e medições: Configurações › Textos.</li>
   <li>Cada equipamento pode ter fonte própria nas medições (painel de edição › fonte das medições).</li></ul>`},
@@ -11472,7 +11671,7 @@ const HELP_PAGES = [
  {id:'files', grp:'Manual', icon:'💾', title:'Salvar, importar e exportar', html:() =>
   `<ul><li><b>Salvar no navegador</b> guarda neste computador (Ctrl+S). <b>Exportar projeto</b> gera um .json para compartilhar.</li>
   <li><b>PNG</b> e <b>SVG</b> exportam o diagrama limpo; <b>CSV</b> exporta relatório de equipamentos e log (abre no Excel).</li>
-  <li><b>Importar SVG de fundo</b> (modo Edição) traz um desenho como camada de apoio.</li>
+  <li><b>Cenários › Importar SVG/HTML</b> (modo Edição) traz um desenho como camada de apoio.</li>
   <li>Ao fechar a página com alterações não salvas, o navegador pede confirmação.</li></ul>`},
 
  {id:'trouble', grp:'Manual', icon:'🛟', title:'Problemas comuns', html:() =>
@@ -11563,37 +11762,6 @@ function openAbout(){
  });
 }
 
-
-/* ┌───────────────────────────────────────────────────────────┐
-   │ BLOCO J4 · INICIALIZAÇÃO                                  │
-   └───────────────────────────────────────────────────────────┘ */
-
-/* PROVISÓRIO: remova esta função quando o Grupo I existir (ele define a real).
-   Sem biblioteca, não há projeto de origem a esquecer. */
-function libForget(){
- store.del(KEYS.libCurrent);
- store.del(KEYS.libProgress);
-}
-
-function init(){
- document.title = `${APP_INFO.name}`;
- loadTheme();
- loadConfig();                       /* também carrega os níveis de tensão */
- buildBar();
-
- if(!load(true)){                    /* sem projeto salvo: parte do diagrama vazio */
-  renderTabs();
-  loadView();
- }
- syncBarState();
- renderLog();
- draw();
-
- /* guia na primeira abertura de cada versão (J3) */
- if(typeof openHelp === 'function' && store.raw(KEYS.helpSeen) !== APP_INFO.version) openHelp(true);
-}
-window.addEventListener('error', e => console.error('[app]', e.error || e.message));
-
 /* ╔═══════════════════════════════════════════════════════════╗
    ║ GRUPO K · INICIALIZAÇÃO                                   ║
    ║ Verificação de dependências, partida e proteção contra    ║
@@ -11655,9 +11823,6 @@ function runChecks(){
 /* ┌───────────────────────────────────────────────────────────┐
    │ BLOCO K2 · PARTIDA                                        │
    └───────────────────────────────────────────────────────────┘ */
-
-/* PROVISÓRIO: remova esta função quando o Grupo I existir (ele define a real). */
-/* (o libForget provisório continua no J4) */
 
 function init(){
  document.title = `${APP_INFO.name}`;
