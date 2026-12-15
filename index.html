@@ -674,7 +674,11 @@ g[data-id]:hover .port{ opacity:1; }
 
 .ed-meas{ display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; }
 .ed-font{ display:grid; grid-template-columns:1fr 56px 1fr; gap:10px; align-items:end; }
-
+.dj-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.dj-chip{ display:inline-flex; align-items:center; gap:4px; padding:2px 4px 2px 10px; background:var(--bg); border:1px solid var(--line); border-radius:999px; font-size:12px; }
+.dj-chip button{ padding:2px 6px; background:none; border:0; border-radius:50%; color:var(--zero); font-size:12px; cursor:pointer; }
+.dj-chip button:hover{ color:#ff8a80; }
+.dj-add{ display:flex; gap:6px; }
 .ed-foot{
  display:flex; gap:8px;
  padding:8px 10px;
@@ -869,7 +873,8 @@ body[data-mode="edit"] #modeBtn .dot{ background:#ff9800; }
  font-size:14px;
  z-index:var(--z-edit);
 }
-.ug-scroll{ flex:0 1 auto; min-height:0; overflow-y:auto; padding:12px; }
+.ug-scroll{ flex:0 1 auto; min-height:0; overflow-y:auto; padding:4px 12px 12px; }
+.ug-pane > .ug-sub:first-child{ margin-top:6px; }
 .ug-act{ display:flex; gap:8px; margin:4px 0 0; }
 .ug-top{ flex-shrink:0; padding:10px 12px 0; }
 
@@ -944,6 +949,9 @@ body[data-mode="edit"] #modeBtn .dot{ background:#ff9800; }
 
 /* botões de estado operativo */
 .ug-pw{ display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:8px; }
+.ug-av{ margin-bottom:8px; }
+.ug-av .btn{ width:100%; padding:5px 6px; font-size:11px; }
+.ug-av .btn.ok{ border-color:var(--ok); }
 .ug-pw .btn{
  flex-direction:row; gap:5px;
  min-height:0; padding:4px 6px;
@@ -1281,7 +1289,7 @@ const TYPE_DEFS = {
   degree:[1,9], meas:MEAS_ALL, conduct:'always',
   defaults:{kv:138, limitEnabled:false, availableMW:100, availableMvar:50, availableA:500,
             live:true, sync:false, syncAuto:false, syncMvar:20,
-            ctrl:'slack', setMW:50, setQ:0, ramp:60},
+            ctrl:'slack', setMW:50, setQ:0, ramp:60, autoDJ:[], unavail:false, qAbsPct:40},
   hit:{x:-18,y:-18,w:36,h:36},
   labelAuto:{x:0,y:32}, measureAuto:{x:0,y:50}
  },
@@ -1735,8 +1743,8 @@ const isSrc = n => n.type === 'source' || n.type === 'line';
 const isLive = n => !!n && (
  n.type === 'source' ? n.live !== false :
  n.type === 'line'   ? !!n.live : false);
- const isSyncUG = n => !!n && n.type === 'source' && n.sync === true && isLive(n);
- const isFixedUG = n => !!n && n.type === 'source' && n.ctrl === 'fixed' && !n.sync && isLive(n);
+const isSyncUG  = n => !!n && n.type === 'source' && n.sync === true && !n.trans && isLive(n);
+const isFixedUG = n => !!n && n.type === 'source' && isLive(n) && (!!n.trans || (n.ctrl === 'fixed' && !n.sync));
 const isSlackUG = n => isLive(n) && !isSyncUG(n) && !isFixedUG(n);
 
 /* B5.7 · Persistência segura no navegador */
@@ -2608,13 +2616,19 @@ const EPS = 1e-6;
 /* C4.1 · Demanda dos equipamentos que consomem ou injetam
    p>0 consome · q>0 consome (carga, reator) · q<0 fornece (capacitor, compensador) */
 function demandOf(n){
-   if(isSyncUG(n)) return {p:0, q:n.syncAuto === true ? 0 : -num(n.syncMvar)};
+ if(isSyncUG(n)){
+  const c = ugCapab(n, 0);
+  return {p:0, q:n.syncAuto === true ? 0 : -clamp(num(n.syncMvar), -c.abs, c.inj)};
+ }
  if(isFixedUG(n)){
   const cap = n.limitEnabled ? Math.max(0, num(n.availableMW)) : Infinity;
-  const qc  = n.limitEnabled ? Math.max(0, num(n.availableMvar)) : Infinity;
-  return {p:-Math.min(Math.max(0, num(n.setMW)), cap), q:-clamp(num(n.setQ), -qc, qc)};
+  const sp = n.trans ? num(n.trans.p) : num(n.setMW);
+  /* conversão para síncrono: só os MW descem; os Mvar seguem o valor do síncrono */
+  const sq = n.trans ? (n.trans.stop ? num(n.trans.q) : (n.sync ? num(n.syncMvar) : num(n.trans.q))) : num(n.setQ);
+  const p = Math.min(Math.max(0, sp), cap), c = ugCapab(n, p);
+  return {p:-p, q:-clamp(sq, -c.abs, c.inj)};
  }
-   if(n.type === 'load'){
+ if(n.type === 'load'){
   const p = Math.max(0, mwOf(n));
   return {p, q:p * Math.tan(Math.acos(fpOf(n)))};
  }
@@ -2634,6 +2648,15 @@ const supplyCap = n =>
 
 /* potência máxima de uma unidade em Controle Manual: set point, limitado pela disponibilidade */
 const fixedCap = n => Math.max(0, -demandOf(n).p);
+
+/* Capabilidade simplificada (curva P-Q): quanto Mvar a unidade pode injetar e absorver com p MW.
+   S vem da disponibilidade (MW e Mvar); sem limite ativado, não há restrição. */
+function ugCapab(n, p){
+ if(!n.limitEnabled) return {inj:Infinity, abs:Infinity};
+ const pm = Math.max(0, num(n.availableMW)), qm = Math.max(0, num(n.availableMvar));
+ const inj = Math.sqrt(Math.max(0, pm * pm + qm * qm - p * p));
+ return {inj, abs:inj * clamp(num(n.qAbsPct, 40), 0, 100) / 100};
+}
 
 /* C4.3 · Eliminação de Gauss com dois lados direitos (P e Q de uma vez) */
 function gaussSolve2(A, b1, b2){
@@ -2785,8 +2808,8 @@ const autos = members.filter(m => isSyncUG(m) && m.syncAuto === true);  if(!auto
   });
   const share = need / autos.length;
   autos.forEach(m => {
-   const lim = m.limitEnabled ? Math.max(0, num(m.availableMvar)) : Infinity;
-   autoQ[m.id] = -clamp(share, -lim, lim);        /* negativo = fornece */
+   const c = ugCapab(m, 0);
+   autoQ[m.id] = -clamp(share, -c.abs, c.inj);        /* negativo = fornece */
   });
  });
 
@@ -3170,8 +3193,12 @@ function buildCapacity(g, flow, m){
   if(n.type === 'source' && isLive(n) && (m.P[n.id] || 0) < -0.05)
    cap.warnings.push(`${n.name}: absorvendo ${f1(-m.P[n.id])} MW (geração maior que a carga).`);
 
-  if(n.type === 'source' && n.limitEnabled)
-   cap.supply[n.id] = {used:Math.max(0, m.P[n.id] || 0), available:num(n.availableMW)};
+  if(n.type === 'source' && n.limitEnabled){
+   const p = Math.max(0, m.P[n.id] || 0), q = m.Q[n.id] || 0, c = ugCapab(n, p);
+   const over = isLive(n) && !flow.fault && (q > c.inj + 0.05 || q < -c.abs - 0.05);
+   cap.supply[n.id] = {used:p, available:num(n.availableMW), q, qInj:c.inj, qAbs:c.abs, qOver:over};
+   if(over) cap.warnings.push(`${n.name}: reativo de ${f1(q)} Mvar fora da capabilidade (−${f1(c.abs)} a +${f1(c.inj)}).`);
+  }
 
   if((n.type === 'line' || n.type === 'trafo') && n.capacityEnabled){
    const p = Math.abs(m.P[n.id] || 0), q = Math.abs(m.Q[n.id] || 0), a = m.I[n.id] || 0;
@@ -3416,7 +3443,7 @@ function solveNetwork(sub){
    (posição, rotação, nomes e textos não entram) */
 const NON_ELECTRICAL = new Set([
  'x','y','rot','name','labelPos','measurePos','meas','mfont','operationTag','hor','len',
- 'tertiarySide','last','sourceData','templateData','points','color','hidden','tgtMW','tgtSyncMvar','tgtQ','ramp','toCag'
+ 'tertiarySide','last','sourceData','templateData','points','color','hidden','tgtMW','tgtSyncMvar','tgtQ','ramp','toCag','toSync','autoDJ', 'unavail'
 ]);
 
 const modelSignature = sub =>
@@ -4369,6 +4396,7 @@ function dupNode(node){
  c.x += VISUAL.copyOffset; c.y += VISUAL.copyOffset;
  c.name = nextName(node.type, node.kv);
  delete c.operationTag; delete c.last;
+ if(c.autoDJ) c.autoDJ = [];
  S.nodes.push(c);
  invalidateIndex();
  clearSelection();
@@ -4427,21 +4455,21 @@ function triangle(c){
         `<polygon points="${pts}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`;
 }
 
-/* E1.3 · Equipamentos de uma ligação (ancoragem em círculo) */
-const C_GEN_ON   = '#2196f3';     /* gerando */
-const C_GEN_IDLE = '#00c853';     /* em serviço, sem gerar */
-const C_GEN_SYNC = '#ffd600';     /* síncrono: só reativo */
-const C_GEN_OFF  = '#ff2d2d';     /* fora de serviço */
+const C_GEN_ON   = '#2196f3';     /* em serviço */
+const C_GEN_IDLE = '#2196f3';     /* em serviço, sem gerar (também azul) */
+const C_GEN_STOP = '#00c853';     /* parada, disponível */
+const C_GEN_SYNC = '#ffd600';     /* síncrono */
+const C_GEN_OFF  = '#ff2d2d';     /* indisponível (fora de serviço) */
 
-/* 'gen' | 'idle' | 'sync' | 'off' */
+/* 'gen' | 'idle' | 'sync' | 'stopped' | 'off' */
 function genState(n){
- if(!isLive(n)) return 'off';
+ if(!isLive(n)) return n.unavail ? 'off' : 'stopped';
  if(n.sync === true) return 'sync';
  const p = Math.abs(M.P[n.id] || 0), q = Math.abs(M.Q[n.id] || 0);
  return p > 0.005 || q > 0.005 ? 'gen' : 'idle';
 }
 
-const GEN_COLOR = {gen:C_GEN_ON, idle:C_GEN_IDLE, sync:C_GEN_SYNC, off:C_GEN_OFF};
+const GEN_COLOR = {gen:C_GEN_ON, idle:C_GEN_IDLE, sync:C_GEN_SYNC, stopped:C_GEN_STOP, off:C_GEN_OFF};
 
 function symSource(n){
  const c = energizedColor(n);
@@ -6163,6 +6191,11 @@ function pasteSelection(){
   madeNodes.push(n.id);
  });
 
+ madeNodes.forEach(id => {            /* disjuntores da automação: só os que também foram copiados */
+  const n = byId(id);
+  if(n?.autoDJ) n.autoDJ = n.autoDJ.map(x => map.get(x)).filter(Boolean);
+ });
+
  copiedLinks.forEach(src => {
   const a = map.get(src.a), b = map.get(src.b);
   if(!a || !b) return;
@@ -6260,8 +6293,8 @@ const tipSection = (title, body) =>
 /* F5.3 · Blocos por assunto */
 function tipElectrical(n){
  const v = nodeVals(n);
-const GEN_TXT = {gen:'EM SERVIÇO · GERANDO', idle:'EM SERVIÇO · SEM GERAÇÃO', sync:'EM SERVIÇO · SÍNCRONO', off:'FORA DE SERVIÇO'};
- const GEN_CLS = {gen:'good', idle:'warn', sync:'good', off:'crit'};
+const GEN_TXT = {gen:'EM SERVIÇO · GERANDO', idle:'EM SERVIÇO · SEM GERAÇÃO', sync:'EM SERVIÇO · SÍNCRONO', stopped:'PARADA · DISPONÍVEL', off:'FORA DE SERVIÇO (INDISPONÍVEL)'};
+ const GEN_CLS = {gen:'good', idle:'good', sync:'good', stopped:'warn', off:'crit'};
  const st = n.type === 'source' ? tipRow('Estado:', GEN_TXT[genState(n)], GEN_CLS[genState(n)]) : '';
 const ct = n.type === 'source' && isLive(n)
   ? tipRow('Controle:', n.sync ? (n.syncAuto ? 'SÍNCRONO · AUTOMÁTICO' : 'SÍNCRONO · MANUAL')
@@ -6355,7 +6388,8 @@ function tipLimits(n){
   const s = cap.supply[n.id];
   return tipSection('Limites Operativos',
    tipRow('Disponível:', `${f2(num(n.availableMW))} MW · ${f2(num(n.availableMvar))} Mvar`) +
-   (s ? tipRow('Em uso:', `${f2(s.used)} MW`, s.used >= s.available - 1e-3 ? 'warn' : '') : ''));
+   (s ? tipRow('Em uso:', `${f2(s.used)} MW`, s.used >= s.available - 1e-3 ? 'warn' : '') +
+        tipRow('Reativo permitido:', `−${f1(s.qAbs)} a +${f1(s.qInj)} Mvar`, s.qOver ? 'crit' : '') : ''));
  }
  return '';
 }
@@ -6506,13 +6540,29 @@ const EDIT_SECTIONS = [
   show:n => n.type === 'source',
   extra:n => `<div class="ed-f wide ed-btns"><button class="btn primary" data-act="ugpanel">📊 Abrir painel de controle</button></div>`},
 
+{id:'ugauto', title:'Automação de Partida e Parada', open:false,
+  show:n => n.type === 'source',
+  extra:n => {
+   const cur = (n.autoDJ || []).map(id => byId(id)).filter(b => b && b.type === 'breaker');
+   const all = S.nodes.filter(x => x.type === 'breaker' && x.name);
+   return `<div class="ed-f wide"><label>Disjuntores da unidade</label><div class="dj-chips">` +
+    (cur.length
+     ? cur.map(b => `<span class="dj-chip">${esc(b.name)}<button data-act="djdel" data-id="${esc(b.id)}" title="Remover">✕</button></span>`).join('')
+     : `<span class="ed-sub">Nenhum: serão detectados automaticamente na Partida.</span>`) + `</div></div>` +
+    `<div class="ed-f wide"><div class="dj-add"><input class="inp" id="djInput" list="djList" placeholder="Digite o nome (ex.: 14K4)" autocomplete="off">` +
+    `<button class="btn" data-act="djadd">Adicionar</button></div>` +
+    `<datalist id="djList">${all.map(b => `<option value="${esc(b.name)}">`).join('')}</datalist></div>` +
+    `<div class="ed-f wide ed-btns"><button class="btn" data-act="djauto">🔎 Detectar os mais próximos</button></div>` +
+    `<p class="ed-sub">Na <b>Partida</b> estes disjuntores fecham e a unidade entra em serviço em Controle Manual, com 0 MW e 0 Mvar. Na <b>Parada</b> ela desce na rampa e os disjuntores abrem.</p>`;
+  }},
+
  {id:'limits', title:'Limites operativos', open:false,
   show:n => ['source', 'line', 'trafo', 'load'].includes(n.type) && !isGrounding(n),
   fields:[
    {k:'limitEnabled', t:'chk', label:'Limitar a disponibilidade da unidade geradora', show:n => n.type === 'source'},
    {k:'availableMW',   t:'num', label:'Disponível (MW)',   min:0, max:100000, step:1, show:n => n.type === 'source' && n.limitEnabled},
-   {k:'availableMvar', t:'num', label:'Disponível (Mvar)', min:0, max:100000, step:1, show:n => n.type === 'source' && n.limitEnabled},
-
+   {k:'availableMvar', t:'num', label:'Disponível (Mvar), com a potência máxima', min:0, max:100000, step:1, show:n => n.type === 'source' && n.limitEnabled},
+   {k:'qAbsPct', t:'num', label:'Absorção de Mvar (% da capacidade de injeção)', min:0, max:100, step:5, show:n => n.type === 'source' && n.limitEnabled},
    {k:'capacityEnabled', t:'chk', label:'Aplicar limites de carregamento', show:n => n.type === 'line' || isPowerTrafo(n)},
    {k:'ratingMW',   t:'num', label:'Normal (MW)',   min:0, max:100000, step:1, show:n => n.capacityEnabled},
    {k:'ratingMvar', t:'num', label:'Normal (Mvar)', min:0, max:100000, step:1, show:n => n.capacityEnabled},
@@ -6713,12 +6763,14 @@ function edApply(n, el){
  if(block){ toast(block); edRender(); return; }
 
 if(k === 'ctrl' && n.type === 'source'){ ugSetCtrl(n, v); edRender(); return; }
+if(k === 'sync' && n.type === 'source'){ ugFlipRole(n); edRender(); return; }
+if(k === 'live' && n.type === 'source' && v) n.unavail = false;
 
  push();
  n[k] = v;
 
- if(k === 'setMW'){ delete n.tgtMW; delete n.toCag; }
- if(k === 'setQ'){ delete n.tgtQ; delete n.toCag; }             /* edição direta cancela rampa pendente */
+ if(k === 'setMW'){ delete n.tgtMW; delete n.toCag; delete n.toSync; }
+ if(k === 'setQ'){ delete n.tgtQ; delete n.toCag; delete n.toSync; }             /* edição direta cancela rampa pendente */
  if(k === 'syncMvar') delete n.tgtSyncMvar;
 
  if(k === 'trafoKind') n.windings = v === 'grounding' ? 1 : (Number(n.windings) === 3 ? 3 : 2);
@@ -6741,6 +6793,15 @@ if(k === 'ctrl' && n.type === 'source'){ ugSetCtrl(n, v); edRender(); return; }
 $('edit').addEventListener('change', e => {
  const n = byId(editId), el = e.target;
  if(!n) return;
+
+ if(el.dataset.dj){
+  push();
+  const set = new Set((n.autoDJ || []).filter(id => byId(id)?.type === 'breaker'));
+  if(el.checked) set.add(el.dataset.dj); else set.delete(el.dataset.dj);
+  n.autoDJ = [...set];
+  draw();
+  return;
+ }
 
  if(el.dataset.k){ edApply(n, el); return; }
 
@@ -6778,9 +6839,14 @@ $('edit').addEventListener('click', e => {
  else if(act === 'measreset'){ push(); delete n.meas; draw(); edRender(); }
  else if(act === 'fontreset'){ push(); delete n.mfont; draw(); edRender(); }
  else if(act === 'tag'){ const r = e.target.getBoundingClientRect(); menuTag(n, r.left, r.bottom); }
+ else if(act === 'djadd') djAdd(n);
+ else if(act === 'djauto') djAuto(n);
+ else if(act === 'djdel') djDel(n, e.target.closest('[data-act]').dataset.id);
 });
 
-
+$('edit').addEventListener('keydown', e => {
+ if(e.key === 'Enter' && e.target.id === 'djInput'){ e.preventDefault(); const n = byId(editId); if(n) djAdd(n); }
+});
 /* ┌───────────────────────────────────────────────────────────┐
    │ BLOCO G2 · MENUS DE CONTEXTO (botão direito / pressão)    │
    │ Item: [rótulo, função, perigoso?] · '-' = separador       │
@@ -7705,6 +7771,11 @@ function tplInsert(t, w){
   added.push(n.id);
  });
 
+added.forEach(id => {
+  const n = byId(id);
+  if(n?.autoDJ) n.autoDJ = n.autoDJ.map(x => map.get(x)).filter(Boolean);
+ });
+
  sub.links.forEach(l => {
   l.a = map.get(l.a); l.b = map.get(l.b);
   l.points = (l.points || []).map(p => ({x:p.x + ox, y:p.y + oy}));
@@ -7793,12 +7864,13 @@ function tplSettingsAction(btn){
 
 /* G8.1 · Catálogos */
 const UG_MODES = {
- slack:  {name:'CAG', ico:'⚖', hint:'A unidade acompanha a carga: entrega os MW que a rede pedir.'},
+slack:  {name:'CAG', ico:'⚖', hint:'A unidade acompanha a carga: entrega os MW que a rede pedir. O reativo é consequência da rede, dentro da capabilidade.'},
 fixed:  {name:'Controle Manual', ico:'🎯', hint:'Você define os MW e os Mvar. Tensão e corrente são automáticas.'},
 smanual:{name:'Controle Manual', ico:'🎯', hint:'Você define os Mvar trocados com a rede. Não há potência ativa.'},
  sauto:  {name:'Automático', ico:'🤖', hint:'O reativo é automático: a unidade supre a necessidade de Mvar da rede.'}
 };
-const UG_STATE = {gen:'Em serviço · gerando', idle:'Em serviço · sem geração', sync:'Em serviço · síncrono', off:'Fora de serviço'};
+const UG_STATE = {gen:'Em serviço · gerando', idle:'Em serviço · sem geração', sync:'Em serviço · síncrono',
+                  stopped:'Parada · disponível', off:'Fora de serviço'};
 const UG_TABS  = [['ctl', '🎛 Controle'], ['dat', '📋 Medições'], ['trd', '📈 Tendência']];
 const UG_FIELDS = {
  setMW:   {min:0,       max:100000, step:1},
@@ -7822,9 +7894,63 @@ dragByHead(ugPanel);
 /* G8.2 · Consultas */
 const ugMode = n => n.sync ? (n.syncAuto === true ? 'sauto' : 'smanual') : (n.ctrl === 'fixed' ? 'fixed' : 'slack');
 const ugUnit = n => n.sync ? 'Mvar' : 'MW';
-const ugSignature = n => [isLive(n), ugMode(n), mode].join('|');
+const ugSignature = n => [isLive(n), ugMode(n), mode, !!n.trans, !!n.unavail].join('|');
 const ugKeys = n => n.sync ? (n.syncAuto === true ? [] : ['syncMvar']) : (n.ctrl === 'fixed' ? ['setMW', 'setQ'] : []);
 const ugUnitOf = k => k === 'setMW' ? 'MW' : 'Mvar';
+
+/* disjuntores da automação que ainda existem no diagrama */
+const ugBreakers = (n, nodes = S.nodes) =>
+ (n.autoDJ || []).map(id => nodes.find(x => x.id === id)).filter(b => b && b.type === 'breaker');
+
+/* disjuntores mais próximos da unidade: para no primeiro de cada caminho e não passa de barra, linha ou carga */
+function ugAutoBreakers(n){
+ const g = buildGraph(S), found = [], seen = new Set([n.id]), q = [[n.id, 0]];
+ for(let h = 0; h < q.length; h++){
+  const [id, d] = q[h];
+  for(const e of g.adj.get(id) || []){
+   if(seen.has(e.to)) continue;
+   seen.add(e.to);
+   const o = g.nodes.get(e.to);
+   if(o.type === 'breaker'){ found.push(o.id); continue; }
+   if(['bus', 'earth', 'source', 'line', 'load'].includes(o.type)) continue;
+   if(d < 8) q.push([e.to, d + 1]);
+  }
+ }
+ return found;
+}
+
+function djAdd(n){
+ const inp = $('djInput'), q = normText(inp?.value).trim();
+ if(!q) return;
+ const brk = S.nodes.filter(x => x.type === 'breaker');
+ let list = brk.filter(b => normText(b.name) === q);
+ if(!list.length){ const part = brk.filter(b => normText(b.name).includes(q)); if(part.length === 1) list = part; }
+ if(!list.length){ toast(`Disjuntor "${inp.value.trim()}" não encontrado neste diagrama.`); return; }
+
+ const cur = new Set(n.autoDJ || []), novos = list.filter(b => !cur.has(b.id));
+ if(!novos.length){ toast('Este disjuntor já está na lista.'); inp.value = ''; return; }
+ push();
+ n.autoDJ = [...cur, ...novos.map(b => b.id)];
+ draw(); edRender();
+ $('djInput')?.focus();
+}
+
+function djAuto(n){
+ const found = ugAutoBreakers(n);
+ if(!found.length){ toast('Nenhum disjuntor encontrado ligado a esta unidade.'); return; }
+ const cur = new Set(n.autoDJ || []), novos = found.filter(id => !cur.has(id));
+ if(!novos.length){ toast('Os disjuntores mais próximos já estão na lista.'); return; }
+ push();
+ n.autoDJ = [...cur, ...novos];
+ draw(); edRender();
+ toast(`Detectado(s): ${novos.map(id => byId(id)?.name).join(', ')}.`);
+}
+
+function djDel(n, id){
+ push();
+ n.autoDJ = (n.autoDJ || []).filter(x => x !== id);
+ draw(); edRender();
+}
 
 /* valor mostrado no campo: o digitado, senão o alvo da rampa, senão o atual */
 function ugBase(n, k){
@@ -7854,65 +7980,189 @@ function ugBounds(n, k){
  const f = UG_FIELDS[k];
  if(!n.limitEnabled) return {min:f.min, max:f.max};
  if(k === 'setMW') return {min:0, max:Math.max(0, num(n.availableMW))};
- const c = Math.max(0, num(n.availableMvar));
- return {min:-c, max:c};
+ const p = k === 'setQ' ? clamp(ugBase(n, 'setMW'), 0, Math.max(0, num(n.availableMW))) : 0;
+ const c = ugCapab(n, p);
+ return {min:-round(c.abs, 1), max:round(c.inj, 1)};
 }
 
 /* G8.3 · Ações (painel e menu do botão direito) */
 function ugLog(n, msg){ if(mode === 'op') addLog(n.name + ' ' + msg, 'ok'); }
 
 function ugClearRamp(n){
- delete n.tgtMW; delete n.tgtSyncMvar; delete n.tgtQ; delete n.toCag;
+ delete n.tgtMW; delete n.tgtSyncMvar; delete n.tgtQ; delete n.toCag; delete n.trans;
  if(n.id === ugId) ugPend = {};
 }
 
 /* simula a rede com a unidade em CAG: potência ativa e reativa que ela entregaria */
-function ugCagTarget(n){
+function ugCagTarget(n, start = false){
  const sub = {id:S.id, name:S.name, nodes:clone(S.nodes), links:clone(S.links), notes:[]};
  const u = sub.nodes.find(x => x.id === n.id);
  if(!u) return {p:0, q:0};
+ delete u.trans;
  u.ctrl = 'slack'; u.sync = false;
+ if(start){
+  u.live = true;
+  (n.autoDJ || []).forEach(id => { const b = sub.nodes.find(x => x.id === id); if(b && b.type === 'breaker') b.closed = true; });
+ }
  try{
   const m = solveNetwork(sub).model;
   return {p:Math.max(0, m.P[n.id] || 0), q:m.Q[n.id] || 0};
  }catch(err){ console.warn('[CAG]', err); return {p:0, q:0}; }
 }
+/* Mvar que a unidade entregaria como síncrono em modo automático */
+function ugSyncTarget(n){
+ const sub = {id:S.id, name:S.name, nodes:clone(S.nodes), links:clone(S.links), notes:[]};
+ const u = sub.nodes.find(x => x.id === n.id);
+ if(!u) return 0;
+ delete u.trans;
+ u.sync = true; u.syncAuto = true;
+ try{ return solveNetwork(sub).model.Q[n.id] || 0; }
+ catch(err){ console.warn('[síncrono]', err); return 0; }
+}
 
-function ugPower(n, on){
- if(isLive(n) === on) return;
+/* Partida: fecha os disjuntores, entra em serviço como gerador (CAG) e sobe em rampa a partir de zero */
+/* Partida: fecha os disjuntores e entra em serviço em Controle Manual, a 0 MW / 0 Mvar. Sem rampa. */
+function ugStart(n){
+ if(isLive(n) || n.unavail) return;
+ if(!(n.autoDJ || []).length){
+  const a = ugAutoBreakers(n);
+  if(a.length){ n.autoDJ = a; toast('Disjuntores detectados: ' + a.map(id => byId(id)?.name).join(', ')); }
+ }
+ const djs = ugBreakers(n);
+
+ const blk = djs.find(b => !b.closed && tagBlocks(b, 'close'));
+ if(blk){
+  const msg = tagBlocks(blk, 'close');
+  addLog(`${n.name} — partida bloqueada: ${msg}`, 'err');
+  toast(msg);
+  return;
+ }
+
  push();
- n.live = on; n.last = Date.now();
- ugLog(n, on ? 'LIGADA (EM SERVIÇO)' : 'DESLIGADA (FORA DE SERVIÇO)');
+ ugClearRamp(n);
+ const closed = [];
+ djs.forEach(b => { if(!b.closed){ b.closed = true; b.last = Date.now(); closed.push(b.name || 'disjuntor'); } });
+ n.sync = false; n.ctrl = 'fixed'; n.setMW = 0; n.setQ = 0;
+ n.live = true; n.last = Date.now();
+ ugLog(n, 'PARTIDA' + (closed.length ? ' · disjuntores fechados: ' + closed.join(', ') : '') +
+          ' · gerador em Controle Manual (0 MW · 0 Mvar)');
  draw();
 }
 
-function ugFlipRole(n){
- if(!isLive(n)) return;
+/* conclui a parada: abre os disjuntores e tira a unidade de serviço */
+function ugFinishStop(n, nodes){
+ const opened = [];
+ ugBreakers(n, nodes).forEach(b => {
+  if(!b.closed) return;
+  const blk = tagBlocks(b, 'open');
+  if(blk){ ugLog(n, 'parada: ' + (b.name || 'disjuntor') + ' não abriu (' + blk + ')'); return; }
+  b.closed = false; b.last = Date.now(); opened.push(b.name || 'disjuntor');
+ });
+ delete n.trans;
+ n.live = false; n.last = Date.now();
+ ugLog(n, 'PARADA concluída' + (opened.length ? ' · disjuntores abertos: ' + opened.join(', ') : ''));
+}
+
+/* Parada: desce MW e Mvar em rampa até zero; no fim, abre os disjuntores */
+function ugStopUnit(n){
+ if(!isLive(n) || n.trans?.stop) return;
+ if(!(n.autoDJ || []).length){
+  const a = ugAutoBreakers(n);
+  if(a.length){ n.autoDJ = a; toast('Disjuntores detectados: ' + a.map(id => byId(id)?.name).join(', ')); }
+ }
+ const djs = ugBreakers(n);
+
+ const blk = djs.find(b => b.closed && tagBlocks(b, 'open'));
+ if(blk){
+  const msg = tagBlocks(blk, 'open');
+  addLog(`${n.name} — parada bloqueada: ${msg}`, 'err');
+  toast(msg);
+  return;
+ }
+
+ const p = Math.max(0, M.P[n.id] || 0), q = M.Q[n.id] || 0;
+ const ramped = Math.max(0, num(n.ramp)) > 0;
  push();
- n.sync = !n.sync; n.last = Date.now();
  ugClearRamp(n);
- ugLog(n, n.sync ? 'revertida para SÍNCRONO' : 'revertida para GERADOR');
+ n.last = Date.now();
+
+ if(ramped && (p > 0.05 || Math.abs(q) > 0.05)){
+  n.trans = {p:round(p, 3), q:round(q, 3), tp:0, tq:0, stop:true};
+  ugLog(n, 'em PARADA: rampa de ' + f1(p) + ' MW e ' + f1(q) + ' Mvar até zero');
+ }else ugFinishStop(n, S.nodes);
+ draw();
+}
+
+function ugPower(n, on){ if(on) ugStart(n); else ugStopUnit(n); }
+
+/* Indisponível (só com a unidade parada) / Disponível */
+function ugSetAvail(n, avail){
+ if(avail){
+  if(!n.unavail) return;
+  push();
+  n.unavail = false; n.last = Date.now();
+  ugLog(n, 'DISPONÍVEL (parada)');
+ }else{
+  if(isLive(n) || n.unavail) return;
+  push();
+  ugClearRamp(n);
+  n.unavail = true; n.last = Date.now();
+  ugLog(n, 'INDISPONÍVEL (fora de serviço)');
+ }
+ draw();
+}
+
+/* Converter para síncrono: Controle Manual síncrono; os MW descem a 0 em rampa e os Mvar ficam como estão.
+   Reverter para gerador: Controle Manual com 0 MW e os mesmos Mvar. Os modos automáticos só por escolha do usuário. */
+function ugFlipRole(n){
+ if(!isLive(n) || n.unavail) return;
+ const p = Math.max(0, M.P[n.id] || 0), q = M.Q[n.id] || 0;
+ const ramped = Math.max(0, num(n.ramp)) > 0;
+ push();
+ ugClearRamp(n);
+ n.last = Date.now();
+
+ if(!n.sync){                                          /* gerador → síncrono (manual) */
+  const b = ugBounds(n, 'syncMvar');
+  n.sync = true; n.syncAuto = false; n.ctrl = 'slack';
+  n.syncMvar = clamp(round(q, 1), b.min, b.max);
+  if(ramped && p > 0.05){
+   n.trans = {p:round(p, 3), tp:0, conv:true};
+   ugLog(n, 'convertida para SÍNCRONO (Controle Manual): rampa de ' + f1(p) + ' MW para 0 · ' + f1(n.syncMvar) + ' Mvar mantidos');
+  }else ugLog(n, 'convertida para SÍNCRONO (Controle Manual) · ' + f1(n.syncMvar) + ' Mvar');
+ }else{                                                /* síncrono → gerador (manual) */
+  const b = ugBounds(n, 'setQ');
+  n.sync = false; n.ctrl = 'fixed';
+  n.setMW = 0; n.setQ = clamp(round(q, 1), b.min, b.max);
+  ugLog(n, 'revertida para GERADOR (Controle Manual) · 0 MW · ' + f1(n.setQ) + ' Mvar');
+ }
  draw();
 }
 
 function ugSetCtrl(n, m){
- if(!UG_MODES[m] || ugMode(n) === m) return;
+ if(!UG_MODES[m] || ugMode(n) === m || n.unavail) return;
  const p = Math.max(0, M.P[n.id] || 0), q = M.Q[n.id] || 0;     /* o que a unidade entrega agora */
  push();
- ugClearRamp(n);
 
- /* Manual → CAG: rampa (MW e Mvar) do valor atual até o que o CAG entregaria */
- if(m === 'slack' && n.ctrl === 'fixed' && !n.sync && isLive(n)){
-  const t = ugCagTarget(n);
-  if(Math.max(0, num(n.ramp)) > 0 && (Math.abs(t.p - p) > 0.05 || Math.abs(t.q - q) > 0.05)){
-   n.setMW = round(p, 1);  n.setQ = round(q, 1);
-   n.tgtMW = round(t.p, 1); n.tgtQ = round(t.q, 1);
-   n.toCag = true;
-   n.last = Date.now();
-   ugLog(n, 'indo para CAG: rampa para ' + f1(n.tgtMW) + ' MW e ' + f1(n.tgtQ) + ' Mvar');
-   draw();
-   return;
+ /* síncrono: a rampa de conversão em andamento continua; só os alvos de Mvar são limpos */
+ if(n.sync){ delete n.tgtSyncMvar; if(n.id === ugId) ugPend = {}; }
+ else ugClearRamp(n);
+
+ /* Manual → CAG: o modo vale já; a rampa até o valor do CAG corre por trás */
+ if(m === 'slack' && n.ctrl === 'fixed' && !n.sync){
+  n.ctrl = 'slack'; n.last = Date.now();
+  if(isLive(n)){
+   const t = ugCagTarget(n);
+   if(Math.max(0, num(n.ramp)) > 0 && (Math.abs(t.p - p) > 0.05 || Math.abs(t.q - q) > 0.05)){
+    n.trans = {p:round(p, 3), q:round(q, 3), tp:round(t.p, 1), tq:round(t.q, 1), cag:true};
+    ugLog(n, 'em modo CAG: rampa para ' + f1(n.trans.tp) + ' MW e ' + f1(n.trans.tq) + ' Mvar');
+    draw();
+    return;
+   }
   }
+  ugLog(n, 'em modo CAG');
+  draw();
+  return;
  }
 
  if(m === 'slack' || m === 'fixed') n.ctrl = m; else n.syncAuto = (m === 'sauto');
@@ -7936,7 +8186,7 @@ function ugApplyValue(n, k, v, rec = true){
  v = clamp(num(v), b.min, b.max);
  if(rec) push();
  n.last = Date.now();
- delete n.toCag;
+ delete n.toCag; delete n.toSync;
  if(Math.max(0, num(n.ramp)) <= 0 || Math.abs(v - num(n[k])) < 1e-9){
   n[k] = v; delete n[tk];
   ugLog(n, 'ajustada para ' + f1(v) + ' ' + unit);
@@ -7965,11 +8215,32 @@ function ugApplyAll(n){
 
 /* interrompe qualquer rampa: a unidade fica nos valores em que estiver */
 function ugStopRamp(n){
+ if(n.trans){
+  const t = n.trans;
+  push();
+  delete n.trans;
+  const q = t.conv ? (M.Q[n.id] || 0) : t.q;
+  if(n.sync && t.stop){                                  /* parada de síncrono cancelada */
+   const b = ugBounds(n, 'syncMvar');
+   n.syncAuto = false; n.syncMvar = clamp(round(q, 1), b.min, b.max);
+   n.last = Date.now();
+   ugLog(n, 'rampa interrompida: síncrono em Controle Manual com ' + f1(n.syncMvar) + ' Mvar');
+  }else{
+   const bp = ugBounds(n, 'setMW'), bq = ugBounds(n, 'setQ');
+   n.sync = false; n.ctrl = 'fixed';
+   n.setMW = clamp(round(t.p, 1), bp.min, bp.max);
+   n.setQ  = clamp(round(q, 1), bq.min, bq.max);
+   n.last = Date.now();
+   ugLog(n, 'rampa interrompida: gerador em Controle Manual com ' + f1(n.setMW) + ' MW e ' + f1(n.setQ) + ' Mvar');
+  }
+  draw();
+  return;
+ }
+
  const keys = Object.keys(UG_TGT).filter(k => n[UG_TGT[k]] !== undefined);
  if(!keys.length) return;
  push();
  keys.forEach(k => { delete n[UG_TGT[k]]; delete ugPend[k]; });
- delete n.toCag;
  n.last = Date.now();
  ugLog(n, 'rampa interrompida em ' + keys.map(k => f1(num(n[k])) + ' ' + ugUnitOf(k)).join(' · '));
  draw();
@@ -7982,10 +8253,14 @@ function ugQuick(n, k, d){ ugApplyValue(n, k, ugBase(n, k) + d); }
 function sourceItems(n){
  const on = isLive(n), m = ugMode(n), items = [];
  items.push(['📊 Painel de controle…', () => openUgPanel(n.id, lastMouse.x, lastMouse.y)], '-');
- items.push(on ? ['⏹ Desligar', () => ugPower(n, false)] : ['⏻ Ligar', () => ugPower(n, true)]);
+
+ if(n.unavail){ items.push(['✅ Disponível', () => ugSetAvail(n, true)]); return items; }
+
+ items.push(on ? ['⏹ Parada', () => ugPower(n, false)] : ['⏻ Partida', () => ugPower(n, true)]);
+ if(!on) items.push(['⛔ Indisponível', () => ugSetAvail(n, false)]);
  if(on){
-  items.push([n.sync ? '🔄 Reverter para Gerador' : '🔄 Reverter para Síncrono', () => ugFlipRole(n)]);
-  (n.sync ? ['smanual', 'sauto'] : ['slack', 'fixed']).filter(k => k !== m).forEach(k =>
+  items.push([n.sync ? '🔄 Reverter para Gerador' : '🔄 Converter para Síncrono', () => ugFlipRole(n)]);
+  (n.sync ? ['sauto', 'smanual'] : ['slack', 'fixed']).filter(k => k !== m).forEach(k =>
    items.push([UG_MODES[k].ico + ' Passar para ' + (n.sync && k === 'smanual' ? 'Controle Manual' : UG_MODES[k].name), () => ugSetCtrl(n, k)]));
   if(m === 'fixed') items.push(['＋ Aumentar 10 MW', () => ugQuick(n, 'setMW', 10)], ['－ Reduzir 10 MW', () => ugQuick(n, 'setMW', -10)]);
   if(m === 'smanual') items.push(['＋ Aumentar 10 Mvar', () => ugQuick(n, 'syncMvar', 10)], ['－ Reduzir 10 Mvar', () => ugQuick(n, 'syncMvar', -10)]);
@@ -8003,25 +8278,37 @@ function ugRampTick(){
 
  P.subs.forEach(sub => sub.nodes.forEach(n => {
   if(n.type !== 'source') return;
+  if(n.trans && !isLive(n)) delete n.trans;               /* unidade tirada de serviço fora da automação */
+  const step = Math.max(0, num(n.ramp)) / 60 * dt;
 
+  /* rampas de set point */
   Object.keys(UG_TGT).forEach(k => {
    const tk = UG_TGT[k];
    if(n[tk] === undefined) return;
-   const step = Math.max(0, num(n.ramp)) / 60 * dt;
    const cur = num(n[k]), tgt = num(n[tk]);
    if(step <= 0 || Math.abs(tgt - cur) <= step){
     n[k] = tgt; delete n[tk];
-    if(!n.toCag) ugLog(n, 'atingiu ' + f1(tgt) + ' ' + ugUnitOf(k));
+    ugLog(n, 'atingiu ' + f1(tgt) + ' ' + ugUnitOf(k));
    }else{
     n[k] = round(cur + Math.sign(tgt - cur) * step, 3);
    }
    changed = true;
   });
 
-  /* transição para CAG termina quando MW e Mvar chegaram */
-  if(n.toCag && n.tgtMW === undefined && n.tgtQ === undefined){
-   delete n.toCag; n.ctrl = 'slack';
-   ugLog(n, 'atingiu o valor de CAG e passou para CAG');
+  /* rampas de transição: CAG, conversão para síncrono e parada */
+  if(n.trans){
+   const t = n.trans;
+   const mv = (c, g) => (step <= 0 || Math.abs(g - c) <= step) ? g : c + Math.sign(g - c) * step;
+   t.p = round(mv(t.p, t.tp), 3);
+   if(t.tq !== undefined) t.q = round(mv(t.q, t.tq), 3);
+   const done = Math.abs(t.p - t.tp) < 1e-9 && (t.tq === undefined || Math.abs(t.q - t.tq) < 1e-9);
+   if(done){
+    if(t.stop) ugFinishStop(n, sub.nodes);
+    else{
+     delete n.trans;
+     ugLog(n, t.cag ? 'atingiu o valor de CAG' : 'atingiu 0 MW: SÍNCRONO em Controle Manual');
+    }
+   }
    changed = true;
   }
  }));
@@ -8079,31 +8366,33 @@ function ugRender(){
  const n = byId(ugId);
  if(!n || n.type !== 'source'){ closeUgPanel(); return; }
  const keep = ugPanel.querySelector('.ug-scroll')?.scrollTop || 0;
- const on = isLive(n), m = ugMode(n);
+ const on = isLive(n), m = ugMode(n), unav = !!n.unavail;
  ugSig = ugSignature(n);
 
  /* ----- aba Controle ----- */
  let ctl = '<div class="ug-sub">Estado operativo</div><div class="ug-pw">' +
-  '<button class="btn" data-ugact="on"' + (on ? ' disabled' : '') + '><span>⏻</span><span>Ligar</span></button>' +
-  '<button class="btn danger" data-ugact="off"' + (!on ? ' disabled' : '') + '><span>⏹</span><span>Desligar</span></button>' +
-  '<button class="btn" data-ugact="flip"' + (!on ? ' disabled' : '') + '><span>🔄</span><span>' +
-  (n.sync ? 'Reverter para Gerador' : 'Reverter para Síncrono') + '</span></button></div>';
- if(!on) ctl += '<div class="callout warn">Unidade desligada: não gera nem troca potência. Os ajustes ficam programados.</div>';
+  '<button class="btn" data-ugact="on"' + (on || unav ? ' disabled' : '') + '><span>⏻</span><span>Partida</span></button>' +
+  '<button class="btn danger" data-ugact="off"' + (!on || unav || n.trans?.stop ? ' disabled' : '') + '><span>⏹</span><span>Parada</span></button>' +
+  '<button class="btn" data-ugact="flip"' + (!on || unav ? ' disabled' : '') + '><span>🔄</span><span>' +
+  (n.sync ? 'Reverter para Gerador' : 'Converter para Síncrono') + '</span></button></div>' +
+  '<div class="ug-av">' + (unav
+   ? '<button class="btn ok" data-ugact="avail"><span>✅</span><span>Disponível</span></button>'
+   : '<button class="btn danger" data-ugact="avail"' + (on ? ' disabled' : '') + '><span>⛔</span><span>Indisponível</span></button>') + '</div>';
 
  ctl += '<div class="ug-sub">Modo de controle</div><div class="ug-seg">' +
-  (n.sync ? ['smanual', 'sauto'] : ['slack', 'fixed']).map(x =>
-   '<button class="btn' + (x === m ? ' on' : '') + '" data-ugmode="' + x + '"><span>' + UG_MODES[x].ico + '</span><span>' + UG_MODES[x].name + '</span></button>').join('') +
+  (n.sync ? ['sauto', 'smanual'] : ['slack', 'fixed']).map(x =>
+   '<button class="btn' + (x === m ? ' on' : '') + '" data-ugmode="' + x + '"' + (unav ? ' disabled' : '') + '><span>' + UG_MODES[x].ico + '</span><span>' + UG_MODES[x].name + '</span></button>').join('') +
   '</div><p class="ug-hint">' + esc(UG_MODES[m].hint) + '</p>';
 
-if(m === 'fixed') ctl += ugManual(n, 'setMW', 'Potência ativa (MW)') +
-                          ugManual(n, 'setQ', 'Potência reativa (Mvar) · positivo injeta, negativo absorve') + ugActs();
- else if(m === 'smanual') ctl += ugManual(n, 'syncMvar', 'Potência reativa (Mvar) · positivo injeta, negativo absorve') + ugActs();
- else if(m === 'sauto') ctl += '<div class="callout">Reativo automático: ...</div>';
- else ctl += '<div class="callout">Em CAG a unidade acompanha a carga. ...</div>';
- 
- /* ----- aba Medições ----- */
+ if(m === 'fixed')
+  ctl += ugManual(n, 'setMW', 'Potência ativa (MW)') +
+         ugManual(n, 'setQ', 'Potência reativa (Mvar) · positivo injeta, negativo absorve') + ugActs();
+ else if(m === 'smanual')
+  ctl += ugManual(n, 'syncMvar', 'Potência reativa (Mvar) · positivo injeta, negativo absorve') + ugActs();
+
+  /* ----- aba Medições ----- */
  const row = (label, id) => '<tr><td>' + label + '</td><td id="' + id + '"></td></tr>';
-const dat =
+ const dat =
   '<table class="ug-tbl"><tbody>' +
   row('Estado', 'ugvState') + row('Função', 'ugvRole') + row('Modo de controle', 'ugvMode') +
   row('Programado', 'ugvSet') +
@@ -8116,7 +8405,7 @@ const dat =
  const trd = '<div id="ugChP"></div><div id="ugChQ"></div><button class="btn" data-act="clearhist">Limpar histórico</button>';
 
  const kpi = (id, unit) => '<div class="ug-kpi"><b id="' + id + '">—</b><small>' + unit + '</small></div>';
-const lim = (k, label) => '<div class="ug-lim"><div class="ug-limh"><span>' + label +
+ const lim = (k, label) => '<div class="ug-lim"><div class="ug-limh"><span>' + label +
   '</span><b id="ugvUse' + k + '">—</b></div><div class="ug-bar" id="ugvBar' + k + '"><i></i></div></div>';
 
  ugPanel.innerHTML =
@@ -8158,6 +8447,7 @@ function ugUpdate(n, sample){
  const v = ugValues(n), m = ugMode(n), gs = genState(n);
  const set = (id, t) => { const el = $(id); if(el && el.textContent !== t) el.textContent = t; };
  const role = n.sync ? 'Síncrono' : 'Gerador';
+ const stTxt = n.trans?.stop ? 'Em parada' : n.trans?.start ? 'Em partida' : UG_STATE[gs];
 
  if(sample){
   const h = UG_HIST[n.id] || (UG_HIST[n.id] = []);
@@ -8168,7 +8458,7 @@ function ugUpdate(n, sample){
  const st = $('ugState');
  if(st){
   st.style.borderLeftColor = GEN_COLOR[gs];
-  st.innerHTML = '<span class="ug-dot" style="background:' + GEN_COLOR[gs] + '"></span><b>' + UG_STATE[gs] + '</b><em>' + role + ' · ' + esc(UG_MODES[m].name) + '</em>';
+  st.innerHTML = '<span class="ug-dot" style="background:' + GEN_COLOR[gs] + '"></span><b>' + stTxt + '</b><em>' + role + ' · ' + esc(UG_MODES[m].name) + '</em>';
  }
  set('ugkMw', f1(v.mw)); set('ugkMvar', f1(v.mvar)); set('ugkKv', f1(v.kv)); set('ugkA', f0(v.i));
 
@@ -8179,17 +8469,18 @@ function ugUpdate(n, sample){
  let setTxt;
  if(m === 'slack') setTxt = 'Acompanha a carga';
  else if(m === 'sauto') setTxt = 'Reativo automático';
- else if(m === 'fixed') setTxt = (n.toCag ? 'Rampa para CAG · ' : '') + f1(Math.min(cmdMW, cap)) + ' MW' +
-                                 (cmdMW > cap ? ' (limitado)' : '') + ' · ' + f1(cmdQg) + ' Mvar';
- else setTxt = f1(cmdQ) + ' Mvar (' + (cmdQ >= 0 ? 'injeta' : 'absorve') + ')';
+else if(m === 'fixed') setTxt = (n.toCag ? 'Rampa para CAG · ' : n.toSync ? 'Rampa para Síncrono · ' : '') +
+                                 f1(Math.min(cmdMW, cap)) + ' MW' + (cmdMW > cap ? ' (limitado)' : '') + ' · ' + f1(cmdQg) + ' Mvar';
+                                  else setTxt = f1(cmdQ) + ' Mvar (' + (cmdQ >= 0 ? 'injeta' : 'absorve') + ')';
  
- set('ugvState', UG_STATE[gs]); set('ugvRole', role); set('ugvMode', UG_MODES[m].name); set('ugvSet', setTxt);
+if(n.trans) setTxt = 'Em rampa → ' + f1(n.trans.tp) + ' MW · ' + f1(n.trans.tq !== undefined ? n.trans.tq : cmdQ) + ' Mvar';
+ set('ugvState', stTxt); set('ugvRole', role); set('ugvMode', UG_MODES[m].name); set('ugvSet', setTxt);
  set('ugvKv', f1(v.kv) + ' kV'); set('ugvMw', f1(v.mw) + ' MW');
  set('ugvMvar', f1(Math.abs(v.mvar)) + ' Mvar' + (v.mvar > 0.005 ? ' (injetando)' : v.mvar < -0.005 ? ' (absorvendo)' : ''));
  set('ugvMva', f1(v.mva) + ' MVA'); set('ugvFp', v.fp === null ? '—' : f2(v.fp)); set('ugvA', f0(v.i) + ' A');
  set('ugvLast', n.last ? fmtDT(n.last) : '—');
 
- /* uso da disponibilidade: ativa e reativa (o limite é configurado no painel de edição) */
+/* uso da disponibilidade: ativa e reativa (reativo pela capabilidade na potência atual) */
  const lim = (k, used, avail, unit) => {
   const bar = $('ugvBar' + k);
   if(!bar) return;
@@ -8205,12 +8496,16 @@ function ugUpdate(n, sample){
   }
  };
  lim('P', Math.max(0, v.mw), num(n.availableMW), 'MW');
- lim('Q', Math.abs(v.mvar), num(n.availableMvar), 'Mvar');
+ const sup = M.capacity?.supply[n.id];
+ if(sup && v.on) lim('Q', Math.abs(v.mvar), v.mvar >= 0 ? sup.qInj : sup.qAbs, 'Mvar');
+ else lim('Q', 0, 0, 'Mvar');
 
  /* avisos (valores reais do modelo) */
  const real = M.P[n.id] || 0, w = [];
- if(!v.on) w.push(['warn', 'Unidade desligada.']);
- else{
+if(!v.on) w.push([n.unavail ? 'err' : 'warn', n.unavail ? 'Unidade indisponível (fora de serviço).' : 'Unidade parada.']);
+else{
+   const sp = M.capacity?.supply[n.id];
+  if(sp?.qOver) w.push(['err', 'Reativo fora da capabilidade: ' + f1(sp.q) + ' Mvar (permitido de −' + f1(sp.qAbs) + ' a +' + f1(sp.qInj) + ' Mvar com ' + f1(real) + ' MW).']);
   if(real < -0.05) w.push(['warn', 'Absorvendo ' + f1(-real) + ' MW: a geração total excede a carga.']);
   if(m === 'fixed' && real >= -0.05 && Math.abs(real - Math.min(setMW, cap)) > 0.05)
    w.push(['warn', 'Entregando ' + f1(real) + ' MW, diferente do programado (' + f1(Math.min(setMW, cap)) + ' MW): limite de rede ou unidade assumindo a referência.']);
@@ -8227,9 +8522,9 @@ function ugUpdate(n, sample){
 const keys = ugKeys(n);
  const ap = $('ugApplyBtn');
  if(ap) ap.disabled = !keys.some(k => ugDirty(n, k));
- const sp = $('ugStopBtn');
- if(sp) sp.disabled = !keys.some(k => n[UG_TGT[k]] !== undefined);     /* só habilita com rampa em andamento */
- 
+const sp = $('ugStopBtn');
+ if(sp) sp.disabled = !(keys.some(k => n[UG_TGT[k]] !== undefined) || n.trans);
+
  if(ugTab === 'trd'){
   const h = UG_HIST[n.id] || [];
   $('ugChP').innerHTML = ugChart(h, 'p', '#42a5f5', 'Potência ativa', 'MW');
@@ -8296,6 +8591,7 @@ ugPanel.addEventListener('click', e => {
  if(pw === 'on'){ ugPower(n, true); return; }
  if(pw === 'off'){ ugPower(n, false); return; }
  if(pw === 'flip'){ ugFlipRole(n); return; }
+ if(pw === 'avail'){ ugSetAvail(n, !!n.unavail); return; }
 
  const md = e.target.closest('[data-ugmode]')?.dataset.ugmode;
  if(md){ ugSetCtrl(n, md); return; }
@@ -8424,6 +8720,9 @@ function cleanNode(r, warn){
   else n[k] = typeof v === 'string' ? v.slice(0, 30) : def[k];
  });
 
+if(r.type === 'source')
+  n.autoDJ = Array.isArray(r.autoDJ) ? r.autoDJ.filter(x => typeof x === 'string' && x.length < 70).slice(0, 20) : [];
+
  n.name = typeof r.name === 'string' ? r.name.slice(0, 40) : '';
  if(Array.isArray(r.meas)) n.meas = MEAS_ALL.filter(k => r.meas.includes(k));
  if(r.mfont && typeof r.mfont === 'object'){
@@ -8472,6 +8771,8 @@ function validateSub(raw, label, errors, warn){
   nodes.push(n);
  });
  const nm = new Map(nodes.map(n => [n.id, n]));
+
+nodes.forEach(n => { if(n.type === 'source') n.autoDJ = (n.autoDJ || []).map(id => idMap.get(id)).filter(Boolean); });
 
  /* ligações */
  const seen = new Set(), links = [];
@@ -10823,7 +11124,7 @@ function equalizeDemands(o){
   if(!mm || !mm.en.has(n.id)) return null;
   const p = n.type === 'source' ? Math.max(0, mm.P[n.id] || 0) : Math.abs(mm.P[n.id] || 0);
   const q = Math.abs(mm.Q[n.id] || 0), a = mm.I[n.id] || 0;
-  return (p >= 0.5 || q >= 0.5) ? {p, q, a} : null;
+  return (p >= 0.5 || q >= 0.5) ? {p, q, a, qs:mm.Q[n.id] || 0} : null;
  };
 
  /* 3) limites em torno do carregamento alvo */
@@ -10856,6 +11157,8 @@ function equalizeDemands(o){
    if(v.p >= 0.5) n.availableMW = eqNice(v.p / t);
    if(v.q >= 0.5) n.availableMvar = eqNice(v.q / t);
    if(v.a >= 1)   n.availableA = eqNice(v.a / t);
+   const need = v.qs >= 0 ? v.qs : -v.qs / Math.max(0.1, num(n.qAbsPct, 40) / 100);
+   if(need >= 0.5) n.availableMvar = eqNice(need / t);
   }
  });
 
@@ -11339,12 +11642,6 @@ function settingsChange(e){
   optagSet(k, t.value, c.value, l.value);
   t.value = OPTAG[k].text;
  }
- else if(d.tt || d.tc || d.ti){
-  const row = el.closest('[data-tag]'), k = row.dataset.tag;
-  const t = row.querySelector('[data-tt]'), c = row.querySelector('[data-tc]'), l = row.querySelector('[data-ti]');
-  optagSet(k, t.value, c.value, l.value);
-  t.value = OPTAG[k].text;
- }
  else if(d.tpl){
   const s = tplSettings();
   if(d.tpl === 'bayStep') s.bayStep = clamp(Math.round(num(el.value, 60)), 40, 200);
@@ -11643,6 +11940,7 @@ const HELP_SECTIONS = [
 const dot = c => `<span class="hdot" style="background:${esc(c)}"></span>`;
 const CHANGELOG = [
  {v:APP_INFO.version, date:'novembro de 2026', items:[
+  ['novo', 'Capabilidade de reativo da unidade geradora: o limite de Mvar depende dos MW (curva P-Q), com absorção configurável; CAG controla só os MW e o alarme avisa quando o Mvar passa do permitido.'],
   ['novo', 'Ferramentas › Equilibrar demandas: varia as cargas e reajusta os limites de linhas, transformadores e unidades geradoras ao fluxo.'],
   ['novo', 'Confirmação de manobra: quando a seccionadora cortaria ou colocaria corrente, uma janela explica a situação e pede confirmação.'],
   ['novo', 'Tensão de operação: cada nível opera entre o máximo da classe e 0,02 pu abaixo (ex.: 138 kV opera entre 142,1 e 145 kV).'],
