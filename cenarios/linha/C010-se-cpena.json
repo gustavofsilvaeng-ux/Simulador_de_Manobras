@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "C010-se-cpena",
-    "versao": 3,
+    "versao": 4,
     "nome": "SE CPENA",
     "autor": "Gustavo Silva",
     "descricao": "SE Concelheiro Pena Resumida",
@@ -13,7 +13,7 @@
     ],
     "dificuldade": 2,
     "tensao": 138,
-    "equipamentos": 134,
+    "equipamentos": 128,
     "treinamento": false,
     "rascunho": false,
     "criadoEm": "2026-12-01T12:59:41.611Z"
@@ -1272,78 +1272,6 @@
             "id": "n1xez6t"
           },
           {
-            "type": "breaker",
-            "x": -1930,
-            "y": 1150,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "closed": true,
-            "name": "DJ-13",
-            "last": 1796129859429,
-            "id": "nohtbzs"
-          },
-          {
-            "type": "disc",
-            "x": -1930,
-            "y": 1110,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "closed": true,
-            "name": "SC-51",
-            "last": 1796129857052,
-            "id": "n0mui9i"
-          },
-          {
-            "type": "disc",
-            "x": -1930,
-            "y": 1190,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "closed": true,
-            "name": "SC-52",
-            "last": 1796129856804,
-            "id": "n5ncv4h"
-          },
-          {
-            "type": "junction",
-            "x": -1930,
-            "y": 1220,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "name": "PC-23",
-            "id": "nje9qwy"
-          },
-          {
-            "type": "disc",
-            "x": -1930,
-            "y": 1250,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "closed": false,
-            "name": "SC-53",
-            "id": "nzntt4b"
-          },
-          {
-            "type": "load",
-            "x": -1850,
-            "y": 1430,
-            "rot": 0,
-            "labelPos": "auto",
-            "measurePos": "auto",
-            "mw": 10,
-            "fp": 0.92,
-            "priority": 3,
-            "minimumServicePercent": 0,
-            "shedEnabled": true,
-            "name": "CG-05",
-            "id": "n8sfuh0"
-          },
-          {
             "type": "load",
             "x": -1140,
             "y": -60,
@@ -2357,46 +2285,6 @@
             "points": []
           },
           {
-            "a": "nzntt4b",
-            "b": "nje9qwy",
-            "points": []
-          },
-          {
-            "a": "nje9qwy",
-            "b": "n5ncv4h",
-            "points": []
-          },
-          {
-            "a": "n5ncv4h",
-            "b": "nohtbzs",
-            "points": []
-          },
-          {
-            "a": "nohtbzs",
-            "b": "n0mui9i",
-            "points": []
-          },
-          {
-            "a": "n8sfuh0",
-            "b": "nje9qwy",
-            "points": [
-              {
-                "x": -1850,
-                "y": 1220
-              }
-            ]
-          },
-          {
-            "a": "nywvo3h",
-            "b": "nzntt4b",
-            "points": []
-          },
-          {
-            "a": "n0mui9i",
-            "b": "nibu4pc",
-            "points": []
-          },
-          {
             "a": "n746zfi",
             "b": "nf1dw8i",
             "points": []
@@ -2587,9 +2475,9 @@
         ],
         "notes": [],
         "view": {
-          "zoom": 0.353389359819871,
-          "panX": 1366.4901431554656,
-          "panY": -59.594570690839475
+          "zoom": 1.1090871948899523,
+          "panX": 2789.4454654757646,
+          "panY": -1067.9037610655764
         }
       }
     ],
