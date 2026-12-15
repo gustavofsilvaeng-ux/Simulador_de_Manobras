@@ -53,6 +53,7 @@
  --diagramText:#ffffff;
  --diagramMeasure:#8d99a3;
  --grid:#243040;
+ --grid2:#3b4f66;
 
  --accent:#ff9800;
  --primary:#1976d2;
@@ -93,6 +94,7 @@ body.light{
  --diagramText:#212121;
  --diagramMeasure:#455a64;
  --grid:#cfd8dc;
+ --grid2:#9fb0bd;
 
  --hover:rgba(127,127,127,.2);
 }
@@ -430,13 +432,25 @@ body.light #bar .bbtn:hover{ filter:brightness(.95); }
 svg#svg{
  flex:1;
  background:var(--bg);
- background-image:radial-gradient(var(--grid) 1px,transparent 1px);
- background-size:20px 20px;
  touch-action:none;
  -webkit-user-select:none; user-select:none;
  -webkit-touch-callout:none;
 }
-svg#svg.no-grid{ background-image:none; }
+svg#svg.no-grid #gridLayer{ display:none; }
+
+/* grade que acompanha zoom e arrasto */
+#gMinorDot{ fill:var(--grid); }
+#gMajorPath{ stroke:var(--grid); stroke-opacity:.7; }
+body[data-mode="edit"] #gMinorDot{ fill:var(--grid2); }
+body[data-mode="edit"] #gMajorPath{ stroke:var(--grid2); stroke-opacity:.55; }
+
+#gridInfo{
+ position:absolute; left:10px; bottom:8px; z-index:5;
+ display:none; padding:2px 8px;
+ background:var(--bar); color:var(--zero);
+ border:1px solid var(--line); border-radius:5px;
+ font-size:11px; opacity:.9; pointer-events:none;
+}
 
 /* pontos de interação dentro do diagrama */
 .port{ fill:var(--accent); stroke:#000; stroke-width:1; opacity:.85; cursor:crosshair; }
@@ -1048,7 +1062,18 @@ body.touch #touchBar{ display:flex; }
 <!-- A4.11 · Área principal -->
 <main id="main">
 
- <svg id="svg"><g id="viewport"></g></svg>
+ <svg id="svg">
+  <defs>
+   <pattern id="gMinor" patternUnits="userSpaceOnUse" width="10" height="10"><circle id="gMinorDot" cx="5" cy="5" r="1"/></pattern>
+   <pattern id="gMajor" patternUnits="userSpaceOnUse" width="50" height="50"><path id="gMajorPath" d="M25 0V50M0 25H50" fill="none"/></pattern>
+  </defs>
+  <g id="gridLayer" pointer-events="none">
+   <rect id="gMajorRect" width="100%" height="100%" fill="url(#gMajor)"/>
+   <rect id="gMinorRect" width="100%" height="100%" fill="url(#gMinor)"/>
+  </g>
+  <g id="viewport"></g>
+ </svg>
+ <div id="gridInfo"></div>
 
  <div id="alert" role="alert">⚠ CURTO-CIRCUITO</div>
 
@@ -2194,6 +2219,7 @@ function cfgPersist(){
 
 function applyGridSetting(){
  if(svg) svg.classList.toggle('no-grid', !SETTINGS.showGrid);
+ updateGrid();                                   /* ← novo */
 }
 
 function cfgSet(key, val){
@@ -3393,6 +3419,40 @@ function updateElectricalModel(force = false){
 /* D1.1 · Transformação da vista */
 function applyView(){
  viewport.setAttribute('transform', `translate(${panX} ${panY}) scale(${zoom})`);
+ updateGrid();
+}
+
+/* grade em coordenadas do diagrama: acompanha zoom e arrasto */
+function updateGrid(){
+ const layer = $('gridLayer');
+ if(!layer) return;
+ const edit = mode === 'edit';
+
+ let step = UI.snapSize;                       /* passo dos pontos (unidades do diagrama) */
+ while(step * zoom < 7) step *= 5;             /* afastado demais: grade mais espaçada */
+ const major = step * 5;                       /* passo das linhas principais */
+
+ /* o padrão é deslocado meio passo para o ponto cair exatamente no múltiplo */
+ const tf = s => `translate(${panX} ${panY}) scale(${zoom}) translate(${-s / 2} ${-s / 2})`;
+
+ const mi = $('gMinor'), dot = $('gMinorDot');
+ mi.setAttribute('width', step); mi.setAttribute('height', step);
+ mi.setAttribute('patternTransform', tf(step));
+ dot.setAttribute('cx', step / 2); dot.setAttribute('cy', step / 2);
+ dot.setAttribute('r', (edit ? 1.4 : 1) / zoom);
+
+ const ma = $('gMajor'), path = $('gMajorPath');
+ ma.setAttribute('width', major); ma.setAttribute('height', major);
+ ma.setAttribute('patternTransform', tf(major));
+ path.setAttribute('d', `M${major / 2} 0V${major}M0 ${major / 2}H${major}`);
+ path.setAttribute('stroke-width', 1 / zoom);
+ $('gMajorRect').style.display = edit ? '' : 'none';
+
+ const info = $('gridInfo');
+ if(info){
+  info.style.display = edit && SETTINGS.showGrid ? 'block' : 'none';
+  info.textContent = `Grade ${step} · principal ${major} · zoom ${Math.round(zoom * 100)}%`;
+ }
 }
 
 function saveView(){ if(S) S.view = {zoom, panX, panY}; }
@@ -10743,6 +10803,7 @@ function syncBarState(){
  if(t) t.textContent = mode === 'edit' ? 'Edição' : 'Operação';
  if(barOpen) renderBarMenu();
  syncTouchBar();
+ updateGrid();                                   /* ← novo */
 }
 
 /* J1.8 · Atalhos globais (Ctrl+C/V/A, Delete, setas e Esc ficam no F) */
