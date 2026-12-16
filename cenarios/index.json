@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado": "2026-12-15",
+  "atualizado": "2026-12-16",
   "total": 9,
   "publicos": 9,
   "cenarios": [
@@ -169,7 +169,7 @@
       "dificuldade": 2,
       "tensao": 138,
       "equipamentos": 128,
-      "versao": 4,
+      "versao": 5,
       "treinamento": false,
       "rascunho": false
     }
