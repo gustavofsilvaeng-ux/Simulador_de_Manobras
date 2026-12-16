@@ -1203,7 +1203,7 @@ const VISUAL = {
  measureStep:16,
  measureGap:28,
  copyOffset:60,
- bypassOffsetY:80
+ bypassOffsetY:40
 };
 
 /* B1.6 · Cores de ligação */
@@ -1472,12 +1472,12 @@ function nextName(type, kv, nodes = S.nodes){
 
 /* B3.1 · Níveis padrão [kV, cor, letra] */
 const VOLT_STD = [
- [13.8,'#9e7d00','F'],
- [69,  '#616161','J'],
- [138, '#c62828','K'],
- [230, '#1565c0','M'],
- [345, '#ef6c00','P'],
- [500, '#2e7d32','U']
+ [13.8,'#7d6500','F'],
+ [69,  '#4f4f4f','J'],
+ [138, '#9b1c1c','K'],
+ [230, '#0d47a1','M'],
+ [345, '#c25400','P'],
+ [500, '#1b5e20','U']
 ];
 const VOLT_PALETTE = ['#8e24aa','#00838f','#6d4c41','#ad1457','#558b2f','#283593','#f9a825','#00acc1'];
 
@@ -7210,9 +7210,10 @@ function bayAdd(type, x, y, rot, props = {}){
  return n;
 }
 
-function bayLink(a, b){
+function bayLink(a, b, color){
  const l = {a:a.id, b:b.id, points:[]};
  if(b.type === 'trafo') l.bPort = 'P';          /* entra pelo terminal P */
+ if(color && color !== 'var(--diagramLine)') l.color = color;
  S.links.push(l);
  return l;
 }
@@ -7223,6 +7224,54 @@ function bayEndNode(type, kv, p, rot){
  return bayAdd(type, p.x, p.y, rot, props);
 }
 
+/* chave de terra: seccionadora aberta + aterramento ao lado do ponto j (nome = chave final + T).
+   side: -1 = esquerda/acima, 1 = direita/abaixo */
+function bayGround(j, dir, base, side = -1){
+ const px = dir.dy !== 0 ? side : 0, py = dir.dx !== 0 ? 1 : 0;
+ const sw = bayAdd('disc', j.x + px * 50, j.y + py * 50, px ? 90 : 0, {name:base + 'T', closed:false});
+ const e  = bayAdd('earth', j.x + px * 100, j.y + py * 100, 0, {name:base + 'T'});
+ bayLink(j, sw); bayLink(sw, e);
+ return [sw, e];
+}
+
+/* saída de uma junção do disjuntor e meio / um terço: sai para o lado e vai para além da barra
+   (up = acima da barra de cima; senão, abaixo da barra de baixo).
+   Seccionadora de saída e terra ficam perto da carga. */
+function bayTap(T, o, next, off, yBus, up){
+ const sgn = up ? -1 : 1, x = T.x + off, pre = next() + kvLetter(o.kv), dir = up ? DIR.up : DIR.down;
+ const gnd = o.end === 'line' || o.end === 'load';
+
+ const end = bayEndNode(o.end, o.kv, {x, y:yBus + sgn * (gnd ? 190 : 150)}, rotFor(dir));
+ const eq = ['trafo', 'reactor', 'capacitor'].includes(o.end) ? end.name : '8';
+ const sw = bayAdd('disc', x, yBus + sgn * 60, 0, {name:pre + eq, closed:true});
+ S.links.push({a:T.id, b:sw.id, points:[{x, y:T.y}]});          /* sai para o lado e sobe/desce */
+
+ if(gnd){
+  const jg = bayAdd('junction', x, yBus + sgn * 110, 0);
+  bayLink(sw, jg); bayLink(jg, end);
+  bayGround(jg, dir, pre + eq, 1);                              /* terra à direita da linha */
+ }else bayLink(sw, end);
+}
+
+/* saída exclusiva a partir de 'from': chave final (8 ou nome do equipamento) → [aterramento] → equipamento */
+function bayExit(from, o, dir, next){
+ const pre = next() + kvLetter(o.kv), step = 50, rot = rotFor(dir);
+ const at = k => ({x:from.x + dir.dx * step * k, y:from.y + dir.dy * step * k});
+ const gnd = o.end === 'line' || o.end === 'load';
+
+ const end = bayEndNode(o.end, o.kv, at(gnd ? 3 : 2), rot);
+ const eq = ['trafo', 'reactor', 'capacitor'].includes(o.end) ? end.name : '8';
+ const sw = bayAdd('disc', at(1).x, at(1).y, rot, {name:pre + eq, closed:true});
+ bayLink(from, sw);
+
+ if(gnd){
+  const jg = bayAdd('junction', at(2).x, at(2).y, 0);
+  bayLink(sw, jg); bayLink(jg, end);
+  bayGround(jg, dir, pre + eq);
+ }else bayLink(sw, end);
+ return end;
+}
+
 /* G3.4 · Um bay: barra → SC → DJ → SC → equipamento final (fechado) */
 function buildBay(bus, at, dir, endType, next){
  const cfg = tplSettings(), step = cfg.bayStep;
@@ -7230,12 +7279,25 @@ function buildBay(bus, at, dir, endType, next){
  const p0 = hor ? {x:at, y:bus.y} : {x:bus.x, y:at}, rot = rotFor(dir);
  const pos = k => ({x:p0.x + dir.dx * step * k, y:p0.y + dir.dy * step * k});
  const mk = (type, k, props) => { const p = pos(k); return bayAdd(type, p.x, p.y, rot, Object.assign({closed:cfg.closed}, props)); };
+ const gnd = endType === 'line' || endType === 'load';
 
- const chain = [bus, mk('disc', 1, {name:pre + '1'}), mk('breaker', 2, {name:pre + '4'}), mk('disc', 3, {name:pre + '2'})];
- const last = chain[3];
- if(endType !== 'none') chain.push(bayEndNode(endType, bus.kv, pos(4.5), rot));
+ const d1 = mk('disc', 1, {name:pre + '1'});
+ const br = mk('breaker', 2, {name:pre + '4'});
+ const d2 = mk('disc', 3, {name:pre + '2'});
+ const chain = [bus, d1, br, d2];
+
+ let jg = null;
+ if(endType !== 'none'){
+  if(gnd){                                             /* linha ou carga: junção com chave de terra */
+   const p = pos(4);
+   jg = bayAdd('junction', p.x, p.y, 0);
+   chain.push(jg, bayEndNode(endType, bus.kv, pos(5.5), rot));
+  }else chain.push(bayEndNode(endType, bus.kv, pos(4.5), rot));
+ }
  for(let i = 1; i < chain.length; i++) bayLink(chain[i - 1], chain[i]);
- return {nodes:chain.slice(1), last, pre};
+
+ const extra = jg ? bayGround(jg, dir, pre + '2') : [];
+ return {nodes:[...chain.slice(1), ...extra], last:d2, pre};
 }
 
 function addBay(busId, at, dir, endType){
@@ -7269,60 +7331,175 @@ function buildSimple(o){
 
 /* barra principal e de transferência: SC "5" liga cada bay à transferência;
    a última coluna é o bay de transferência (abre por padrão) */
+/* barra principal e de transferência: SC "5" liga cada bay à transferência;
+   a última coluna é o bay de transferência (abre por padrão) */
+/* barra principal e de transferência (transferência em cima, principal embaixo):
+   K5 liga a transferência à junção; K1-DJ-K2 ligam a junção à principal; a saída cruza a principal */
 function buildTransfer(o){
- const next = bayCounter(), gap = 180, cols = o.count + 1, y0 = o.y, L = kvLetter(o.kv);
- const mid = o.x + (cols - 1) * gap / 2;
- const b1 = bayAdd('bus', mid, y0, 0, {kv:o.kv, len:cols * gap, hor:true});
- const b2 = bayAdd('bus', mid, y0 + 330, 0, {kv:o.kv, len:cols * gap, hor:true});
+ const next = bayCounter(), gap = 220, cols = o.count + 1, y0 = o.y, L = kvLetter(o.kv);
+ const yb = y0 + 240, mid = o.x + (cols - 1) * gap / 2;
+ const bt = bayAdd('bus', mid, y0, 0, {kv:o.kv, len:cols * gap, hor:true});     /* transferência */
+ const bm = bayAdd('bus', mid, yb, 0, {kv:o.kv, len:cols * gap, hor:true});     /* principal */
+ const gnd = o.end === 'line' || o.end === 'load';
 
  for(let i = 0; i < o.count; i++){
-  const x = o.x + i * gap, b = buildBay(b1, x, DIR.down, 'none', next);
-  const j = bayAdd('junction', x, y0 + 240, 0);
-  bayLink(b.last, j);
-  bayLink(j, bayEndNode(o.end, o.kv, {x, y:y0 + 400}, 0));
-  const s5 = bayAdd('disc', x + 50, y0 + 280, 0, {name:b.pre + '5'});
-  S.links.push({a:j.id, b:s5.id, points:[{x:x + 50, y:y0 + 240}]});
-  bayLink(s5, b2);
+  const x = o.x + i * gap, pre = next() + L, xo = x + 50;
+  const s5 = bayAdd('disc', x, y0 + 40, 0, {name:pre + '5', closed:false});
+  const j  = bayAdd('junction', x, y0 + 80, 0);
+  const d1 = bayAdd('disc', x, y0 + 120, 0, {name:pre + '1', closed:true});
+  const br = bayAdd('breaker', x, y0 + 160, 0, {name:pre + '4', closed:true});
+  const d2 = bayAdd('disc', x, y0 + 200, 0, {name:pre + '2', closed:true});
+  bayLink(bt, s5); bayLink(s5, j); bayLink(j, d1); bayLink(d1, br); bayLink(br, d2); bayLink(d2, bm);
+
+  const jo = bayAdd('junction', xo, y0 + 80, 0);                 /* junção da saída, com a terra */
+  bayLink(j, jo);
+  const end = bayEndNode(o.end, o.kv, {x:xo, y:yb + (gnd ? 140 : 100)}, 0);
+  bayLink(jo, end);
+  if(gnd) bayGround(jo, DIR.down, pre + '2', 1);
  }
 
- const xc = o.x + o.count * gap, no = next() + L;
- const col = [b1, bayAdd('disc', xc, y0 + 80, 0, {name:no + '1'}), bayAdd('breaker', xc, y0 + 170, 0, {name:no + '4'}),
-              bayAdd('disc', xc, y0 + 260, 0, {name:no + '5'}), b2];
- for(let i = 1; i < col.length; i++) bayLink(col[i - 1], col[i]);
+ /* bay de acoplamento entre as barras */
+ const xc = o.x + o.count * gap, pc = next() + L;
+ const c1 = bayAdd('disc', xc, y0 + 60, 0, {name:pc + '1', closed:true});
+ const cb = bayAdd('breaker', xc, y0 + 120, 0, {name:pc + '4', closed:true});
+ const c5 = bayAdd('disc', xc, y0 + 180, 0, {name:pc + '5', closed:true});
+ bayLink(bt, c1); bayLink(c1, cb); bayLink(cb, c5); bayLink(c5, bm);
 }
 
-/* disjuntor e meio: 3 disjuntores em série entre as barras, equipamentos nas duas junções */
-function buildBreakerAndHalf(o){
- const next = bayCounter(), gap = 260, st = 50, y0 = o.y, L = kvLetter(o.kv);
- const mid = o.x + o.count * gap / 2 - 80;
+/* barra dupla a 4 ou 5 chaves.
+   Seletoras K1/K2 numa coluna (xs) com junção no meio; a ligação da junção vai para a esquerda e desce
+   pela linha principal (x), cruzando a barra 2.
+   5 chaves: junção ja → K3 → DJ → K5 → junção jg, com o bypass K6 (coluna xr) em paralelo.
+   4 chaves: junção → DJ → K5 → jg, com a chave K3 ligando a barra 2 à junção jg (coluna xr). */
+function buildDoubleBus(o, five){
+ const next = bayCounter(), gap = 220, cols = o.count + 1, y0 = o.y, L = kvLetter(o.kv);
+ const yb = y0 + 120, mid = o.x + (cols - 1) * gap / 2;
+ const b1 = bayAdd('bus', mid, y0, 0, {kv:o.kv, len:cols * gap, hor:true});
+ const b2 = bayAdd('bus', mid, yb, 0, {kv:o.kv, len:cols * gap, hor:true});
+ const gnd = o.end === 'line' || o.end === 'load';
+
+ for(let i = 0; i < o.count; i++){
+  const x = o.x + i * gap, xs = x + 30, xr = x + 60, pre = next() + L;
+
+  /* seletoras de barra */
+  const s1 = bayAdd('disc', xs, y0 + 30, 0, {name:pre + '1', closed:true});
+  const jm = bayAdd('junction', xs, y0 + 60, 0);
+  const s2 = bayAdd('disc', xs, y0 + 90, 0, {name:pre + '2', closed:false});
+  bayLink(b1, s1); bayLink(s1, jm); bayLink(jm, s2); bayLink(s2, b2);
+
+  const toMain = {x, y:jm.y};                          /* canto: da junção para a esquerda e para baixo */
+  let top, br, d5, jg;
+
+  if(five){
+   const ja = bayAdd('junction', x, yb + 40, 0);
+   const d3 = bayAdd('disc', x, yb + 80, 0, {name:pre + '3', closed:true});
+   br = bayAdd('breaker', x, yb + 130, 0, {name:pre + '4', closed:true});
+   d5 = bayAdd('disc', x, yb + 180, 0, {name:pre + '5', closed:true});
+   jg = bayAdd('junction', x, yb + 220, 0);
+   const bp = bayAdd('disc', xr, yb + 130, 0, {name:pre + '6', closed:false});
+   S.links.push({a:jm.id, b:ja.id, points:[toMain]});
+   bayLink(ja, d3); bayLink(d3, br); bayLink(br, d5); bayLink(d5, jg);
+   S.links.push({a:ja.id, b:bp.id, points:[{x:xr, y:ja.y}]},      /* bypass: sai de ja para a direita */
+                {a:bp.id, b:jg.id, points:[{x:xr, y:jg.y}]});     /* e volta para a junção final */
+  }else{
+   br = bayAdd('breaker', x, yb + 70, 0, {name:pre + '4', closed:true});
+   d5 = bayAdd('disc', x, yb + 120, 0, {name:pre + '5', closed:true});
+   jg = bayAdd('junction', x, yb + 160, 0);
+   const br3 = bayAdd('disc', xr, yb + 70, 0, {name:pre + '3', closed:true});
+   S.links.push({a:jm.id, b:br.id, points:[toMain]});
+   bayLink(br, d5); bayLink(d5, jg);
+   bayLink(b2, br3);                                              /* a partir da barra 2 */
+   S.links.push({a:br3.id, b:jg.id, points:[{x:xr, y:jg.y}]});
+  }
+
+  const end = bayEndNode(o.end, o.kv, {x, y:jg.y + (gnd ? 100 : 70)}, 0);
+  bayLink(jg, end);
+  if(gnd) bayGround(jg, DIR.down, pre + '5');
+ }
+
+ /* bay de acoplamento entre as barras */
+ const xc = o.x + o.count * gap, pc = next() + L;
+ const c1 = bayAdd('disc', xc, y0 + 30, 0, {name:pc + '1', closed:true});
+ const cb = bayAdd('breaker', xc, y0 + 60, 0, {name:pc + '4', closed:true});
+ const c2 = bayAdd('disc', xc, y0 + 90, 0, {name:pc + '2', closed:true});
+ bayLink(b1, c1); bayLink(c1, cb); bayLink(cb, c2); bayLink(c2, b2);
+}
+
+/* disjuntores em série entre as duas barras; as saídas saem pelas junções para além das barras:
+   a(s) de cima sobem, as demais descem. nb = 3 → disjuntor e meio · nb = 4 → disjuntor e um terço */
+function buildBreakerSeries(o, nb){
+ const next = bayCounter(), gap = 300, st = 50, y0 = o.y, L = kvLetter(o.kv);
+ const yb = y0 + 4 * nb * st;
+ const mid = o.x + o.count * gap / 2 - 100;
  const b1 = bayAdd('bus', mid, y0, 0, {kv:o.kv, len:o.count * gap, hor:true});
- const b2 = bayAdd('bus', mid, y0 + 12 * st, 0, {kv:o.kv, len:o.count * gap, hor:true});
+ const b2 = bayAdd('bus', mid, yb, 0, {kv:o.kv, len:o.count * gap, hor:true});
 
  for(let i = 0; i < o.count; i++){
   const x = o.x + i * gap, seq = [b1], taps = [];
   let j = 1;
-  for(let d = 0; d < 3; d++){
+  for(let d = 0; d < nb; d++){
    const pre = next() + L;
    seq.push(bayAdd('disc', x, y0 + (j++) * st, 0, {name:pre + '1', closed:true}),
             bayAdd('breaker', x, y0 + (j++) * st, 0, {name:pre + '4', closed:true}),
             bayAdd('disc', x, y0 + (j++) * st, 0, {name:pre + '2', closed:true}));
-   if(d < 2){ const t = bayAdd('junction', x, y0 + (j++) * st, 0); seq.push(t); taps.push(t); }
+   if(d < nb - 1){ const t = bayAdd('junction', x, y0 + (j++) * st, 0); seq.push(t); taps.push(t); }
   }
   seq.push(b2);
   for(let k = 1; k < seq.length; k++) bayLink(seq[k - 1], seq[k]);
-  taps.forEach(t => bayLink(t, bayEndNode(o.end, o.kv, {x:x + 120, y:t.y}, 270)));
+
+  /* afastamentos escalonados para as saídas não se cruzarem */
+  const up = Math.floor(taps.length / 2), nd = taps.length - up;
+  taps.forEach((t, k) => {
+   if(k < up) bayTap(t, o, next, 60 + 50 * k, y0, true);
+   else       bayTap(t, o, next, 60 + 50 * (nd - 1 - (k - up)), yb, false);
+  });
+ }
+}
+
+const buildBreakerAndHalf  = o => buildBreakerSeries(o, 3);
+const buildBreakerAndThird = o => buildBreakerSeries(o, 4);
+
+/* barra em anel: n trechos SC-DJ-SC em laço fechado (cor do nível de tensão);
+   cada junção alimenta uma saída exclusiva, em cima ou embaixo */
+function buildRing(o){
+ const next = bayCounter(), L = kvLetter(o.kv), n = o.count, col = vColor(o.kv);
+ const t = Math.floor(n / 2), b = n - t, seg = 240, W = (b - 1) * seg, H = 280;
+ const x0 = o.x, yT = o.y + 150, yB = yT + H;
+
+ const pts = [];                                   /* ordem do anel: em cima →, embaixo ← */
+ for(let i = 0; i < t; i++) pts.push({p:{x:x0 + i * W / (t - 1), y:yT}, up:true});
+ for(let i = b - 1; i >= 0; i--) pts.push({p:{x:x0 + i * W / (b - 1), y:yB}, up:false});
+
+ const J = pts.map(q => bayAdd('junction', q.p.x, q.p.y, 0));
+ pts.forEach((q, i) => bayExit(J[i], o, q.up ? DIR.up : DIR.down, next));
+
+ for(let i = 0; i < n; i++){
+  const A = pts[i].p, B = pts[(i + 1) % n].p, vert = Math.abs(A.x - B.x) < 1;
+  const at = f => ({x:A.x + (B.x - A.x) * f, y:A.y + (B.y - A.y) * f});
+  const rot = vert ? 0 : 90, pre = next() + L;
+  const p1 = at(0.25), p2 = at(0.5), p3 = at(0.75);
+  const d1 = bayAdd('disc',    p1.x, p1.y, rot, {name:pre + '1', closed:true});
+  const br = bayAdd('breaker', p2.x, p2.y, rot, {name:pre + '4', closed:true});
+  const d2 = bayAdd('disc',    p3.x, p3.y, rot, {name:pre + '2', closed:true});
+  const nx = J[(i + 1) % n];
+  bayLink(J[i], d1, col); bayLink(d1, br, col); bayLink(br, d2, col); bayLink(d2, nx, col);
  }
 }
 
 const ARRANGEMENTS = {
- simple:  {name:'Barra simples',                       fn:buildSimple,         unit:'bays'},
- transfer:{name:'Barra principal e de transferência',  fn:buildTransfer,       unit:'bays'},
- bah:     {name:'Disjuntor e meio',                    fn:buildBreakerAndHalf, unit:'diâmetros'}
+ simple:  {name:'Barra simples',                       fn:buildSimple,          unit:'bays',      label:'bays',                 min:1, max:8, def:3},
+ transfer:{name:'Barra principal e de transferência',  fn:buildTransfer,        unit:'bays',      label:'bays',                 min:1, max:8, def:3},
+ dbl4:    {name:'Barra dupla a 4 chaves',              fn:o => buildDoubleBus(o, false), unit:'bays', label:'bays',            min:1, max:8, def:3},
+ dbl5:    {name:'Barra dupla a 5 chaves',              fn:o => buildDoubleBus(o, true),  unit:'bays', label:'bays',            min:1, max:8, def:3},
+ bah:     {name:'Disjuntor e meio',                    fn:buildBreakerAndHalf,  unit:'diâmetros', label:'diâmetros',            min:1, max:8, def:3},
+ bat:     {name:'Disjuntor e um terço',                fn:buildBreakerAndThird, unit:'diâmetros', label:'diâmetros',            min:1, max:8, def:3},
+ ring:    {name:'Barra em anel',                       fn:buildRing,            unit:'saídas',    label:'saídas (disjuntores)', min:4, max:8, def:4}
 };
 
 function menuArrangement(cx, cy, w){
  const opt = (v, t, s) => `<option value="${v}"${s ? ' selected' : ''}>${esc(t)}</option>`;
  const ends = Object.keys(BAY_ENDS).filter(k => k !== 'none');
+ const first = ARRANGEMENTS.simple;
 
  formDialog('Arranjo de barras',
   `<div class="arr-grid">` +
@@ -7330,26 +7507,35 @@ function menuArrangement(cx, cy, w){
    Object.keys(ARRANGEMENTS).map(k => opt(k, ARRANGEMENTS[k].name)).join('') + `</select></label>` +
   `<label class="field"><span>Tensão</span><select class="inp" id="arrKv">` +
    voltKvs().map(k => opt(k, String(k).replace('.', ',') + ' kV', k === 138)).join('') + `</select></label>` +
-  `<label class="field"><span>Quantidade (bays / diâmetros)</span><input class="inp" id="arrCount" type="number" min="1" max="8" value="3"></label>` +
+  `<label class="field"><span id="arrCountLbl">Quantidade (${first.label})</span>` +
+   `<input class="inp" id="arrCount" type="number" min="${first.min}" max="${first.max}" value="${first.def}"></label>` +
   `<label class="field wide"><span>Equipamento final de cada saída</span><select class="inp" id="arrEnd">` +
    ends.map(k => opt(k, BAY_ENDS[k])).join('') + `</select></label></div>` +
   `<div class="callout">Seccionadoras e disjuntores nascem fechados, exceto as de transferência. Tudo é criado em um único passo de desfazer.</div>`,
   'Criar', root => {
-   const kind = root.querySelector('#arrKind').value;
+   const kind = root.querySelector('#arrKind').value, arr = ARRANGEMENTS[kind];
    const o = {
     x:snap(w.x), y:snap(w.y),
     kv:Number(root.querySelector('#arrKv').value),
-    count:clamp(Math.round(Number(root.querySelector('#arrCount').value) || 1), 1, 8),
+    count:clamp(Math.round(Number(root.querySelector('#arrCount').value) || arr.def), arr.min, arr.max),
     end:root.querySelector('#arrEnd').value
    };
    push();
-   ARRANGEMENTS[kind].fn(o);
+   arr.fn(o);
    clearSelection();
    draw();
-   toast(`${ARRANGEMENTS[kind].name} criado (${o.count} ${ARRANGEMENTS[kind].unit}).`);
+   toast(`${arr.name} criado (${o.count} ${arr.unit}).`);
   });
-}
 
+ /* ao trocar o arranjo, ajusta o rótulo e os limites da quantidade */
+ const m = $('formDialog');
+ m.querySelector('#arrKind').addEventListener('change', e => {
+  const a = ARRANGEMENTS[e.target.value], inp = m.querySelector('#arrCount');
+  m.querySelector('#arrCountLbl').textContent = `Quantidade (${a.label})`;
+  inp.min = a.min; inp.max = a.max;
+  inp.value = clamp(Number(inp.value) || a.def, a.min, a.max);
+ });
+}
 
 /* ┌───────────────────────────────────────────────────────────┐
    │ BLOCO G4 · SUBSTITUIR EQUIPAMENTO                         │
@@ -8994,9 +9180,12 @@ function cemigCheck(sub = S){
  const degree = n => sub.links.filter(l => l.a === n.id || l.b === n.id).length;
 
  /* nomes repetidos */
- const byName = new Map();
- sub.nodes.forEach(n => { if(n.name) byName.set(n.name, [...(byName.get(n.name) || []), n]); });
- byName.forEach(list => { if(list.length > 1) list.forEach(n => add('err', n, 'nome repetido na subestação.')); });
+const byName = new Map();
+ sub.nodes.forEach(n => {
+  if(!n.name) return;
+  const key = n.type === 'earth' ? 'T|' + n.name : n.name;       /* chave de terra e terra podem repetir o nome */
+  byName.set(key, [...(byName.get(key) || []), n]);
+ });
 
  sub.nodes.forEach(n => {
   const d = TYPE_DEFS[n.type];
@@ -9027,10 +9216,11 @@ function cemigCheck(sub = S){
    });
   }
 
-  /* aterramento: nome da seccionadora + "T" */
+  /* aterramento: nome da seccionadora + "T" (ou o mesmo nome, se a chave já termina em T) */
   if(n.type === 'earth' && n.name){
    const host = nb(n).find(o => o.type === 'disc' || o.type === 'breaker');
-   if(host?.name && n.name !== host.name + 'T') add('warn', n, `deveria se chamar "${host.name}T".`);
+   const want = host?.name ? (/T$/.test(host.name) ? host.name : host.name + 'T') : null;
+   if(want && n.name !== want) add('warn', n, `deveria se chamar "${want}".`);
   }
 
   /* terminais livres do transformador de potência */
@@ -11878,7 +12068,7 @@ function nomenApply(){
  const end = `(?:[123568]|(?:${[p('trafo'), p('reactor'), p('capacitor'), p('synccomp')].join('|')})\\d+)`;
  ['bus', 'trafo', 'reactor', 'capacitor', 'synccomp'].forEach(t => { TYPE_DEFS[t].nameRule = new RegExp(`^${p(t)}\\d+$`); });
  TYPE_DEFS.breaker.nameRule = new RegExp(`^\\d+${L}4$`);
- TYPE_DEFS.disc.nameRule = new RegExp(`^\\d+${L}${end}$`);
+ TYPE_DEFS.disc.nameRule = new RegExp(`^\\d+${L}${end}T?$`);
  TYPE_DEFS.earth.nameRule = new RegExp(`^\\d+${L}${end}T$`);
 }
 
@@ -12048,6 +12238,8 @@ const HELP_SECTIONS = [
 const dot = c => `<span class="hdot" style="background:${esc(c)}"></span>`;
 const CHANGELOG = [
  {v:APP_INFO.version, date:'novembro de 2026', items:[
+  ['novo', 'Novos arranjos de barras: barra em anel, disjuntor e um terço, barra dupla a 4 chaves e barra dupla a 5 chaves.'],
+  ['novo', 'Saídas de linha e carga dos arranjos e bays ganham chave de aterramento; saídas dos arranjos com vários disjuntores têm seccionadora exclusiva.'], 
   ['novo', 'UGs em CAG dividem a carga da ilha elétrica pela impedância dos caminhos e assumem ou largam carga na rampa configurada, sem saltos.'],
   ['novo', 'Partida e Parada da unidade geradora: fecha o disjuntor mais próximo da barra (ou o escolhido no painel), entra em Controle Manual com 0 MW e, na parada, abre os disjuntores mais próximos.'],
   ['novo', 'Estados Disponível e Indisponível da unidade, com cores no símbolo: verde (parada), azul (em serviço), amarelo (síncrono) e vermelho (indisponível).'],
