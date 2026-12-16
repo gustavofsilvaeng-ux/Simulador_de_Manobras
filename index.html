@@ -1727,6 +1727,10 @@ function byId(id){
  return _idx.map.get(id);
 }
 
+/* ocultos: em Edição aparecem tracejados; em Operação não existem para o operador */
+const hiddenNow = n => !!n.hidden && mode !== 'edit';
+const hiddenSet = (sub = S) => new Set(sub.nodes.filter(n => n.hidden).map(n => n.id));
+
 /* B5.5 · Grade */
 function snap(v){ return Math.round(v / UI.snapSize) * UI.snapSize; }
 
@@ -3783,8 +3787,12 @@ function layerBox(sub = S){
 
 function worldBounds(sub = S){
  let b = null;
- sub.nodes.forEach(n => { b = unionRect(b, nodeBox(n)); });
- sub.links.forEach(l => (l.points || []).forEach(p => { b = unionRect(b, {x:p.x, y:p.y, w:0, h:0}); }));
+ const hid = mode === 'edit' ? new Set() : hiddenSet(sub);
+ sub.nodes.forEach(n => { if(!hid.has(n.id)) b = unionRect(b, nodeBox(n)); });
+ sub.links.forEach(l => {
+  if(hid.has(l.a) || hid.has(l.b)) return;
+  (l.points || []).forEach(p => { b = unionRect(b, {x:p.x, y:p.y, w:0, h:0}); });
+ });
  (sub.notes || []).forEach(n => { b = unionRect(b, noteBox(n)); });
  return unionRect(b, layerBox(sub));
 }
@@ -4707,16 +4715,19 @@ const symbol = n => (SYMBOLS[n.type] || (() => ''))(n);
 
 /* E2.1 · Ligações, pontos de curva e ligação temporária */
 function drawLinks(){
- const edit = mode === 'edit';
+ const edit = mode === 'edit', hid = hiddenSet();
  let lines = '', dots = '';
 
  S.links.forEach((l, i) => {
+  const ghost = hid.has(l.a) || hid.has(l.b);
+  if(ghost && !edit) return;                      /* ligação de equipamento oculto: some na Operação */
   const path = linkPath(l);
   if(!path) return;
   const pts = path.map(p => `${p.x},${p.y}`).join(' ');
   const col = safeLinkColor(l.color) || 'var(--diagramLine)';
 
-  lines += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${VISUAL.lineWidth}" stroke-linejoin="round"/>`;
+  lines += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${VISUAL.lineWidth}" stroke-linejoin="round"` +
+           `${ghost ? ' stroke-dasharray="6 5" opacity="0.4"' : ''}/>`;
   if(!edit) return;
 
   lines += `<polyline data-link="${i}" points="${pts}" fill="none" stroke="transparent" stroke-width="14" stroke-linejoin="round" style="cursor:pointer"/>`;
@@ -4859,14 +4870,16 @@ function layManualMeas(n, mt){
 /* ---------- obstáculos (coordenadas do diagrama) ---------- */
 function layObstacles(){
  const nodes = [], segs = [], texts = [];
+ const hid = hiddenSet();
 
  S.nodes.forEach(n => {
-  if(n.hidden || (n.type === 'junction' && mode !== 'edit')) return;
+  if(hiddenNow(n) || (n.type === 'junction' && mode !== 'edit')) return;
   const b = nodeBox(n);
   nodes.push({id:n.id, x1:b.x - 1, y1:b.y - 1, x2:b.x + b.w + 1, y2:b.y + b.h + 1});
  });
 
  S.links.forEach(l => {
+  if(mode !== 'edit' && (hid.has(l.a) || hid.has(l.b))) return;
   const path = linkPath(l);
   if(!path) return;
   for(let i = 0; i < path.length - 1; i++){
@@ -5030,8 +5043,8 @@ function layoutTexts(){
 
  const obs = layObstacles();
  const near = (list, n) => list.filter(o => o.x2 > n.x - LAY_R && o.x1 < n.x + LAY_R && o.y2 > n.y - LAY_R && o.y1 < n.y + LAY_R);
- const visible = n => !(n.hidden || (n.type === 'junction' && mode !== 'edit'));
- const info = new Map(), ends = new Map();
+const visible = n => !(hiddenNow(n) || (n.type === 'junction' && mode !== 'edit'));
+const info = new Map(), ends = new Map();
 
  S.links.forEach(l => [l.a, l.b].forEach(id => {
   if(!ends.has(id)) ends.set(id, []);
@@ -5432,13 +5445,14 @@ function busHandlesSVG(n){
 
 /* E6.2 · Um equipamento */
 function drawNode(n){
- if(n.hidden || (n.type === 'junction' && mode !== 'edit')) return '';
+ if(hiddenNow(n) || (n.type === 'junction' && mode !== 'edit')) return '';
  const edit = mode === 'edit', fixed = n.type === 'bus' || n.type === 'earth';
- const hr = hitRect(n);
+ const hr = hitRect(n), ghost = !!n.hidden;
 
- return `<g data-id="${n.id}" transform="translate(${n.x},${n.y})" style="cursor:pointer">` +
+ return `<g data-id="${n.id}" transform="translate(${n.x},${n.y})" style="cursor:pointer"${ghost ? ' opacity="0.4"' : ''}>` +
   `<g transform="rotate(${fixed ? 0 : (n.rot || 0)})">` +
    `<rect x="${hr.x}" y="${hr.y}" width="${hr.w}" height="${hr.h}" fill="rgba(0,0,0,.001)" pointer-events="all"/>` +
+   (ghost ? `<rect x="${hr.x - 4}" y="${hr.y - 4}" width="${hr.w + 8}" height="${hr.h + 8}" rx="4" fill="none" stroke="var(--zero)" stroke-width="1.5" stroke-dasharray="4 3" pointer-events="none"/>` : '') +
    (linkHover === n.id ? `<circle r="24" fill="none" stroke="#ff9800" stroke-width="3" pointer-events="none"/>` : '') +
    (M.fault && (M.fault.at.includes(n.id) || M.fault.list.some(x => x.earth === n.id))
      ? `<circle class="fault-ring" r="26" fill="rgba(255,23,68,.2)" stroke="#ff1744" stroke-width="3" pointer-events="none"/>` : '') +
@@ -5545,7 +5559,7 @@ function hitInfo(t){
 function nodeAtWorld(p, tol, exceptId){
  let best = null, bd = Infinity;
  S.nodes.forEach(n => {
-  if(n.id === exceptId || n.hidden || (n.type === 'junction' && mode !== 'edit')) return;
+  if(n.id === exceptId || hiddenNow(n) || (n.type === 'junction' && mode !== 'edit')) return;
   const b = nodeBox(n);
   const dx = Math.max(b.x - p.x, 0, p.x - (b.x + b.w)), dy = Math.max(b.y - p.y, 0, p.y - (b.y + b.h));
   const d = Math.hypot(dx, dy);
@@ -6235,8 +6249,8 @@ function finishBoxSelection(){
  if(x2 - x1 < 3 / zoom && y2 - y1 < 3 / zoom){ redraw(); return; }       /* só um clique */
 
  const inside = r => r.x >= x1 && r.x + r.w <= x2 && r.y >= y1 && r.y + r.h <= y2;
- const ids = S.nodes.filter(n => !n.hidden && inside(nodeBox(n))).map(n => n.id);
- const notes = (S.notes || []).filter(n => inside(noteBox(n))).map(n => n.id);
+const ids = S.nodes.filter(n => !hiddenNow(n) && inside(nodeBox(n))).map(n => n.id);
+const notes = (S.notes || []).filter(n => inside(noteBox(n))).map(n => n.id);
 
  /* pontos de curva dentro da área */
  const pts = [];
@@ -6255,7 +6269,7 @@ function finishBoxSelection(){
 /* F4.2 · Selecionar tudo */
 function selectAll(){
  if(mode !== 'edit') return;
- setSelection(S.nodes.filter(n => !n.hidden).map(n => n.id));
+ setSelection(S.nodes.filter(n => !hiddenNow(n)).map(n => n.id));
  noteMulti = (S.notes || []).map(n => n.id);
  draw();
 }
@@ -6692,7 +6706,8 @@ const EDIT_SECTIONS = [
   {k:'labelPos',   t:'sel', label:'Posição do nome', show:n => !TYPE_DEFS[n.type].unnamed,
    opts:POS_VALUES.map(p => [p, POS_NAMES[p]])},
   {k:'measurePos', t:'sel', label:'Posição das medições', show:n => TYPE_DEFS[n.type].meas.length > 0,
-   opts:POS_VALUES.map(p => [p, POS_NAMES[p]])}
+   opts:POS_VALUES.map(p => [p, POS_NAMES[p]])},
+   {k:'hidden', t:'chk', label:'Ocultar no modo Operação (equipamento que o operador não vê)'}
  ], extra:n => {
    const all = TYPE_DEFS[n.type].meas;
    if(!all.length) return '';
@@ -7015,6 +7030,20 @@ function setClosedFree(n){
  draw();
 }
 
+/* oculta ou reexibe equipamentos no modo Operação (em Edição continuam visíveis, tracejados) */
+function setHidden(ids, hide){
+ const list = unique(ids).map(id => byId(id)).filter(n => n && !!n.hidden !== hide);
+ if(!list.length){ toast(hide ? 'Os equipamentos já estão ocultos.' : 'Não há equipamentos ocultos na seleção.'); return; }
+ push();
+ list.forEach(n => { if(hide) n.hidden = true; else delete n.hidden; });
+ draw();
+ if(editId) edRender();
+ toast(hide ? `${list.length} equipamento(s) oculto(s) no modo Operação. Em Edição aparecem tracejados.`
+            : `${list.length} equipamento(s) reexibido(s).`);
+}
+
+function showAllHidden(){ setHidden(S.nodes.filter(n => n.hidden).map(n => n.id), false); }
+
 function rotateGroupAuto(ids){
  push();
  let c = 0;
@@ -7074,7 +7103,8 @@ function menuEquipment(n, cx, cy, w){
  if(canReplace(n)) items.push(['⇆ Substituir por', () => menuReplace(n, cx, cy)]);
  if(TYPE_DEFS[n.type].taggable) items.push(['🏷 Etiqueta operativa', () => menuTag(n, cx, cy)]);
 
- items.push('-',
+items.push('-',
+  [n.hidden ? '👁 Reexibir no modo Operação' : '🙈 Ocultar no modo Operação', () => setHidden([n.id], !n.hidden)],
   ['⧉ Copiar', copySelection],
   ['⎘ Duplicar', () => dupNode(n)],
   ['🗑 Excluir', () => { if(confirmDelete()){ delNode(n.id); closeEdit(); } }, true]);
@@ -8081,10 +8111,13 @@ function menuEmpty(cx, cy, w){
 }
 
 function menuGroup(cx, cy){
- const ids = selectedIds();
+ const ids = selectedIds(), hid = ids.filter(id => byId(id)?.hidden).length;
  showCtx(cx, cy, `${ids.length} equipamentos selecionados`, [
   ['⧉ Copiar', copySelection],
   ['⟳ Giro automático', () => rotateGroupAuto(ids)],
+  '-',
+  ['🙈 Ocultar no modo Operação', () => setHidden(ids, true)],
+  hid ? ['👁 Reexibir no modo Operação', () => setHidden(ids, false)] : null,
   '-',
   ['🗑 Excluir', deleteSelection, true]
  ]);
@@ -11569,6 +11602,7 @@ const BAR_MENUS = [
   {i:'⟳', t:'Giro automático', d:'Orienta cada equipamento pelo sentido das suas ligações. Se houver equipamentos selecionados, gira só eles.', fn:() => rotateGroupAuto(selectedIds().length ? selectedIds() : S.nodes.map(n => n.id)), edit:true},
   {i:'⌐', t:'Otimizar roteamento', d:'Remove pontos de curva desnecessários e cria curvas em L onde faltar.', fn:optimizeCommand, edit:true},
   {i:'⚖', t:'Equilibrar demandas', d:'Varia o consumo das cargas e reajusta os limites de linhas, transformadores e unidades geradoras para acompanhar o fluxo resultante.', fn:menuEqualize, edit:true},
+  {i:'🙈', t:'Reexibir todos os ocultos', d:'Volta a mostrar, no modo Operação, todos os equipamentos ocultos desta subestação.', fn:showAllHidden, edit:true, off:() => !S.nodes.some(n => n.hidden)},
   '-',
   {i:'⧉', t:'Copiar', d:'Copia os equipamentos, ligações e anotações selecionados.', fn:copySelection, key:'Ctrl+C', edit:true},
   {i:'⎘', t:'Colar', d:'Cola o que foi copiado, deslocado em relação ao original.', fn:pasteSelection, key:'Ctrl+V', edit:true},
@@ -12238,6 +12272,8 @@ const HELP_SECTIONS = [
 const dot = c => `<span class="hdot" style="background:${esc(c)}"></span>`;
 const CHANGELOG = [
  {v:APP_INFO.version, date:'novembro de 2026', items:[
+  ['novo', 'Ocultar equipamentos no modo Operação: ficam tracejados na Edição e invisíveis ao operador, mas continuam valendo no cálculo.'],
+  ['novo', 'Manual do instrutor na Ajuda: montagem de cenários, unidades geradoras, ocultação e publicação.'],
   ['novo', 'Novos arranjos de barras: barra em anel, disjuntor e um terço, barra dupla a 4 chaves e barra dupla a 5 chaves.'],
   ['novo', 'Saídas de linha e carga dos arranjos e bays ganham chave de aterramento; saídas dos arranjos com vários disjuntores têm seccionadora exclusiva.'], 
   ['novo', 'UGs em CAG dividem a carga da ilha elétrica pela impedância dos caminhos e assumem ou largam carga na rampa configurada, sem saltos.'],
@@ -12345,6 +12381,78 @@ const HELP_PAGES = [
   <tr><td>Não consigo ligar ao transformador</td><td>Ligue diretamente a um terminal P, S ou T livre.</td></tr>
   <tr><td>Biblioteca indisponível</td><td>Abra o simulador pelo link publicado, não pelo arquivo no computador.</td></tr>
   <tr><td>Projeto não salva</td><td>Armazenamento cheio: use Exportar projeto.</td></tr></table>`},
+
+{id:'ins-start', grp:'Instrutor', icon:'🎓', title:'Visão geral do instrutor', html:() =>
+  `<p>O instrutor monta um diagrama, deixa as chaves no <b>estado inicial</b> do exercício e publica na biblioteca. O operador carrega o cenário, manobra e usa <b>Reiniciar cenário</b> para repetir.</p>
+  <h3>Fluxo de trabalho</h3>
+  <ol><li>Monte o diagrama no modo <b>Edição</b> (veja <i>Montando o cenário</i>).</li>
+  <li>Ajuste unidades geradoras, cargas e limites (veja <i>Unidades geradoras, cargas e limites</i>).</li>
+  <li>Oculte o que o operador não deve ver, se for o caso (veja <i>Ocultar equipamentos</i>).</li>
+  <li>Confira em <b>Ferramentas › Verificação CEMIG</b> e teste no modo <b>Operação</b>.</li>
+  <li>Publique (veja <i>Publicar na biblioteca</i>).</li></ol>
+  <div class="help-tip">O campo "Cenário de treinamento" apenas marca o cenário na biblioteca. Objetivos e avaliação automática ainda não existem nesta versão.</div>`},
+
+ {id:'ins-build', grp:'Instrutor', icon:'🧱', title:'Montando o cenário', html:() =>
+  `<ul><li><b>Equipamentos:</b> botão direito no vazio › Adicionar equipamento. Duplo clique abre o painel de edição.</li>
+  <li><b>Ligações:</b> arraste a bolinha laranja até o destino. No transformador, use os terminais P, S e T.</li>
+  <li><b>Arranjos de barras:</b> botão direito no vazio › Arranjo de barras. Disponíveis: barra simples, principal e transferência, barra dupla a 4 e a 5 chaves, disjuntor e meio, disjuntor e um terço e barra em anel. Tudo é criado em um único passo de desfazer.</li>
+  <li><b>Bays:</b> botão direito na barra › Adicionar bay. Saídas de linha e carga já vêm com chave de aterramento.</li>
+  <li><b>Modelos salvos:</b> Configurações › Bays e Arranjos permite criar modelos próprios e inseri-los pelo botão direito no vazio.</li>
+  <li><b>Nomes:</b> siga o padrão CEMIG (14K1, 14K4, 14K2, 14K8T). A Verificação CEMIG lista o que está fora do padrão.</li>
+  <li><b>Estado inicial das chaves:</b> em Edição, botão direito na chave › Abrir ou Fechar (sem intertravamento). O cenário é publicado com o estado atual das chaves.</li>
+  <li><b>Etiquetas operativas:</b> botão direito em linha, transformador, disjuntor etc. Podem bloquear abertura, fechamento ou ambos, e valem mesmo com "ignorar intertravamentos".</li>
+  <li><b>Fundo:</b> Cenários › Importar SVG/HTML traz um desenho (inclusive da SAGE) como camada de apoio. Anotações e caixas ficam no botão direito no vazio.</li></ul>`},
+
+ {id:'ins-units', grp:'Instrutor', icon:'⚡', title:'Unidades geradoras, cargas e limites', html:() =>
+  `<h3>Unidade geradora</h3>
+  <ul><li><b>Painel de controle:</b> duplo clique na unidade (em Operação) ou Edição › Controle da unidade geradora.</li>
+  <li><b>Cores do símbolo:</b> verde = parada disponível, azul = em serviço, amarelo = síncrono, vermelho = indisponível.</li>
+  <li><b>Partida:</b> fecha o disjuntor mais próximo da barra (ou o escolhido no painel) e entra em Controle Manual com 0 MW. <b>Parada</b> desce na rampa e abre os disjuntores mais próximos da unidade.</li>
+  <li><b>Indisponível / Disponível:</b> só com a unidade parada. Indisponível trava Partida, Parada e Converter.</li>
+  <li><b>CAG:</b> as unidades em CAG dividem a carga pela impedância dos caminhos e sobem ou descem na <b>rampa</b> (campo Rampa, em MW/min). Com linha em serviço, ela entra na divisão. Unidades em Controle Manual mantêm o valor programado.</li>
+  <li><b>Síncrono:</b> Converter para Síncrono zera os MW na rampa e mantém os Mvar, sempre em Controle Manual.</li>
+  <li><b>Limites:</b> "Limitar a disponibilidade" define MW e Mvar máximos; o limite de Mvar acompanha os MW (curva P-Q), com absorção configurável.</li></ul>
+  <h3>Cargas, linhas e transformadores</h3>
+  <ul><li><b>Carga:</b> consumo (MW), fator de potência, prioridade de 1 (essencial) a 4 (interrompível), atendimento mínimo e corte automático.</li>
+  <li><b>Linhas e transformadores:</b> "Aplicar limites de carregamento" define limite normal e de emergência. Se violados, as cargas são atendidas por prioridade.</li>
+  <li><b>Equilibrar demandas</b> (Ferramentas): varia o consumo das cargas e recalcula os limites para acompanhar o fluxo. Use para evitar cenários com valores sempre iguais; desfaz com Ctrl+Z.</li>
+  <li><b>Curto-circuito:</b> aterramento energizado provoca curto. Para criar o exercício, feche a chave que energiza um trecho aterrado.</li></ul>`},
+
+ {id:'ins-hide', grp:'Instrutor', icon:'🙈', title:'Ocultar equipamentos', html:() =>
+  `<p>Útil quando o operador é assessante e não vê toda a subestação. O equipamento oculto continua existindo no cálculo (uma linha oculta continua energizando a barra), mas some da tela do operador.</p>
+  <table class="t"><tr><th>Modo</th><th>Como o equipamento oculto aparece</th></tr>
+  <tr><td>Edição</td><td>Translúcido, com contorno tracejado. As ligações dele também ficam tracejadas.</td></tr>
+  <tr><td>Operação</td><td>Não aparece: sem símbolo, nome, medição, balão ou clique. As ligações dele somem.</td></tr></table>
+  <ul><li><b>Ocultar:</b> botão direito no equipamento › Ocultar no modo Operação. Para um ramal inteiro, selecione por área e use o botão direito.</li>
+  <li><b>Reexibir:</b> o mesmo menu, ou Ferramentas › Reexibir todos os ocultos.</li>
+  <li>Os ocultos ficam salvos no projeto e no cenário publicado. As exportações PNG e SVG não os incluem.</li>
+  <li>O <b>log operativo</b> e o aviso de curto-circuito ainda podem citar o nome de um equipamento oculto.</li></ul>`},
+
+ {id:'ins-pub', grp:'Instrutor', icon:'📤', title:'Publicar na biblioteca', html:() =>
+  `<h3>Acesso de administrador</h3>
+  <p>Cenários › <b>Entrar como administrador</b> e cole o token do GitHub (permissão de escrita em Contents do repositório). "Manter conectado" guarda o token neste navegador; use só em computador pessoal.</p>
+  <h3>Publicar</h3>
+  <ol><li>Com o diagrama pronto, Cenários › <b>Publicar o diagrama como cenário</b>. Ou, no Painel do administrador, <b>Novo cenário</b> (em branco ou com o diagrama da tela).</li>
+  <li>Preencha nome, categoria, dificuldade, tensão principal, descrição (o que o operador vai treinar) e tags.</li>
+  <li>Marque <b>Rascunho</b> para que os operadores ainda não vejam.</li></ol>
+  <p>O ID é automático (C001-nome). Será publicado o estado <b>atual</b> das chaves.</p>
+  <h3>Manutenção</h3>
+  <ul><li>Na Biblioteca, os botões do administrador editam os dados, substituem o diagrama pelo da tela, movem para rascunho ou publicam, e excluem.</li>
+  <li>Cada alteração aumenta a versão e marca o cenário como <b>Atualizado</b> para os operadores.</li>
+  <li><b>Reconstruir índice</b> refaz a lista a partir dos arquivos do repositório.</li>
+  <li><b>Diagrama inicial:</b> define o diagrama que abre para quem não tem projeto salvo.</li>
+  <li><b>Propostas recebidas:</b> importa o arquivo enviado por um colaborador, que pode ser revisado e publicado.</li>
+  <li><b>Padronização global:</b> publica configurações, níveis de tensão e etiquetas para todos os usuários.</li></ul>`},
+
+ {id:'ins-check', grp:'Instrutor', icon:'✅', title:'Checklist antes de publicar', html:() =>
+  `<ul><li>A <b>Verificação CEMIG</b> não aponta erros.</li>
+  <li>Todas as chaves estão no estado inicial desejado.</li>
+  <li>Unidades geradoras com a rampa e o modo (CAG ou Manual) corretos, e fontes em serviço.</li>
+  <li>Cargas com prioridade e limites coerentes com o exercício.</li>
+  <li>Nada oculto por engano (Edição mostra tudo tracejado) e o que deve ser ocultado está oculto.</li>
+  <li>Testou no modo <b>Operação</b>: manobras esperadas funcionam e os bloqueios aparecem.</li>
+  <li>Nome e descrição dizem o que o operador vai treinar.</li>
+  <li>Publique primeiro como <b>rascunho</b>, abra pela biblioteca e só depois torne público.</li></ul>`},
 
  {id:'keys', grp:'Referência', icon:'⌨', title:'Atalhos de teclado', html:() =>
   `<table class="help-keys">` + HELP_KEYS.map(([k, t]) => `<tr><td>${esc(k)}</td><td>${esc(t)}</td></tr>`).join('') + `</table>`},
