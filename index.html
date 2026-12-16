@@ -3673,19 +3673,17 @@ function updateGrid(){
  if(!layer) return;
  const edit = mode === 'edit';
 
- let step = UI.snapSize;                       /* passo dos pontos (unidades do diagrama) */
+ let step = UI.snapSize;                       /* passo da grade (unidades do diagrama) */
  while(step * zoom < 7) step *= 5;             /* afastado demais: grade mais espaçada */
  const major = step * 5;                       /* passo das linhas principais */
 
- /* o padrão é deslocado meio passo para o ponto cair exatamente no múltiplo */
  const tf = s => `translate(${panX} ${panY}) scale(${zoom}) translate(${-s / 2} ${-s / 2})`;
 
- const mi = $('gMinor'), dot = $('gMinorDot');
- mi.setAttribute('width', step); mi.setAttribute('height', step);
- mi.setAttribute('patternTransform', tf(step));
- dot.setAttribute('cx', step / 2); dot.setAttribute('cy', step / 2);
- dot.setAttribute('r', (edit ? 1.4 : 1) / zoom);
+ /* pontos: removidos */
+ const minor = $('gMinorRect');
+ if(minor) minor.style.display = 'none';
 
+ /* linhas principais: só no modo Edição */
  const ma = $('gMajor'), path = $('gMajorPath');
  ma.setAttribute('width', major); ma.setAttribute('height', major);
  ma.setAttribute('patternTransform', tf(major));
