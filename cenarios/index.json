@@ -1,28 +1,9 @@
 {
   "versao": 1,
   "atualizado": "2026-12-28",
-  "total": 2,
-  "publicos": 2,
+  "total": 1,
+  "publicos": 1,
   "cenarios": [
-    {
-      "id": "C005-se-moc2",
-      "arquivo": "linha/C005-se-moc2.json",
-      "nome": "SE MOC2",
-      "categoria": "Transformador",
-      "descricao": "SE Montes Claros 2",
-      "autor": "Gustavo Silva",
-      "tags": [
-        "Barra em Anel",
-        "Barra Dupla",
-        "Banco de ATR"
-      ],
-      "dificuldade": 2,
-      "tensao": 138,
-      "equipamentos": 144,
-      "versao": 3,
-      "treinamento": false,
-      "rascunho": false
-    },
     {
       "id": "C010-se-cpena",
       "arquivo": "linha/C010-se-cpena.json",
