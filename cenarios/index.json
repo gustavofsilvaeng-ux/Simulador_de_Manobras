@@ -1,8 +1,8 @@
 {
   "versao": 1,
   "atualizado": "2026-12-28",
-  "total": 8,
-  "publicos": 8,
+  "total": 7,
+  "publicos": 7,
   "cenarios": [
     {
       "id": "C001-atr5-e-atr6-se-governador-valadares-2",
@@ -39,25 +39,6 @@
       "tensao": 138,
       "equipamentos": 195,
       "versao": 2,
-      "treinamento": false,
-      "rascunho": false
-    },
-    {
-      "id": "C003-lt-500-kv-circuito-duplo",
-      "arquivo": "linha/C003-lt-500-kv-circuito-duplo.json",
-      "nome": "LT 500 kV Circuito Duplo",
-      "categoria": "Linha",
-      "descricao": "Isolar e Aterra LT",
-      "autor": "Gustavo Silva",
-      "tags": [
-        "500 kV",
-        "Circuito Duplo",
-        "LT"
-      ],
-      "dificuldade": 1,
-      "tensao": 500,
-      "equipamentos": 121,
-      "versao": 8,
       "treinamento": false,
       "rascunho": false
     },
