@@ -1,27 +1,7 @@
 {
   "versao": 1,
   "atualizado": "2026-12-28",
-  "total": 1,
-  "publicos": 1,
-  "cenarios": [
-    {
-      "id": "C010-se-cpena",
-      "arquivo": "linha/C010-se-cpena.json",
-      "nome": "SE CPENA",
-      "categoria": "Linha",
-      "descricao": "SE Concelheiro Pena Resumida",
-      "autor": "Gustavo Silva",
-      "tags": [
-        "Particularidade",
-        "Barra Simples",
-        "Barra Dupla"
-      ],
-      "dificuldade": 2,
-      "tensao": 138,
-      "equipamentos": 128,
-      "versao": 5,
-      "treinamento": false,
-      "rascunho": false
-    }
-  ]
+  "total": 0,
+  "publicos": 0,
+  "cenarios": []
 }
