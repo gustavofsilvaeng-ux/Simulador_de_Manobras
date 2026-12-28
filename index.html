@@ -16177,11 +16177,13 @@ function openScenarioLibrary(){
   m.className = 'modal top';
 
   const ms = ([k,t]) =>
-   `<div class="lib-ms" data-box="${k}" style="flex:0 0 108px;min-width:0">` +
-   `<button type="button" class="btn lib-msb" data-msb="${k}" ` +
-   `style="min-width:0;width:100%;padding-left:9px;padding-right:9px">` +
-   `<span class="lib-msl">${t}</span><i>▼</i></button>` +
-   `<div class="lib-msp" id="libP_${k}"></div></div>`;
+ `<div class="lib-ms" data-box="${k}" ` +
+ `style="flex:0 0 ${k === 'kv' ? 110 : 120}px;min-width:0">` +
+ `<button type="button" class="btn lib-msb" data-msb="${k}" ` +
+ `style="width:100%;min-width:0;height:34px;` +
+ `padding:0 11px;justify-content:space-between">` +
+ `<span class="lib-msl">${t}</span><i>▼</i></button>` +
+ `<div class="lib-msp" id="libP_${k}"></div></div>`;
 
   const sortOptions = Object.keys(LIB_SORTS).map(k =>
    `<option value="${k}">${LIB_SORTS[k]}</option>`
@@ -16196,33 +16198,36 @@ function openScenarioLibrary(){
    `<button class="btn icon" data-l="close" aria-label="Fechar">✕</button>` +
    `</div>` +
 
-   // BARRA SUPERIOR COMPACTA
-   `<div class="lib-filters" style="display:flex;flex-wrap:nowrap;` +
-   `align-items:center;gap:7px;overflow-x:auto;overflow-y:visible">` +
+   // BARRA SUPERIOR COMPACTA E PROPORCIONAL
+`<div class="lib-filters" style="display:flex;flex-wrap:nowrap;` +
+`align-items:center;gap:8px;padding:10px 14px;` +
+`overflow-x:auto;overflow-y:visible">` +
 
-   `<input class="inp" id="libQ" type="search" ` +
-   `placeholder="Buscar cenários..." ` +
-   `style="flex:1 1 150px;min-width:110px;width:0">` +
+`<input class="inp" id="libQ" type="search" ` +
+`placeholder="Buscar cenários..." ` +
+`style="flex:1 1 225px;min-width:150px;width:0;height:34px">` +
 
-   LIB_MS.map(ms).join('') +
+LIB_MS.map(ms).join('') +
 
-   `<button class="btn" type="button" id="libFavFilter" ` +
-   `data-l="favorites" aria-pressed="false" ` +
-   `aria-label="Filtrar favoritos" title="Filtrar favoritos" ` +
-   `style="flex:0 0 36px;width:36px;padding:0;font-size:19px">☆</button>` +
+`<button class="btn" type="button" id="libFavFilter" ` +
+`data-l="favorites" aria-pressed="false" ` +
+`aria-label="Filtrar favoritos" title="Filtrar favoritos" ` +
+`style="flex:0 0 36px;width:36px;height:34px;` +
+`padding:0;font-size:19px;display:flex;` +
+`align-items:center;justify-content:center">☆</button>` +
 
-   `<label class="lib-sort" title="Ordenar cenários" ` +
-   `style="flex:0 0 165px;min-width:0">` +
-   `<select class="inp" id="libSort" aria-label="Ordenar cenários" ` +
-   `style="width:100%;min-width:0">` +
-   sortOptions +
-   `</select></label>` +
+`<label class="lib-sort" title="Ordenar cenários" ` +
+`style="flex:0 0 165px;min-width:0">` +
+`<select class="inp" id="libSort" aria-label="Ordenar cenários" ` +
+`style="width:100%;height:34px;min-width:0;padding:0 9px">` +
+sortOptions +
+`</select></label>` +
 
-   `<button class="btn" type="button" id="libClr" data-l="clear" ` +
-   `title="Limpar filtros" aria-label="Limpar filtros" hidden ` +
-   `style="flex:0 0 34px;width:34px;padding:0">✕</button>` +
+`<button class="btn" type="button" id="libClr" data-l="clear" ` +
+`title="Limpar filtros" aria-label="Limpar filtros" hidden ` +
+`style="flex:0 0 34px;width:34px;height:34px;padding:0">✕</button>` +
 
-   `</div>` +
+`</div>` +
 
    `<div class="modal-body">` +
    `<div class="lib-list" id="libList"></div>` +
