@@ -1,8 +1,8 @@
 {
   "versao": 1,
   "atualizado": "2026-12-28",
-  "total": 6,
-  "publicos": 6,
+  "total": 5,
+  "publicos": 5,
   "cenarios": [
     {
       "id": "C001-atr5-e-atr6-se-governador-valadares-2",
@@ -20,23 +20,6 @@
       "tensao": 230,
       "equipamentos": 90,
       "versao": 2,
-      "treinamento": false,
-      "rascunho": false
-    },
-    {
-      "id": "C004-se-brau",
-      "arquivo": "linha/C004-se-brau.json",
-      "nome": "SE BRAU",
-      "categoria": "Linha",
-      "descricao": "SE Braúnas",
-      "autor": "Gustavo Silva",
-      "tags": [
-        "Barra Dupla"
-      ],
-      "dificuldade": 2,
-      "tensao": 230,
-      "equipamentos": 27,
-      "versao": 5,
       "treinamento": false,
       "rascunho": false
     },
