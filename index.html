@@ -16158,13 +16158,15 @@ const LIB_DIF = {1:'Muito fácil', 2:'Fácil', 3:'Média', 4:'Difícil', 5:'Muit
 const LIB_MS = [
  ['cat','Categoria'],
  ['dif','Dificuldade'],
- ['kv','Tensão'],
- ['comp','Competências']
+ ['kv','Tensão']
 ];
 
 
+
 function openScenarioLibrary(){
- closeBarMenu(); closeCtx(); hideTip();
+ closeBarMenu();
+ closeCtx();
+ hideTip();
  injectCss('libCss',LIB_CSS);
 
  let m = $('libModal');
@@ -16175,31 +16177,76 @@ function openScenarioLibrary(){
   m.className = 'modal top';
 
   const ms = ([k,t]) =>
-   `<div class="lib-ms" data-box="${k}">` +
-   `<button type="button" class="btn lib-msb" data-msb="${k}">` +
+   `<div class="lib-ms" data-box="${k}" style="flex:0 0 108px;min-width:0">` +
+   `<button type="button" class="btn lib-msb" data-msb="${k}" ` +
+   `style="min-width:0;width:100%;padding-left:9px;padding-right:9px">` +
    `<span class="lib-msl">${t}</span><i>▼</i></button>` +
    `<div class="lib-msp" id="libP_${k}"></div></div>`;
 
+  const sortOptions = Object.keys(LIB_SORTS).map(k =>
+   `<option value="${k}">${LIB_SORTS[k]}</option>`
+  ).join('');
+
   m.innerHTML =
    `<div class="modal-box" role="dialog" aria-label="Biblioteca de cenários">` +
-   `<div class="modal-head"><b><span>📚</span> Biblioteca de cenários</b>` +
+
+   `<div class="modal-head">` +
+   `<b><span>📚</span> Biblioteca de cenários</b>` +
    `<span id="libCur" class="lib-cur"></span>` +
-   `<button class="btn icon" data-l="close" aria-label="Fechar">✕</button></div>` +
-   `<div class="lib-filters">` +
-   `<input class="inp" id="libQ" type="search" placeholder="Buscar cenários...">` +
+   `<button class="btn icon" data-l="close" aria-label="Fechar">✕</button>` +
+   `</div>` +
+
+   // BARRA SUPERIOR COMPACTA
+   `<div class="lib-filters" style="display:flex;flex-wrap:nowrap;` +
+   `align-items:center;gap:7px;overflow-x:auto;overflow-y:visible">` +
+
+   `<input class="inp" id="libQ" type="search" ` +
+   `placeholder="Buscar cenários..." ` +
+   `style="flex:1 1 150px;min-width:110px;width:0">` +
+
    LIB_MS.map(ms).join('') +
-   `<button class="btn" type="button" id="libFavFilter" data-l="favorites" aria-pressed="false">☆ Favoritos</button>` +
-   `<button class="btn" type="button" id="libClr" data-l="clear" hidden>✕ Limpar</button></div>` +
-   `<div class="modal-body"><div class="lib-list" id="libList"></div></div>` +
-   `<div class="modal-foot">` +
-   `<span id="libStatus" class="lib-status"></span>` +
-   `<span class="lib-count" id="libCount"></span>` +
-   `<label class="lib-sort">Ordenar <select class="inp" id="libSort">` +
-   Object.keys(LIB_SORTS).map(k =>
-    `<option value="${k}">${LIB_SORTS[k]}</option>`
-   ).join('') + `</select></label>` +
-   `<span id="libAdmBtns"></span>` +
-   `<button class="btn" data-l="refresh" id="libRef">↻ Atualizar lista</button></div></div>`;
+
+   `<button class="btn" type="button" id="libFavFilter" ` +
+   `data-l="favorites" aria-pressed="false" ` +
+   `aria-label="Filtrar favoritos" title="Filtrar favoritos" ` +
+   `style="flex:0 0 36px;width:36px;padding:0;font-size:19px">☆</button>` +
+
+   `<label class="lib-sort" title="Ordenar cenários" ` +
+   `style="flex:0 0 165px;min-width:0">` +
+   `<select class="inp" id="libSort" aria-label="Ordenar cenários" ` +
+   `style="width:100%;min-width:0">` +
+   sortOptions +
+   `</select></label>` +
+
+   `<button class="btn" type="button" id="libClr" data-l="clear" ` +
+   `title="Limpar filtros" aria-label="Limpar filtros" hidden ` +
+   `style="flex:0 0 34px;width:34px;padding:0">✕</button>` +
+
+   `</div>` +
+
+   `<div class="modal-body">` +
+   `<div class="lib-list" id="libList"></div>` +
+   `</div>` +
+
+   // RODAPÉ COMPACTO
+   `<div class="modal-foot" style="display:flex;flex-wrap:nowrap;` +
+   `align-items:center;gap:10px;padding-top:9px;padding-bottom:9px">` +
+
+   `<span id="libStatus" class="lib-status" ` +
+   `style="flex:1 1 auto;min-width:0;overflow:hidden;` +
+   `text-overflow:ellipsis;white-space:nowrap"></span>` +
+
+   `<span class="lib-count" id="libCount" ` +
+   `style="flex:0 1 auto;min-width:0;white-space:nowrap"></span>` +
+
+   `<button class="btn" data-l="refresh" id="libRef" ` +
+   `title="Atualizar lista" aria-label="Atualizar lista" ` +
+   `style="flex:0 0 36px;width:36px;padding:0;font-size:18px">↻</button>` +
+
+   `<span id="libAdmBtns" ` +
+   `style="display:flex;flex:0 0 auto;align-items:center"></span>` +
+
+   `</div></div>`;
 
   document.body.appendChild(m);
 
@@ -16208,7 +16255,10 @@ function openScenarioLibrary(){
     libClose();
     return;
    }
-   if(!e.target.closest('.lib-ms')) libCloseMs();
+
+   if(!e.target.closest('.lib-ms')){
+    libCloseMs();
+   }
   });
 
   m.addEventListener('click',e => {
@@ -16218,8 +16268,13 @@ function openScenarioLibrary(){
    if(msb){
     const box = msb.closest('.lib-ms');
     const was = box.classList.contains('open');
+
     libCloseMs();
-    if(!was) box.classList.add('open');
+
+    if(!was){
+     box.classList.add('open');
+    }
+
     return;
    }
 
@@ -16236,6 +16291,7 @@ function openScenarioLibrary(){
 
    if(fav){
     const id = fav.dataset.fav;
+
     if(!LIB.items.some(i => i.id === id)) return;
 
     const antes = libFavorites().includes(id);
@@ -16247,15 +16303,18 @@ function openScenarioLibrary(){
      libRenderList();
     }else{
      fav.textContent = marcado ? '★' : '☆';
-     fav.title = marcado ? 'Remover dos favoritos' : 'Adicionar aos favoritos';
+     fav.title = marcado
+      ? 'Remover dos favoritos'
+      : 'Adicionar aos favoritos';
+
      fav.setAttribute('aria-label',fav.title);
      fav.setAttribute('aria-pressed',String(marcado));
      fav.style.color = marcado ? '#ffb300' : 'var(--zero)';
     }
+
     return;
    }
 
-   // Abrir detalhes sem carregar o cenário.
    const details = e.target.closest('[data-details]');
 
    if(details){
@@ -16264,6 +16323,7 @@ function openScenarioLibrary(){
     if(LIB.items.some(i => i.id === id)){
      libOpenDetails(id);
     }
+
     return;
    }
 
@@ -16287,7 +16347,13 @@ function openScenarioLibrary(){
     LIB.filters.fav = !LIB.filters.fav;
 
     const b = $('libFavFilter');
-    b.textContent = LIB.filters.fav ? '★ Favoritos' : '☆ Favoritos';
+
+    b.textContent = LIB.filters.fav ? '★' : '☆';
+    b.title = LIB.filters.fav
+     ? 'Mostrar todos os cenários'
+     : 'Mostrar somente favoritos';
+
+    b.setAttribute('aria-label',b.title);
     b.setAttribute('aria-pressed',String(LIB.filters.fav));
     b.classList.toggle('primary',LIB.filters.fav);
 
@@ -16308,7 +16374,10 @@ function openScenarioLibrary(){
     $('libQ').value = '';
 
     const b = $('libFavFilter');
-    b.textContent = '☆ Favoritos';
+
+    b.textContent = '☆';
+    b.title = 'Mostrar somente favoritos';
+    b.setAttribute('aria-label',b.title);
     b.setAttribute('aria-pressed','false');
     b.classList.remove('primary');
 
@@ -16334,6 +16403,7 @@ function openScenarioLibrary(){
   m.addEventListener('change',e => {
 
    const cb = e.target.closest('input[data-ms]');
+
    if(!cb) return;
 
    const k = cb.dataset.ms;
@@ -16364,12 +16434,22 @@ function openScenarioLibrary(){
   });
  }
 
+ // O filtro de competências não aparece mais na interface.
+ // Remove qualquer seleção antiga para evitar filtros invisíveis.
+ LIB.filters.comp = [];
+
  m.classList.add('show');
 
  const favBtn = $('libFavFilter');
 
  if(favBtn){
-  favBtn.textContent = LIB.filters.fav ? '★ Favoritos' : '☆ Favoritos';
+  favBtn.textContent = LIB.filters.fav ? '★' : '☆';
+
+  favBtn.title = LIB.filters.fav
+   ? 'Mostrar todos os cenários'
+   : 'Mostrar somente favoritos';
+
+  favBtn.setAttribute('aria-label',favBtn.title);
   favBtn.setAttribute('aria-pressed',String(LIB.filters.fav));
   favBtn.classList.toggle('primary',LIB.filters.fav);
  }
@@ -17131,8 +17211,19 @@ function libRenderStatus(){
 
 /* botão "Novo cenário": só com o administrador conectado */
 function libRenderAdminButtons(){
+
  const box = $('libAdmBtns');
- if(box) box.innerHTML = libAdm() ? `<button class="btn" data-l="new">➕ Novo cenário</button>` : '';
+
+ if(!box) return;
+
+ box.innerHTML = libAdm()
+  ? `<button class="btn" data-l="new" ` +
+    `title="Novo cenário" aria-label="Novo cenário" ` +
+    `style="width:36px;height:32px;padding:0;` +
+    `font-size:19px;display:flex;align-items:center;` +
+    `justify-content:center">+</button>`
+  : '';
+
 }
 
 /* I1.8 · Partida: recupera o cenário carregado na sessão anterior */
