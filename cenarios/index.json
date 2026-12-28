@@ -1,8 +1,8 @@
 {
   "versao": 1,
   "atualizado": "2026-12-28",
-  "total": 5,
-  "publicos": 5,
+  "total": 4,
+  "publicos": 4,
   "cenarios": [
     {
       "id": "C001-atr5-e-atr6-se-governador-valadares-2",
@@ -39,24 +39,6 @@
       "tensao": 138,
       "equipamentos": 144,
       "versao": 3,
-      "treinamento": false,
-      "rascunho": false
-    },
-    {
-      "id": "C006-se-mesq",
-      "arquivo": "linha/C006-se-mesq.json",
-      "nome": "SE MESQ",
-      "categoria": "Linha",
-      "descricao": "SE Mesquita",
-      "autor": "Gustavo Silva",
-      "tags": [
-        "Barra Dupla com Disjuntor e Me",
-        "Barra Dupla com Disjuntor e Um"
-      ],
-      "dificuldade": 2,
-      "tensao": 230,
-      "equipamentos": 192,
-      "versao": 2,
       "treinamento": false,
       "rascunho": false
     },
