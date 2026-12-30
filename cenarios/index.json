@@ -1,8 +1,8 @@
 {
   "versao": 1,
   "atualizado": "2026-12-30",
-  "total": 1,
-  "publicos": 1,
+  "total": 2,
+  "publicos": 2,
   "cenarios": [
     {
       "id": "C001-subestacoes-em-anel-com-geracao",
@@ -33,6 +33,39 @@
         "junction",
         "line",
         "load",
+        "source",
+        "trafo"
+      ],
+      "versao": 1,
+      "treinamento": false,
+      "rascunho": false
+    },
+    {
+      "id": "C002-uh-camargos-uh-itutinga",
+      "arquivo": "geracao-real/C002-uh-camargos-uh-itutinga.json",
+      "nome": "UH Camargos / UH Itutinga",
+      "categoria": "Geração Real",
+      "descricao": "",
+      "autor": "Gustavo Silva",
+      "tags": [],
+      "dificuldade": 2,
+      "tensoes": [
+        138,
+        13.8
+      ],
+      "tensao": 138,
+      "equipamentos": 116,
+      "conexoes": 124,
+      "subestacoes": 1,
+      "tipos": [
+        "breaker",
+        "bus",
+        "disc",
+        "earth",
+        "junction",
+        "line",
+        "load",
+        "reservoir",
         "source",
         "trafo"
       ],
