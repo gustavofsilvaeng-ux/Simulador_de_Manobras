@@ -1874,8 +1874,7 @@ const SW_END = '(?:[123568]|(?:T|RT|C|CS)\\d+)';
 
 const LIMIT_FIELDS = {
  capacityEnabled:false,
- ratingMW:100,  ratingMvar:40,  ratingA:500,
- emergencyMW:120, emergencyMvar:48, emergencyA:600
+ ratingMW:100
 };
 
 const TYPE_DEFS = {
@@ -2928,7 +2927,14 @@ function defaultSettings(){
   prot:{enabled:true,
         uf:{on:true, hz:57.5, sec:5},
         of:{on:true, hz:62, sec:10},
-        ov:{on:true, sec:120, secCrit:20}},
+        ov:{
+ on:true,
+ urgencyPct:25,
+ emergencyPct:50,
+ secWarning:10,
+ secUrgency:5,
+ secEmergency:0
+}},
   autoFreq:true,                /* sem linha na ilha, as UGs passam para Frequência (e o aviso de paralelo vale) */
 };
 }
@@ -3730,13 +3736,14 @@ function ugCapab(n, p){
 }
 
 /* C4.2 · Capacidades */
-const throughCap = n =>
- (n.type === 'line' || n.type === 'trafo') && n.capacityEnabled ? Math.max(0, num(n.ratingMW)) : BIG;
+const throughCap = n => BIG;
 
 const supplyCap = n =>
- n.type === 'source' ? (n.limitEnabled ? Math.max(0, num(n.availableMW)) : BIG)
- : n.type === 'line' ? throughCap(n) : 0;
-
+ n.type === 'source'
+  ? (n.limitEnabled ? Math.max(0, num(n.availableMW)) : BIG)
+  : n.type === 'line'
+   ? BIG
+   : 0;
 /* UG em Controle Manual: o que ela injeta (set point ou alvo da rampa, limitado pela disponibilidade) */
 const fixedCap = n => Math.max(0, -(demandOf(n)?.p || 0));
 
@@ -4428,22 +4435,41 @@ function buildCapacity(g, flow, m){
   }
 
   if((n.type === 'line' || n.type === 'trafo') && n.capacityEnabled){
-   const p = Math.abs(m.P[n.id] || 0), q = Math.abs(m.Q[n.id] || 0), a = m.I[n.id] || 0;
-   const r = [];
-   if(num(n.ratingMW) > 0)   r.push(p / n.ratingMW);
-   if(num(n.ratingMvar) > 0) r.push(q / n.ratingMvar);
-   if(num(n.ratingA) > 0)    r.push(a / n.ratingA);
-   const pct = r.length ? Math.max(...r) * 100 : 0;
 
-   const emerg = (num(n.emergencyMW) > 0 && p > n.emergencyMW + 1e-3) ||
-                 (num(n.emergencyA) > 0 && a > n.emergencyA + 0.5);
-   const state = emerg || pct >= 110 ? 'critical' : pct >= 100 ? 'overload' : pct >= 80 ? 'attention' : 'normal';
+   const p = Math.abs(m.P[n.id] || 0);
+   const q = Math.abs(m.Q[n.id] || 0);
+   const a = m.I[n.id] || 0;
 
-   cap.loading[n.id] = {percent:pct, state, mw:p, mvar:q, i:a};
-   if(state === 'overload' || state === 'critical')
-    cap.warnings.push(`${n.name}: carregamento de ${f1(pct)}%.`);
-  }
- });
+   const base = num(n.ratingMW);
+   const ov = protCfg().ov;
+
+   const urgencyMW = base * (1 + ov.urgencyPct / 100);
+   const emergencyMW = base * (1 + ov.emergencyPct / 100);
+
+   const pct = base > 0 ? (p / base) * 100 : 0;
+
+   const state =
+    base <= 0 ? 'normal' :
+    p > emergencyMW ? 'emergency' :
+    p > urgencyMW ? 'urgency' :
+    p > base ? 'warning' :
+    'normal';
+
+   cap.loading[n.id] = {
+    percent:pct,
+    state,
+    mw:p,
+    mvar:q,
+    i:a
+   };
+
+   if(state !== 'normal'){
+    cap.warnings.push(
+     `${n.name}: ${LIMIT_LABEL[state].toLowerCase()} de potência ativa (${f1(p)} MW, ${f1(pct)}%).`
+    );
+   }
+
+  } });
 
  cap.totals.unservedMW = Math.max(0, cap.totals.reqMW - cap.totals.servedMW);
  return cap;
@@ -8703,9 +8729,19 @@ const LOAD_LABEL = {
  violation:'VIOLAÇÃO DE ATENDIMENTO', deenergized:'DESENERGIZADA', 'no-demand':'SEM DEMANDA'
 };
 const LOAD_CLASS = {served:'good', partial:'warn', shed:'crit', violation:'crit', deenergized:'', 'no-demand':''};
-const LIMIT_LABEL = {normal:'NORMAL', attention:'ATENÇÃO', overload:'SOBRECARGA', critical:'CRÍTICO'};
-const LIMIT_CLASS = {normal:'good', attention:'warn', overload:'warn', critical:'crit'};
+const LIMIT_LABEL = {
+ normal:'NORMAL',
+ warning:'ADVERTÊNCIA',
+ urgency:'URGÊNCIA',
+ emergency:'EMERGÊNCIA'
+};
 
+const LIMIT_CLASS = {
+ normal:'good',
+ warning:'warn',
+ urgency:'warn',
+ emergency:'crit'
+};
 /* F5.2 · Componentes de HTML (todo texto de usuário passa por esc) */
 const tipRow = (k, v, cls = '') =>
  `<div class="r"><span class="k">${esc(k)}</span><span${cls ? ` class="${cls}"` : ''}>${v}</span></div>`;
@@ -8797,18 +8833,72 @@ function tipLimits(n){
  }
 
  if(n.type === 'line' || n.type === 'trafo'){
-  if(!n.capacityEnabled) return tipSection('Limites Operativos', tipRow('Limite:', 'NÃO APLICADO'));
-  const l = cap.loading[n.id];
-  const acc = typeof PROT !== 'undefined' ? PROT.ov[n.id] : 0;            /* acúmulo térmico da proteção (0 a 1) */
-  const secs = l && l.state === 'critical' ? protCfg().ov.secCrit : protCfg().ov.sec;
-  return tipSection('Limites Operativos',
-   tipRow('Limite normal:', `${f1(num(n.ratingMW))} MW · ${f1(num(n.ratingMvar))} Mvar · ${f0(num(n.ratingA))} A`) +
-   tipRow('Emergência:', `${f1(num(n.emergencyMW))} MW · ${f1(num(n.emergencyMvar))} Mvar · ${f0(num(n.emergencyA))} A`) +
-   (l ? tipRow('Carregamento:', `${f1(l.percent)}%`, LIMIT_CLASS[l.state]) +
-        tipRow('Estado:', LIMIT_LABEL[l.state], LIMIT_CLASS[l.state]) : '') +
-   (acc > 0 ? tipRow('Proteção:', `desarme em cerca de ${f0((1 - acc) * secs)} s`, 'crit') : ''));
- }
 
+  if(!n.capacityEnabled){
+   return tipSection(
+    'Limites Operativos',
+    tipRow('Limite:', 'NÃO APLICADO')
+   );
+  }
+
+  const l = cap.loading[n.id];
+  const ov = protCfg().ov;
+
+  const base = num(n.ratingMW);
+  const urgencyMW = base * (1 + ov.urgencyPct / 100);
+  const emergencyMW = base * (1 + ov.emergencyPct / 100);
+
+  const timer = typeof PROT !== 'undefined'
+   ? PROT.ov[n.id]
+   : null;
+
+  const seconds =
+   l && l.state === 'warning' ? ov.secWarning :
+   l && l.state === 'urgency' ? ov.secUrgency :
+   ov.secEmergency;
+
+  return tipSection(
+   'Limites Operativos',
+
+   tipRow('Advertência:', `${f1(base)} MW`) +
+
+   tipRow(
+    'Urgência:',
+    `${f1(urgencyMW)} MW (+${f1(ov.urgencyPct)}%)`
+   ) +
+
+   tipRow(
+    'Emergência:',
+    `${f1(emergencyMW)} MW (+${f1(ov.emergencyPct)}%)`
+   ) +
+
+   (
+    l
+     ? tipRow(
+        'Potência ativa:',
+        `${f1(l.mw)} MW (${f1(l.percent)}%)`,
+        LIMIT_CLASS[l.state]
+       ) +
+       tipRow(
+        'Estado:',
+        LIMIT_LABEL[l.state],
+        LIMIT_CLASS[l.state]
+       )
+     : ''
+   ) +
+
+   (
+    timer && l && l.state !== 'normal'
+     ? tipRow(
+        'Proteção:',
+        `desarme em cerca de ${f1(Math.max(0, seconds - timer.elapsed))} s`,
+        'crit'
+       )
+     : ''
+   )
+  );
+
+ }
  if(n.type === 'source'){
   if(!n.limitEnabled) return tipSection('Limites Operativos', tipRow('Limite:', 'NÃO APLICADO'));
   const s = cap.supply[n.id];
@@ -9082,14 +9172,21 @@ opts:[['slack', 'CAG (acompanha a carga)'], ['fixed', 'Controle Manual (MW)'], [
    {k:'availableMW',   t:'num', label:'Disponível (MW)',   min:0, max:100000, step:1, show:n => n.type === 'source' && n.limitEnabled},
    {k:'availableMvar', t:'num', label:'Disponível (Mvar), com a potência máxima', min:0, max:100000, step:1, show:n => n.type === 'source' && n.limitEnabled},
    {k:'qAbsPct', t:'num', label:'Absorção de Mvar (% da capacidade de injeção)', min:0, max:100, step:5, show:n => n.type === 'source' && n.limitEnabled},
-   {k:'capacityEnabled', t:'chk', label:'Aplicar limites de carregamento', show:n => n.type === 'line' || isPowerTrafo(n)},
-   {k:'ratingMW',   t:'num', label:'Normal (MW)',   min:0, max:100000, step:1, show:n => n.capacityEnabled},
-   {k:'ratingMvar', t:'num', label:'Normal (Mvar)', min:0, max:100000, step:1, show:n => n.capacityEnabled},
-   {k:'ratingA',    t:'num', label:'Normal (A)',    min:0, max:100000, step:10, show:n => n.capacityEnabled},
-   {k:'emergencyMW',   t:'num', label:'Emergência (MW)',   min:0, max:100000, step:1, show:n => n.capacityEnabled},
-   {k:'emergencyMvar', t:'num', label:'Emergência (Mvar)', min:0, max:100000, step:1, show:n => n.capacityEnabled},
-   {k:'emergencyA',    t:'num', label:'Emergência (A)',    min:0, max:100000, step:10, show:n => n.capacityEnabled},
-
+   {
+    k:'capacityEnabled',
+    t:'chk',
+    label:'Aplicar limites de carregamento',
+    show:n => n.type === 'line' || isPowerTrafo(n)
+   },
+   {
+    k:'ratingMW',
+    t:'num',
+    label:'Limite de Advertência (MW)',
+    min:0,
+    max:100000,
+    step:1,
+    show:n => n.capacityEnabled
+   },
    {k:'priority', t:'sel', num:true, label:'Prioridade de atendimento', show:n => n.type === 'load',
     opts:[[1, '1 · Essencial'], [2, '2 · Alta'], [3, '3 · Normal'], [4, '4 · Interrompível']]},
    {k:'minimumServicePercent', t:'num', label:'Atendimento mínimo (%)', min:0, max:100, step:5, show:n => n.type === 'load'},
@@ -11443,26 +11540,6 @@ if(!isLive(n) || n.sync || n.ctrl !== 'fixed' || n.trans || n.unavail) return nu
  if(n.limitEnabled && real >= num(n.availableMW) - 0.05)
   return {want, real, snap:true, why:`a disponibilidade da própria unidade (${f1(num(n.availableMW))} MW)`};
 
- /* 2) transformador ou linha com limite de carregamento, na rota do fluxo (o mais próximo da unidade) */
- const adj = new Map();
- Object.values(M.edges || {}).forEach(e => {
-  if(Math.abs(e.p) < 0.005) return;
-  (adj.get(e.a) || adj.set(e.a, []).get(e.a)).push(e.b);
-  (adj.get(e.b) || adj.set(e.b, []).get(e.b)).push(e.a);
- });
- const seen = new Set([n.id]), q = [n.id];
- for(let h = 0; h < q.length; h++){
-  for(const to of adj.get(q[h]) || []){
-   if(seen.has(to)) continue;
-   seen.add(to); q.push(to);
-   const o = byId(to);
-   if(o && (o.type === 'trafo' || o.type === 'line') && o.capacityEnabled &&
-      Math.abs(M.P[to] || 0) >= num(o.ratingMW) - 0.05)
-    return {want, real, snap:true,
-            why:`${o.name || TYPE_DEFS[o.type].name} (limite de carregamento de ${f1(num(o.ratingMW))} MW)`};
-  }
- }
-
  /* 3) sem linha na ilha: a geração fica limitada à demanda da carga (o set point continua guardado) */
  if(!ugIslandLines(n).length)
   return {want, real, snap:false, why:'a demanda da carga da ilha (não há linha conectada para absorver a sobra)'};
@@ -13317,8 +13394,17 @@ const lvl = `<div class="rs-lvg"><div class="rs-dg" data-rvh="dg"></div>` +
   `<div class="modal-box${isSim ? ' rs-simmode' : ''}" role="dialog" aria-label="Painel do reservatório">` +
   `<div class="modal-head"><span>💧</span><b>${esc(res.name || 'Reservatório')}<small>Painel do reservatório</small></b>` +
   (isSim ? `<span class="rs-simbadge">SIMULAÇÃO — NÃO É O DIAGRAMA</span>` : '') +
-  `<span class="rs-clock" data-rv="clock">00:00</span>` +
-  `<button class="btn icon" data-act="close" aria-label="Fechar">✕</button></div>` +
+  `<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;">` +
+
+   `<span class="rs-clock" data-rv="coefhead" style="white-space:nowrap;">` +
+    `CP: 0,0000 · N: 0,000` +
+   `</span>` +
+
+   `<span class="rs-clock">·</span>` +
+
+   `<span class="rs-clock" data-rv="clock">00:00:00</span>` +
+
+  `</div>` +  `<button class="btn icon" data-act="close" aria-label="Fechar">✕</button></div>` +
   `<div class="ug-tabs rs-tabs">` + RS_TABS.map(t =>
    `<button class="ug-tab${t[0] === rsTab ? ' on' : ''}${t[0] === 'sim' ? ' rs-simtab' : ''}" data-rstab="${t[0]}">${t[1]}</button>`).join('') + `</div>` +
   `<div class="rs-main">` +
@@ -13364,6 +13450,28 @@ function rsUpdate(res, sample){
  const gen = fl.us.reduce((s, u) => s + u.mw, 0), onN = fl.us.filter(u => u.st !== 'off').length;
  const kd = rsModal.querySelector('[data-rv="kdcm"]');
  if(kd) kd.classList.toggle('neg', fl.dCm < -0.005);
+ /* Coeficientes hidráulicos do nível atual */
+
+ const nivelAtual = num(res.lvl);
+
+ const cpAtual = resCP(res, nivelAtual);
+ const nAtual = resN(res, nivelAtual);
+
+ const cpTexto = cpAtual.toLocaleString('pt-BR', {
+  minimumFractionDigits:4,
+  maximumFractionDigits:4
+ });
+
+ const nTexto = nAtual.toLocaleString('pt-BR', {
+  minimumFractionDigits:3,
+  maximumFractionDigits:3
+ });
+
+ rv(
+  'coefhead',
+  `CP: ${cpTexto} · N: ${nTexto}`
+ );
+
  rv('clock', resClock(rt.t));
  rv('klvl', f2(num(res.lvl))); rv('kdcm', sgn(fl.dCm)); rv('kqa', f0(fl.qa));
  rv('kqt', f0(fl.qTurb)); rv('kqs', f0(fl.qSpill)); rv('kqd', f0(fl.qDef));
@@ -19133,9 +19241,124 @@ const SET_VIEWS = {
      row(sw('data-pt="uf.on"', Pr.uf.on) + `<span>abaixo de</span>${inp('data-pt="uf.hz"', Pr.uf.hz, 50, 59.9, 0.1)}<span>Hz por</span>${inp('data-pt="uf.sec"', Pr.uf.sec, 0, 3600, 1)}<span>s</span>`)) +
    card('Sobrefrequência', 'Desarma as unidades da ilha quando a frequência fica acima do limite pelo tempo informado.',
      row(sw('data-pt="of.on"', Pr.of.on) + `<span>acima de</span>${inp('data-pt="of.hz"', Pr.of.hz, 60.1, 70, 0.1)}<span>Hz por</span>${inp('data-pt="of.sec"', Pr.of.sec, 0, 3600, 1)}<span>s</span>`)) +
-   card('Sobrecarga de linha e transformador', 'Acumula calor enquanto o carregamento passa de 100 % do limite normal (ou do limite de emergência) e abre os disjuntores do equipamento ao completar. Abaixo do limite, ele esfria.',
-     row(sw('data-pt="ov.on"', Pr.ov.on) + `<span>sobrecarga:</span>${inp('data-pt="ov.sec"', Pr.ov.sec, 1, 86400, 10)}<span>s · crítico:</span>${inp('data-pt="ov.secCrit"', Pr.ov.secCrit, 1, 86400, 5)}<span>s</span>`)) +
-   card('Restaurar', 'Volta a sensibilidade e as proteções ao padrão.', `<button class="btn" data-sa="ptreset">Restaurar</button>`);
+   card(
+    'Sobrecarga de linha e transformador',
+    'Proteção automática por potência ativa (MW). Os limites de urgência e emergência são calculados a partir do limite de advertência configurado no equipamento.',
+
+    `<div style="display:flex;flex-direction:column;gap:16px;width:100%;">
+
+      <div style="display:flex;align-items:center;gap:10px;">
+       ${sw('data-pt="ov.on"', Pr.ov.on)}
+       <span>Proteção habilitada</span>
+      </div>
+
+      <div style="border-top:1px solid var(--line);padding-top:12px;">
+
+       <div style="font-weight:600;margin-bottom:10px;">
+        Percentuais dos limites
+       </div>
+
+       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">
+
+        <label style="display:flex;flex-direction:column;gap:6px;">
+         <span>Urgência (%)</span>
+         <input
+          class="inp"
+          type="number"
+          data-pt="ov.urgencyPct"
+          min="0"
+          max="500"
+          step="1"
+          value="${Pr.ov.urgencyPct}"
+          style="width:100%;box-sizing:border-box;"
+         >
+        </label>
+
+        <label style="display:flex;flex-direction:column;gap:6px;">
+         <span>Emergência (%)</span>
+         <input
+          class="inp"
+          type="number"
+          data-pt="ov.emergencyPct"
+          min="0"
+          max="500"
+          step="1"
+          value="${Pr.ov.emergencyPct}"
+          style="width:100%;box-sizing:border-box;"
+         >
+        </label>
+
+       </div>
+
+       <div style="font-size:12px;color:var(--zero);margin-top:8px;">
+        Percentuais adicionais sobre o limite de advertência (MW).
+       </div>
+
+      </div>
+
+      <div style="border-top:1px solid var(--line);padding-top:12px;">
+
+       <div style="font-weight:600;margin-bottom:10px;">
+        Tempos para desarme
+       </div>
+
+       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;">
+
+        <label style="display:flex;flex-direction:column;gap:6px;">
+         <span>Advertência (s)</span>
+         <input
+          class="inp"
+          type="number"
+          data-pt="ov.secWarning"
+          min="0"
+          max="86400"
+          step="1"
+          value="${Pr.ov.secWarning}"
+          style="width:100%;box-sizing:border-box;"
+         >
+        </label>
+
+        <label style="display:flex;flex-direction:column;gap:6px;">
+         <span>Urgência (s)</span>
+         <input
+          class="inp"
+          type="number"
+          data-pt="ov.secUrgency"
+          min="0"
+          max="86400"
+          step="1"
+          value="${Pr.ov.secUrgency}"
+          style="width:100%;box-sizing:border-box;"
+         >
+        </label>
+
+        <label style="display:flex;flex-direction:column;gap:6px;">
+         <span>Emergência (s)</span>
+         <input
+          class="inp"
+          type="number"
+          data-pt="ov.secEmergency"
+          min="0"
+          max="86400"
+          step="1"
+          value="${Pr.ov.secEmergency}"
+          style="width:100%;box-sizing:border-box;"
+         >
+        </label>
+
+       </div>
+
+       <div style="font-size:12px;color:var(--zero);margin-top:8px;">
+        Tempo de permanência na faixa antes da atuação da proteção.
+        O valor 0 representa desarme sem temporização adicional.
+       </div>
+
+      </div>
+
+     </div>`,
+    'col'
+   ) +
+      card('Restaurar', 'Volta a sensibilidade e as proteções ao padrão.', `<button class="btn" data-sa="ptreset">Restaurar</button>`);
  },
 
    simt:() => {
@@ -20202,14 +20425,85 @@ function freqClean(f){
          dhz:clamp(num(f.dhz, 1), 0.01, 100), tau:clamp(num(f.tau, 4), 0.5, 120)};
 }
 function protClean(p){
+
  p = p && typeof p === 'object' ? p : {};
- const q = k => (p[k] && typeof p[k] === 'object' ? p[k] : {}), uf = q('uf'), ofq = q('of'), ov = q('ov');
- return {
-  enabled:p.enabled !== false,
-  uf:{on:uf.on !== false, hz:clamp(num(uf.hz, 57.5), 50, 59.9), sec:clamp(num(uf.sec, 5), 0, 3600)},
-  of:{on:ofq.on !== false, hz:clamp(num(ofq.hz, 62), 60.1, 70), sec:clamp(num(ofq.sec, 10), 0, 3600)},
-  ov:{on:ov.on !== false, sec:clamp(num(ov.sec, 120), 1, 86400), secCrit:clamp(num(ov.secCrit, 20), 1, 86400)}
+
+ const q = k =>
+  p[k] && typeof p[k] === 'object' ? p[k] : {};
+
+ const uf = q('uf');
+ const ofq = q('of');
+ const ov = q('ov');
+
+ const valor = (v, padrao, minimo, maximo) => {
+  if(v === undefined || v === null || v === ''){
+   return padrao;
+  }
+
+  const n = Number(v);
+
+  if(!Number.isFinite(n)){
+   return padrao;
+  }
+
+  return Math.max(minimo, Math.min(maximo, n));
  };
+
+ const urgencyPct = valor(ov.urgencyPct, 25, 0, 500);
+
+ const emergencyPct = valor(
+  ov.emergencyPct,
+  50,
+  urgencyPct,
+  500
+ );
+
+ return {
+
+  enabled:p.enabled !== false,
+
+  uf:{
+   on:uf.on !== false,
+   hz:valor(uf.hz, 57.5, 50, 59.9),
+   sec:valor(uf.sec, 5, 0, 3600)
+  },
+
+  of:{
+   on:ofq.on !== false,
+   hz:valor(ofq.hz, 62, 60.1, 70),
+   sec:valor(ofq.sec, 10, 0, 3600)
+  },
+
+  ov:{
+   on:ov.on !== false,
+
+   urgencyPct:urgencyPct,
+   emergencyPct:emergencyPct,
+
+   secWarning:valor(
+    ov.secWarning,
+    10,
+    0,
+    86400
+   ),
+
+   secUrgency:valor(
+    ov.secUrgency,
+    5,
+    0,
+    86400
+   ),
+
+   secEmergency:valor(
+    ov.secEmergency,
+    0,
+    0,
+    86400
+   )
+  }
+
+ };
+
 }
 function freqCfg(){ return freqClean(SETTINGS.freq); }
 function protCfg(){ return protClean(SETTINGS.prot); }
@@ -20566,26 +20860,85 @@ function protTick(dt){
  });
  ['uf', 'of'].forEach(k => Object.keys(PROT[k]).forEach(key => { if(!seen[k + key]) delete PROT[k][key]; }));
 
- /* 2) sobrecarga de linhas e transformadores (acumulador térmico) */
- const ov = c.ov;
- if(ov.on) tieGroupOf(S).forEach(s => {
-  const m = GM.get(s.id);
-  if(!m || !m.capacity) return;
-  s.nodes.forEach(n => {
-   const l = m.capacity.loading[n.id];
-   if(!l){ delete PROT.ov[n.id]; return; }
-   const crit = l.state === 'critical', over = crit || l.state === 'overload';
-   let acc = PROT.ov[n.id] || 0;
-   if(over){
-    if(acc === 0) addLog(`${n.name || 'Equipamento'}: sobrecarga de ${f0(l.percent)}%. Desarme em cerca de ${f0(crit ? ov.secCrit : ov.sec)} s se persistir.`, 'warn');
-    acc += dt / (crit ? ov.secCrit : ov.sec);
-   }else acc = Math.max(0, acc - dt / ov.sec);
-   if(acc <= 0){ delete PROT.ov[n.id]; return; }
-   if(acc < 1){ PROT.ov[n.id] = acc; return; }
-   delete PROT.ov[n.id];
-   protTripOverload(s, n, l);
+ /* 2) Proteção de potência ativa por faixas */
+
+const ov = c.ov;
+const seenOv = new Set();
+
+if (ov.on) {
+
+  tieGroupOf(S).forEach(s => {
+
+    const m = GM.get(s.id);
+
+    if (!m || !m.capacity) return;
+
+    s.nodes.forEach(n => {
+
+      const l = m.capacity.loading[n.id];
+
+      if (!l || l.state === 'normal') {
+        delete PROT.ov[n.id];
+        return;
+      }
+
+      seenOv.add(n.id);
+
+      const sec =
+        l.state === 'warning' ? ov.secWarning :
+        l.state === 'urgency' ? ov.secUrgency :
+        ov.secEmergency;
+
+      let timer = PROT.ov[n.id];
+
+      if (!timer || timer.level !== l.state) {
+
+        timer = {
+          level: l.state,
+          elapsed: 0
+        };
+
+        PROT.ov[n.id] = timer;
+
+        const message =
+          (n.name || 'Equipamento') +
+          ': ' +
+          LIMIT_LABEL[l.state].toLowerCase() +
+          ' (' +
+          f1(l.mw) +
+          ' MW, ' +
+          f1(l.percent) +
+          '%). ' +
+          (
+            sec === 0
+              ? 'Desarme imediato.'
+              : 'Desarme em ' + f1(sec) + ' s se persistir.'
+          );
+
+        addLog(message, 'warn');
+      }
+
+      timer.elapsed += dt;
+
+      if (timer.elapsed < sec) return;
+
+      delete PROT.ov[n.id];
+
+      protTripOverload(s, n, l);
+
+    });
+
   });
- });
+
+}
+
+Object.keys(PROT.ov).forEach(id => {
+
+  if (!seenOv.has(id) || !ov.on) {
+    delete PROT.ov[id];
+  }
+
+});
 }
 
 /* ╔═══════════════════════════════════════════════════════════╗
