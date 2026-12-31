@@ -1,8 +1,8 @@
 {
   "versao": 1,
-  "atualizado": "2026-12-30",
-  "total": 2,
-  "publicos": 2,
+  "atualizado": "2026-12-31",
+  "total": 3,
+  "publicos": 3,
   "cenarios": [
     {
       "id": "C001-subestacoes-em-anel-com-geracao",
@@ -56,6 +56,40 @@
       "tensao": 138,
       "equipamentos": 116,
       "conexoes": 124,
+      "subestacoes": 1,
+      "tipos": [
+        "breaker",
+        "bus",
+        "disc",
+        "earth",
+        "junction",
+        "line",
+        "load",
+        "reservoir",
+        "source",
+        "trafo"
+      ],
+      "versao": 1,
+      "treinamento": false,
+      "rascunho": false
+    },
+    {
+      "id": "C003-uh-irape",
+      "arquivo": "geracao-real/C003-uh-irape.json",
+      "nome": "UH Irapé",
+      "categoria": "Geração Real",
+      "descricao": "",
+      "autor": "Gustavo Silva",
+      "tags": [],
+      "dificuldade": 1,
+      "tensoes": [
+        345,
+        138,
+        13.8
+      ],
+      "tensao": 345,
+      "equipamentos": 50,
+      "conexoes": 53,
       "subestacoes": 1,
       "tipos": [
         "breaker",
